@@ -24188,6 +24188,10 @@ const (
 	KCMP_SYSVSEM                             = 6
 	KCMP_VM                                  = 1
 	KCM_RECV_DISABLE                         = 1
+	KCOV_ENABLE                              = 25444
+	KCOV_INIT_TRACE                          = 2148033281
+	KCOV_TRACE_CMP                           = 1
+	KCOV_TRACE_PC                            = 0
 	KDADDIO                                  = 19252
 	KDDELIO                                  = 19253
 	KDDISABIO                                = 19255
