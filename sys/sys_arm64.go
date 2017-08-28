@@ -696,6 +696,7 @@ var structArray = []Type{
 	&StructType{TypeCommon: TypeCommon{TypeName: "syz_union1_struct", IsOptional: false}, packed: true},
 	&UnionType{TypeCommon: TypeCommon{TypeName: "syz_union2", IsOptional: false}, varlen: true},
 	&StructType{TypeCommon: TypeCommon{TypeName: "syz_union2_struct", IsOptional: false}, packed: true},
+	&StructType{TypeCommon: TypeCommon{TypeName: "syz_use_missing", IsOptional: false}},
 	&StructType{TypeCommon: TypeCommon{TypeName: "syzn_devname", IsOptional: false}},
 	&StructType{TypeCommon: TypeCommon{TypeName: "tcp6_pair", IsOptional: false}},
 	&StructType{TypeCommon: TypeCommon{TypeName: "tcp_eol_option", IsOptional: false}, packed: true},
@@ -19145,6 +19146,15 @@ var structFields = []struct {
 	{structKey{"syz_missing_const_struct", "", DirOut}, []Type{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "a0", ArgDir: DirOut, IsOptional: false}, TypeSize: 4, BigEndian: false, BitfieldLen: 0}, Val: uint64(1075883694)},
 	}},
+	{structKey{"syz_missing_const_struct", "a1", DirIn}, []Type{
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "a0", ArgDir: DirIn, IsOptional: false}, TypeSize: 4, BigEndian: false, BitfieldLen: 0}, Val: uint64(1075883694)},
+	}},
+	{structKey{"syz_missing_const_struct", "a1", DirInOut}, []Type{
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "a0", ArgDir: DirInOut, IsOptional: false}, TypeSize: 4, BigEndian: false, BitfieldLen: 0}, Val: uint64(1075883694)},
+	}},
+	{structKey{"syz_missing_const_struct", "a1", DirOut}, []Type{
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "a0", ArgDir: DirOut, IsOptional: false}, TypeSize: 4, BigEndian: false, BitfieldLen: 0}, Val: uint64(1075883694)},
+	}},
 	{structKey{"syz_recur_0", "", DirIn}, []Type{
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "a0", ArgDir: DirIn, IsOptional: true}, Type: getStruct(structKey{"syz_recur_0", "", DirIn})},
 	}},
@@ -19360,6 +19370,18 @@ var structFields = []struct {
 	{structKey{"syz_union2_struct", "", DirOut}, []Type{
 		getStruct(structKey{"syz_union2", "f0", DirOut}),
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int8", FldName: "f1", ArgDir: DirOut, IsOptional: false}, TypeSize: 1, BigEndian: false, BitfieldLen: 0}},
+	}},
+	{structKey{"syz_use_missing", "", DirIn}, []Type{
+		&ResourceType{TypeCommon: TypeCommon{TypeName: "syz_missing_const_res", FldName: "a0", ArgDir: DirIn, IsOptional: false}, Desc: resource("syz_missing_const_res")},
+		getStruct(structKey{"syz_missing_const_struct", "a1", DirIn}),
+	}},
+	{structKey{"syz_use_missing", "", DirInOut}, []Type{
+		&ResourceType{TypeCommon: TypeCommon{TypeName: "syz_missing_const_res", FldName: "a0", ArgDir: DirInOut, IsOptional: false}, Desc: resource("syz_missing_const_res")},
+		getStruct(structKey{"syz_missing_const_struct", "a1", DirInOut}),
+	}},
+	{structKey{"syz_use_missing", "", DirOut}, []Type{
+		&ResourceType{TypeCommon: TypeCommon{TypeName: "syz_missing_const_res", FldName: "a0", ArgDir: DirOut, IsOptional: false}, Desc: resource("syz_missing_const_res")},
+		getStruct(structKey{"syz_missing_const_struct", "a1", DirOut}),
 	}},
 	{structKey{"syzn_devname", "", DirIn}, []Type{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "s", ArgDir: DirIn, IsOptional: false}, TypeSize: 1, BigEndian: false, BitfieldLen: 0}, Val: uint64(115)},
