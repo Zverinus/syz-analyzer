@@ -3,7 +3,10 @@
 
 // +build
 
+#include "syscalls_fuchsia.h"
+
 int main()
 {
+	(void)syscalls;
 	return 0;
 }
