@@ -9,7 +9,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strconv"
 	"strings"
 
 	"github.com/google/syzkaller/pkg/compiler"
@@ -18,6 +17,9 @@ import (
 type fuchsia struct{}
 
 func (*fuchsia) prepare(sourcedir string, build bool, arches []string) error {
+	if sourcedir == "" {
+		return fmt.Errorf("provide path to kernel checkout via -sourcedir flag (or make extract SOURCEDIR)")
+	}
 	return nil
 }
 
@@ -31,26 +33,9 @@ func (*fuchsia) processFile(arch *Arch, info *compiler.ConstInfo) (map[string]ui
 		return nil, nil, fmt.Errorf("failed to run compiler: %v\n%v", err, string(out))
 	}
 	defer os.Remove(bin)
-
-	out, err = exec.Command(bin).CombinedOutput()
+	res, err := runBinaryAndParse(bin, info.Consts, nil)
 	if err != nil {
-		return nil, nil, fmt.Errorf("failed to run compiled binary: %v\n%v", err, string(out))
-	}
-
-	flagVals := strings.Split(string(out), " ")
-	if len(out) == 0 {
-		flagVals = nil
-	}
-	if len(flagVals) != len(info.Consts) {
-		return nil, nil, fmt.Errorf("fetched wrong number of values %v, want %v", len(flagVals), len(info.Consts))
-	}
-	res := make(map[string]uint64)
-	for i, v := range flagVals {
-		n, err := strconv.ParseUint(v, 10, 64)
-		if err != nil {
-			return nil, nil, fmt.Errorf("failed to parse value: %v (%v)", err, v)
-		}
-		res[info.Consts[i]] = n
+		return nil, nil, err
 	}
 	return res, nil, nil
 }
