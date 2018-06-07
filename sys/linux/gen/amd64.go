@@ -701,7 +701,7 @@ var structDescs_amd64 = []*KeyedStruct{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "code", TypeSize: 1}}, Val: 133},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "regs", TypeSize: 1}}},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "off", TypeSize: 2}}},
-		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "func", TypeSize: 4}}, Kind: 2, RangeEnd: 65},
+		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "func", TypeSize: 4}}, Kind: 2, RangeEnd: 81},
 	}}},
 	{Key: StructKey{Name: "bpf_insn_exit"}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "bpf_insn_exit", TypeSize: 8}, Fields: []Type{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "code", TypeSize: 1}}, Val: 149},
@@ -34240,7 +34240,7 @@ var consts_amd64 = []ConstValue{
 	{Name: "_DRM_VBLANK_SECONDARY", Value: 536870912},
 	{Name: "_DRM_VBLANK_SIGNAL", Value: 1073741824},
 	{Name: "_DRM_WRITE_COMBINING", Value: 16},
-	{Name: "__BPF_FUNC_MAX_ID", Value: 65},
+	{Name: "__BPF_FUNC_MAX_ID", Value: 81},
 	{Name: "__NR_accept", Value: 43},
 	{Name: "__NR_accept4", Value: 288},
 	{Name: "__NR_acct", Value: 163},
@@ -34544,4 +34544,4 @@ var consts_amd64 = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_amd64 = "60646f7095a1697774552d90dbc88fdd58f01a3e"
+const revision_amd64 = "4df53787a1d2851b6665a42ed887a88a99008260"
