@@ -33789,6 +33789,9 @@ var consts_arm64 = []ConstValue{
 	{Name: "RNDCLEARPOOL", Value: 20998},
 	{Name: "RNDGETENTCNT", Value: 2147766784},
 	{Name: "RNDZAPENTCNT", Value: 20996},
+	{Name: "RSEQ_CS_FLAG_NO_RESTART_ON_MIGRATE", Value: 4},
+	{Name: "RSEQ_CS_FLAG_NO_RESTART_ON_PREEMPT", Value: 1},
+	{Name: "RSEQ_CS_FLAG_NO_RESTART_ON_SIGNAL", Value: 2},
 	{Name: "RTA_DST", Value: 1},
 	{Name: "RTA_ENCAP", Value: 22},
 	{Name: "RTA_ENCAP_TYPE", Value: 21},
@@ -36730,4 +36733,4 @@ var consts_arm64 = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_arm64 = "c62a27e289c952463593743f46ab30695095ad93"
+const revision_arm64 = "3425b5fc030a24ba1be46429544418dd9b05de5c"
