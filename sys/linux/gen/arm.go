@@ -33619,7 +33619,6 @@ var consts_arm = []ConstValue{
 	{Name: "RDMA_USER_CM_CMD_RESOLVE_ADDR", Value: 21},
 	{Name: "RDMA_USER_CM_CMD_RESOLVE_IP", Value: 3},
 	{Name: "RDMA_USER_CM_CMD_RESOLVE_ROUTE", Value: 4},
-	{Name: "RDMA_USER_CM_CMD_SET_OPTION", Value: 14},
 	{Name: "RDMA_USER_CM_QUERY_ADDR"},
 	{Name: "RDMA_USER_CM_QUERY_GID", Value: 2},
 	{Name: "RDMA_USER_CM_QUERY_PATH", Value: 1},
@@ -36646,4 +36645,4 @@ var consts_arm = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_arm = "2cc3e17a8ad782834dc72de4458366f40d96da68"
+const revision_arm = "feecafc9df92bb96d867216b25547470c3c5df58"

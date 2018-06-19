@@ -32191,7 +32191,6 @@ var consts_ppc64le = []ConstValue{
 	{Name: "RDMA_USER_CM_CMD_RESOLVE_ADDR", Value: 21},
 	{Name: "RDMA_USER_CM_CMD_RESOLVE_IP", Value: 3},
 	{Name: "RDMA_USER_CM_CMD_RESOLVE_ROUTE", Value: 4},
-	{Name: "RDMA_USER_CM_CMD_SET_OPTION", Value: 14},
 	{Name: "RDMA_USER_CM_QUERY_ADDR"},
 	{Name: "RDMA_USER_CM_QUERY_GID", Value: 2},
 	{Name: "RDMA_USER_CM_QUERY_PATH", Value: 1},
@@ -34260,4 +34259,4 @@ var consts_ppc64le = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_ppc64le = "4c81549a7b63463f240b69fb56ff9933c3762e5e"
+const revision_ppc64le = "49784caa8d5d34e193d979e258ed6b6d04fbfe8a"

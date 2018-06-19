@@ -34419,7 +34419,6 @@ var consts_amd64 = []ConstValue{
 	{Name: "RDMA_USER_CM_CMD_RESOLVE_ADDR", Value: 21},
 	{Name: "RDMA_USER_CM_CMD_RESOLVE_IP", Value: 3},
 	{Name: "RDMA_USER_CM_CMD_RESOLVE_ROUTE", Value: 4},
-	{Name: "RDMA_USER_CM_CMD_SET_OPTION", Value: 14},
 	{Name: "RDMA_USER_CM_QUERY_ADDR"},
 	{Name: "RDMA_USER_CM_QUERY_GID", Value: 2},
 	{Name: "RDMA_USER_CM_QUERY_PATH", Value: 1},
@@ -37473,4 +37472,4 @@ var consts_amd64 = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_amd64 = "43db287579be73b1d0535702676e3d0698c36610"
+const revision_amd64 = "ebc5f87dbeb579da0b2fa1afa8b276abd3d76db7"
