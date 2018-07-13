@@ -4281,7 +4281,7 @@ var structDescs_arm = []*KeyedStruct{
 	}}},
 	{Key: StructKey{Name: "fuse_open_out"}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "fuse_open_out", TypeSize: 16}, Fields: []Type{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "fh", TypeSize: 8}}},
-		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "fuse_open_flags", FldName: "open_flags", TypeSize: 4}}},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "fuse_open_flags", FldName: "open_flags", TypeSize: 4}}, Vals: []uint64{1, 2, 4}, BitMask: true},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "padding", TypeSize: 4}}},
 	}}},
 	{Key: StructKey{Name: "fuse_options"}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "fuse_options", IsVarlen: true}, Fields: []Type{
@@ -33047,6 +33047,9 @@ var consts_arm = []ConstValue{
 	{Name: "FLAT_BINDER_FLAG_ACCEPTS_FDS", Value: 256},
 	{Name: "FLOW_MODE_HASH", Value: 1},
 	{Name: "FLOW_MODE_MAP"},
+	{Name: "FOPEN_DIRECT_IO", Value: 1},
+	{Name: "FOPEN_KEEP_CACHE", Value: 2},
+	{Name: "FOPEN_NONSEEKABLE", Value: 4},
 	{Name: "FOU_ATTR_AF", Value: 2},
 	{Name: "FOU_ATTR_IPPROTO", Value: 3},
 	{Name: "FOU_ATTR_PORT", Value: 1},
@@ -38136,4 +38139,4 @@ var consts_arm = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_arm = "32a27f1091774bab38d5d1b8ff63ca191b656f67"
+const revision_arm = "4ad9fbd811648fe65579ea483c9a3d85518f9cb7"
