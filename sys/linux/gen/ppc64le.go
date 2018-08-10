@@ -1197,7 +1197,7 @@ var structDescs_ppc64le = []*KeyedStruct{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "pad", TypeSize: 3}}, IsPad: true},
 		&LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "bytesize", FldName: "nframes", TypeSize: 4}}, BitSize: 8, Buf: "buf"},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "pad", TypeSize: 4}}, IsPad: true},
-		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "buf", TypeSize: 8}, Type: &BufferType{TypeCommon: TypeCommon{TypeName: "array", ArgDir: 1, IsVarlen: true}}},
+		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "buf", TypeSize: 8}, Type: &BufferType{TypeCommon: TypeCommon{TypeName: "array", ArgDir: 1, IsVarlen: true}, Kind: 1, RangeBegin: 1, RangeEnd: 75}},
 	}}},
 	{Key: StructKey{Name: "cdrom_subchnl", Dir: 2}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "cdrom_subchnl", TypeSize: 16, ArgDir: 2}, Fields: []Type{
 		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "cdrom_format", FldName: "cdsc_format", TypeSize: 1, ArgDir: 2}}, Vals: []uint64{2, 1}, BitMask: true},
@@ -32233,6 +32233,7 @@ var consts_ppc64le = []ConstValue{
 	{Name: "CDROM_SELECT_SPEED", Value: 21282},
 	{Name: "CDROM_SEND_PACKET", Value: 21395},
 	{Name: "CDROM_SET_OPTIONS", Value: 21280},
+	{Name: "CD_FRAMES", Value: 75},
 	{Name: "CD_FRAMESIZE_RAWER", Value: 2646},
 	{Name: "CGC_DATA_NONE", Value: 3},
 	{Name: "CGC_DATA_READ", Value: 2},
@@ -36996,4 +36997,4 @@ var consts_ppc64le = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_ppc64le = "be0af9fd447e9ac157423f3260f414d60066f653"
+const revision_ppc64le = "1df40f737ea94b5cf2ce66eca4cb47e3ed30c781"
