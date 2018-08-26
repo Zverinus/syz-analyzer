@@ -23377,7 +23377,7 @@ var syscalls_ppc64le = []*Syscall{
 	{NR: 276, Name: "inotify_add_watch", CallName: "inotify_add_watch", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_inotify", FldName: "fd", TypeSize: 4}},
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "file", TypeSize: 8}, Type: &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
-		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "inotify_mask", FldName: "mask", TypeSize: 8}}, Vals: []uint64{1, 4, 8, 16, 256, 512, 1024, 2, 2048, 64, 128, 32, 33554432, 67108864, 536870912, 2147483648, 16777216}, BitMask: true},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "inotify_mask", FldName: "mask", TypeSize: 8}}, Vals: []uint64{1, 4, 8, 16, 256, 512, 1024, 2, 2048, 64, 128, 32, 33554432, 67108864, 536870912, 2147483648, 16777216, 268435456, 1073741824}, BitMask: true},
 	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "inotifydesc", FldName: "ret", TypeSize: 4, ArgDir: 1}}},
 	{NR: 275, Name: "inotify_init", CallName: "inotify_init", Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd_inotify", FldName: "ret", TypeSize: 4, ArgDir: 1}}},
 	{NR: 318, Name: "inotify_init1", CallName: "inotify_init1", Args: []Type{
@@ -33638,7 +33638,9 @@ var consts_ppc64le = []ConstValue{
 	{Name: "IN_DELETE_SELF", Value: 1024},
 	{Name: "IN_DONT_FOLLOW", Value: 33554432},
 	{Name: "IN_EXCL_UNLINK", Value: 67108864},
+	{Name: "IN_ISDIR", Value: 1073741824},
 	{Name: "IN_MASK_ADD", Value: 536870912},
+	{Name: "IN_MASK_CREATE", Value: 268435456},
 	{Name: "IN_MODIFY", Value: 2},
 	{Name: "IN_MOVED_FROM", Value: 64},
 	{Name: "IN_MOVED_TO", Value: 128},
@@ -36669,6 +36671,7 @@ var consts_ppc64le = []ConstValue{
 	{Name: "VMADDR_CID_HYPERVISOR"},
 	{Name: "VMADDR_CID_RESERVED", Value: 1},
 	{Name: "VMADDR_PORT_ANY", Value: 4294967295},
+	{Name: "VMCS12_SIZE", Value: 4096},
 	{Name: "VSOCK_VQ_EVENT", Value: 2},
 	{Name: "VSOCK_VQ_MAX", Value: 3},
 	{Name: "VSOCK_VQ_RX"},
@@ -37322,4 +37325,4 @@ var consts_ppc64le = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_ppc64le = "5b50610ed99ec06518c356c046bc9200da31c64b"
+const revision_ppc64le = "892a7c5f21ae94ddb2cf0767cf6a9cc395f3ffc4"
