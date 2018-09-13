@@ -25770,11 +25770,6 @@ var syscalls_arm64 = []*Syscall{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 8}}, Val: 1074292226},
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "arg", TypeSize: 8}, Type: &FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "ext4_inode_flags", TypeSize: 8}}, Vals: []uint64{1, 2, 4, 8, 16, 32, 64, 128, 536870912, 4194304, 16384, 32768, 65536, 131072, 524288}, BitMask: true}},
 	}},
-	{NR: 29, Name: "ioctl$EXT4_IOC_SHUTDOWN", CallName: "ioctl", Args: []Type{
-		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd", FldName: "fd", TypeSize: 4}},
-		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 8}}, Val: 2147768445},
-		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "arg", TypeSize: 8}, Type: &FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "ext4_shutdown_flags", TypeSize: 8}}, Vals: []uint64{0, 1, 2}, BitMask: true}},
-	}},
 	{NR: 29, Name: "ioctl$EXT4_IOC_SWAP_BOOT", CallName: "ioctl", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd", FldName: "fd", TypeSize: 4}},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 8}}, Val: 26129},
@@ -29025,7 +29020,7 @@ var syscalls_arm64 = []*Syscall{
 	}},
 	{NR: 29, Name: "ioctl$void", CallName: "ioctl", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd", FldName: "fd", TypeSize: 4}},
-		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "ioctl_void", FldName: "cmd", TypeSize: 8}}, Vals: []uint64{21585, 21584, 3221510263, 3221510264}},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "ioctl_void", FldName: "cmd", TypeSize: 8}}, Vals: []uint64{21585, 21584, 3221510264}},
 	}},
 	{NR: 31, Name: "ioprio_get$pid", CallName: "ioprio_get", Args: []Type{
 		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "ioprio_which_pid", FldName: "which", TypeSize: 8}}, Vals: []uint64{1, 2}, BitMask: true},
@@ -35425,9 +35420,6 @@ var consts_arm64 = []ConstValue{
 	{Name: "EXT4_DIRSYNC_FL", Value: 65536},
 	{Name: "EXT4_EOFBLOCKS_FL", Value: 4194304},
 	{Name: "EXT4_EXTENTS_FL", Value: 524288},
-	{Name: "EXT4_GOING_FLAGS_DEFAULT"},
-	{Name: "EXT4_GOING_FLAGS_LOGFLUSH", Value: 1},
-	{Name: "EXT4_GOING_FLAGS_NOLOGFLUSH", Value: 2},
 	{Name: "EXT4_IMMUTABLE_FL", Value: 16},
 	{Name: "EXT4_IOC_ALLOC_DA_BLKS", Value: 26124},
 	{Name: "EXT4_IOC_GROUP_ADD", Value: 1076389384},
@@ -40849,4 +40841,4 @@ var consts_arm64 = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_arm64 = "2b84cd26632dbdfebc2b6fdbe68f7aafc24a7e7d"
+const revision_arm64 = "adab252c69694890737ac9c5f3599bbb4530607c"

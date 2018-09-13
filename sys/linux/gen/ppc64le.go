@@ -24827,11 +24827,6 @@ var syscalls_ppc64le = []*Syscall{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 8}}, Val: 2148034050},
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "arg", TypeSize: 8}, Type: &FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "ext4_inode_flags", TypeSize: 8}}, Vals: []uint64{1, 2, 4, 8, 16, 32, 64, 128, 536870912, 4194304, 16384, 32768, 65536, 131072, 524288}, BitMask: true}},
 	}},
-	{NR: 54, Name: "ioctl$EXT4_IOC_SHUTDOWN", CallName: "ioctl", Args: []Type{
-		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd", FldName: "fd", TypeSize: 4}},
-		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 8}}, Val: 1074026621},
-		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "arg", TypeSize: 8}, Type: &FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "ext4_shutdown_flags", TypeSize: 8}}, Vals: []uint64{0, 1, 2}, BitMask: true}},
-	}},
 	{NR: 54, Name: "ioctl$EXT4_IOC_SWAP_BOOT", CallName: "ioctl", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd", FldName: "fd", TypeSize: 4}},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 8}}, Val: 536897041},
@@ -27492,7 +27487,7 @@ var syscalls_ppc64le = []*Syscall{
 	}},
 	{NR: 54, Name: "ioctl$void", CallName: "ioctl", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd", FldName: "fd", TypeSize: 4}},
-		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "ioctl_void", FldName: "cmd", TypeSize: 8}}, Vals: []uint64{536897025, 536897026, 3221510263, 3221510264}},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "ioctl_void", FldName: "cmd", TypeSize: 8}}, Vals: []uint64{536897025, 536897026, 3221510264}},
 	}},
 	{NR: 101, Name: "ioperm", CallName: "ioperm", Args: []Type{
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "intptr", FldName: "from", TypeSize: 8}}},
@@ -33820,9 +33815,6 @@ var consts_ppc64le = []ConstValue{
 	{Name: "EXT4_DIRSYNC_FL", Value: 65536},
 	{Name: "EXT4_EOFBLOCKS_FL", Value: 4194304},
 	{Name: "EXT4_EXTENTS_FL", Value: 524288},
-	{Name: "EXT4_GOING_FLAGS_DEFAULT"},
-	{Name: "EXT4_GOING_FLAGS_LOGFLUSH", Value: 1},
-	{Name: "EXT4_GOING_FLAGS_NOLOGFLUSH", Value: 2},
 	{Name: "EXT4_IMMUTABLE_FL", Value: 16},
 	{Name: "EXT4_IOC_ALLOC_DA_BLKS", Value: 536897036},
 	{Name: "EXT4_IOC_GROUP_ADD", Value: 2150131208},
@@ -38205,4 +38197,4 @@ var consts_ppc64le = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_ppc64le = "213dc6a138b8d764010affcd2c64413208c5f03e"
+const revision_ppc64le = "f06554787eb7d7767b620998d731246565f6b0b8"
