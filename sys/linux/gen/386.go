@@ -29234,7 +29234,7 @@ var syscalls_386 = []*Syscall{
 	}},
 	{NR: 356, Name: "memfd_create", CallName: "memfd_create", Args: []Type{
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "name", TypeSize: 4}, Type: &BufferType{TypeCommon: TypeCommon{TypeName: "string", IsVarlen: true}, Kind: 2}},
-		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "memfd_flags", FldName: "flags", TypeSize: 4}}, Vals: []uint64{1, 2}, BitMask: true},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "memfd_flags", FldName: "flags", TypeSize: 4}}, Vals: []uint64{1, 2, 4}, BitMask: true},
 	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd", FldName: "ret", TypeSize: 4, ArgDir: 1}}},
 	{NR: 294, Name: "migrate_pages", CallName: "migrate_pages", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "pid", FldName: "pid", TypeSize: 4}},
@@ -36912,6 +36912,7 @@ var consts_386 = []ConstValue{
 	{Name: "MEMBARRIER_CMD_REGISTER_PRIVATE_EXPEDITED_SYNC_CORE", Value: 64},
 	{Name: "MFD_ALLOW_SEALING", Value: 2},
 	{Name: "MFD_CLOEXEC", Value: 1},
+	{Name: "MFD_HUGETLB", Value: 4},
 	{Name: "MIFF_REGISTER", Value: 1},
 	{Name: "MLOCK_ONFAULT", Value: 1},
 	{Name: "MMAP_PAGE_ZERO", Value: 1048576},
@@ -40754,4 +40755,4 @@ var consts_386 = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_386 = "0ee91347a3707d4308d8d1be65fb999ce8e37b17"
+const revision_386 = "6b884952207522ecf63e8318d62464d65c51d9f7"
