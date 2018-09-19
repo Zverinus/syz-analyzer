@@ -30,13 +30,17 @@ mkdir -p etc
 cat >install.site <<EOF
 #!/bin/sh
 syspatch
-pkg_add -iv bash git gmake go llvm nano wget && echo pkg_add OK
+pkg_add -I bash git gmake go llvm nano wget && echo pkg_add OK
 
 echo 'set tty com0' > boot.conf
 echo 'PasswordAuthentication no' >> /etc/ssh/sshd_config
 
 mkdir /syzkaller
 echo '/dev/sd1a /syzkaller ffs rw,noauto 1 0' >> /etc/fstab
+
+rm -rf /usr/{src,ports}
+ln -s /syzkaller/src /usr/src
+ln -s /syzkaller/ports /usr/ports
 EOF
 
 cat >etc/installurl <<EOF
@@ -178,7 +182,7 @@ grep 'pkg_add OK' install_log > /dev/null \
 
 # Create Compute Engine disk image.
 echo "Archiving disk.raw... (this may take a while)"
-i="openbsd-${ARCH}-gce.tar.gz"
+i="openbsd-${ARCH}-${RELNO}-gce.tar.gz"
 tar -Szcf "$i" disk.raw
 
 cat <<EOF
