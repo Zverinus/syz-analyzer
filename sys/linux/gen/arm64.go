@@ -29351,7 +29351,7 @@ var syscalls_arm64 = []*Syscall{
 		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mlock_flags", FldName: "flags", TypeSize: 8}}, Vals: []uint64{1}, BitMask: true},
 	}},
 	{NR: 230, Name: "mlockall", CallName: "mlockall", Args: []Type{
-		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mlockall_flags", FldName: "flags", TypeSize: 8}}, Vals: []uint64{1, 2}, BitMask: true},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mlockall_flags", FldName: "flags", TypeSize: 8}}, Vals: []uint64{1, 2, 4}, BitMask: true},
 	}},
 	{NR: 222, Name: "mmap", CallName: "mmap", Args: []Type{
 		&VmaType{TypeCommon: TypeCommon{TypeName: "vma", FldName: "addr", TypeSize: 8}},
@@ -36925,6 +36925,7 @@ var consts_arm64 = []ConstValue{
 	{Name: "MCAST_UNBLOCK_SOURCE", Value: 44},
 	{Name: "MCL_CURRENT", Value: 1},
 	{Name: "MCL_FUTURE", Value: 2},
+	{Name: "MCL_ONFAULT", Value: 4},
 	{Name: "MEDIA_BUS_FMT_AHSV8888_1X32", Value: 24577},
 	{Name: "MEDIA_BUS_FMT_ARGB8888_1X32", Value: 4109},
 	{Name: "MEDIA_BUS_FMT_AYUV8_1X32", Value: 8215},
@@ -40841,4 +40842,4 @@ var consts_arm64 = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_arm64 = "adab252c69694890737ac9c5f3599bbb4530607c"
+const revision_arm64 = "967cee3c729d7a2746669e927b93c0d87a06893e"

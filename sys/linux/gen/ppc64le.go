@@ -27853,7 +27853,7 @@ var syscalls_ppc64le = []*Syscall{
 		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mlock_flags", FldName: "flags", TypeSize: 8}}, Vals: []uint64{1}, BitMask: true},
 	}},
 	{NR: 152, Name: "mlockall", CallName: "mlockall", Args: []Type{
-		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mlockall_flags", FldName: "flags", TypeSize: 8}}, Vals: []uint64{8192, 16384}, BitMask: true},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mlockall_flags", FldName: "flags", TypeSize: 8}}, Vals: []uint64{8192, 16384, 32768}, BitMask: true},
 	}},
 	{NR: 90, Name: "mmap", CallName: "mmap", Args: []Type{
 		&VmaType{TypeCommon: TypeCommon{TypeName: "vma", FldName: "addr", TypeSize: 8}},
@@ -35308,6 +35308,7 @@ var consts_ppc64le = []ConstValue{
 	{Name: "MCAST_UNBLOCK_SOURCE", Value: 44},
 	{Name: "MCL_CURRENT", Value: 8192},
 	{Name: "MCL_FUTURE", Value: 16384},
+	{Name: "MCL_ONFAULT", Value: 32768},
 	{Name: "MEMBARRIER_CMD_GLOBAL", Value: 1},
 	{Name: "MEMBARRIER_CMD_GLOBAL_EXPEDITED", Value: 2},
 	{Name: "MEMBARRIER_CMD_PRIVATE_EXPEDITED", Value: 8},
@@ -38197,4 +38198,4 @@ var consts_ppc64le = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_ppc64le = "f06554787eb7d7767b620998d731246565f6b0b8"
+const revision_ppc64le = "a610842219a91a7030a0bf1e4b0c540bf73116c7"
