@@ -802,7 +802,7 @@ var structDescs_ppc64le = []*KeyedStruct{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "code", TypeSize: 1}}, Val: 133},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "regs", TypeSize: 1}}},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "off", TypeSize: 2}}},
-		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "func", TypeSize: 4}}, Kind: 2, RangeEnd: 84},
+		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "func", TypeSize: 4}}, Kind: 2, RangeEnd: 91},
 	}}},
 	{Key: StructKey{Name: "bpf_insn_exit"}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "bpf_insn_exit", TypeSize: 8}, Fields: []Type{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "code", TypeSize: 1}}, Val: 149},
@@ -29446,7 +29446,7 @@ var syscalls_ppc64le = []*Syscall{
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "data", TypeSize: 8}, Type: &StructType{Key: StructKey{Name: "seccomp_metadata"}}},
 	}},
 	{NR: 26, Name: "ptrace$cont", CallName: "ptrace", Args: []Type{
-		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "ptrace_req_cont", FldName: "req", TypeSize: 8}}, Vals: []uint64{7, 24, 9}},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "ptrace_req_cont", FldName: "req", TypeSize: 8}}, Vals: []uint64{7, 24, 9, 29, 30}},
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "pid", FldName: "pid", TypeSize: 4}},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "intptr", FldName: "ignored", TypeSize: 8}}},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "intptr", FldName: "data", TypeSize: 8}}},
@@ -33704,10 +33704,6 @@ var consts_ppc64le = []ConstValue{
 	{Name: "ALG_SET_IV", Value: 2},
 	{Name: "ALG_SET_KEY", Value: 1},
 	{Name: "ALG_SET_OP", Value: 3},
-	{Name: "ARCH_GET_FS", Value: 4099},
-	{Name: "ARCH_GET_GS", Value: 4100},
-	{Name: "ARCH_SET_FS", Value: 4098},
-	{Name: "ARCH_SET_GS", Value: 4097},
 	{Name: "ARPHRD_6LOWPAN", Value: 825},
 	{Name: "ARPHRD_ADAPT", Value: 264},
 	{Name: "ARPHRD_APPLETLK", Value: 8},
@@ -36905,6 +36901,8 @@ var consts_ppc64le = []ConstValue{
 	{Name: "PTRACE_SETSIGINFO", Value: 16899},
 	{Name: "PTRACE_SINGLESTEP", Value: 9},
 	{Name: "PTRACE_SYSCALL", Value: 24},
+	{Name: "PTRACE_SYSEMU", Value: 29},
+	{Name: "PTRACE_SYSEMU_SINGLESTEP", Value: 30},
 	{Name: "PTRACE_TRACEME"},
 	{Name: "PT_DYNAMIC", Value: 2},
 	{Name: "PT_GNU_STACK", Value: 1685382481},
@@ -38811,7 +38809,7 @@ var consts_ppc64le = []ConstValue{
 	{Name: "_DRM_VBLANK_SECONDARY", Value: 536870912},
 	{Name: "_DRM_VBLANK_SIGNAL", Value: 1073741824},
 	{Name: "_DRM_WRITE_COMBINING", Value: 16},
-	{Name: "__BPF_FUNC_MAX_ID", Value: 84},
+	{Name: "__BPF_FUNC_MAX_ID", Value: 91},
 	{Name: "__NR_accept", Value: 330},
 	{Name: "__NR_accept4", Value: 344},
 	{Name: "__NR_acct", Value: 51},
@@ -39101,4 +39099,4 @@ var consts_ppc64le = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_ppc64le = "faade1eb57ce44523c093c0a30cd5067758c1953"
+const revision_ppc64le = "3b4bcf2cc4eab89fd9c72d2b0943a2565608925a"
