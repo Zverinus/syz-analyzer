@@ -28991,7 +28991,7 @@ var syscalls_arm = []*Syscall{
 	}},
 	{NR: 54, Name: "ioctl$sock_SIOCGIFCONF", CallName: "ioctl", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "sock", FldName: "fd", TypeSize: 4}},
-		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 4}}, Val: 35088},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 4}}, Val: 35090},
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "arg", TypeSize: 4}, Type: &UnionType{Key: StructKey{Name: "ifconf", Dir: 2}}},
 	}},
 	{NR: 54, Name: "ioctl$sock_SIOCGIFINDEX", CallName: "ioctl", Args: []Type{
@@ -38915,6 +38915,7 @@ var consts_arm = []ConstValue{
 	{Name: "SIOCGIFADDR", Value: 35093},
 	{Name: "SIOCGIFBR", Value: 35136},
 	{Name: "SIOCGIFBRDADDR", Value: 35097},
+	{Name: "SIOCGIFCONF", Value: 35090},
 	{Name: "SIOCGIFCOUNT", Value: 35128},
 	{Name: "SIOCGIFDSTADDR", Value: 35095},
 	{Name: "SIOCGIFENCAP", Value: 35109},
@@ -41528,4 +41529,4 @@ var consts_arm = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_arm = "5ec4083a3cab07dc595ff2d013c29e5c14d627ba"
+const revision_arm = "2f2056c7f7c64f1198b485c45edfabb67899c09c"

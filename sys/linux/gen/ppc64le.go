@@ -27781,7 +27781,7 @@ var syscalls_ppc64le = []*Syscall{
 	}},
 	{NR: 54, Name: "ioctl$sock_SIOCGIFCONF", CallName: "ioctl", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "sock", FldName: "fd", TypeSize: 4}},
-		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 8}}, Val: 35088},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 8}}, Val: 35090},
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "arg", TypeSize: 8}, Type: &UnionType{Key: StructKey{Name: "ifconf", Dir: 2}}},
 	}},
 	{NR: 54, Name: "ioctl$sock_SIOCGIFINDEX", CallName: "ioctl", Args: []Type{
@@ -37453,6 +37453,7 @@ var consts_ppc64le = []ConstValue{
 	{Name: "SIOCGIFADDR", Value: 35093},
 	{Name: "SIOCGIFBR", Value: 35136},
 	{Name: "SIOCGIFBRDADDR", Value: 35097},
+	{Name: "SIOCGIFCONF", Value: 35090},
 	{Name: "SIOCGIFCOUNT", Value: 35128},
 	{Name: "SIOCGIFDSTADDR", Value: 35095},
 	{Name: "SIOCGIFENCAP", Value: 35109},
@@ -39108,4 +39109,4 @@ var consts_ppc64le = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_ppc64le = "3fc02d61a501f22cb8e8ef68ea913a4221cabe5c"
+const revision_ppc64le = "f0bf177cc80e5b82370a22b8564ea04d8988f871"
