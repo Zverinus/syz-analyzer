@@ -35455,6 +35455,7 @@ var consts_ppc64le = []ConstValue{
 	{Name: "IP6T_RT_SGS", Value: 2},
 	{Name: "IP6T_RT_TYP", Value: 1},
 	{Name: "IP6T_SO_GET_ENTRIES", Value: 65},
+	{Name: "IP6T_SO_GET_INFO", Value: 64},
 	{Name: "IP6T_SO_GET_REVISION_MATCH", Value: 68},
 	{Name: "IP6T_SO_GET_REVISION_TARGET", Value: 69},
 	{Name: "IP6T_SO_ORIGINAL_DST", Value: 80},
@@ -39107,4 +39108,4 @@ var consts_ppc64le = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_ppc64le = "2cc9b537a309fd760f2d39bef892085021ec109a"
+const revision_ppc64le = "3fc02d61a501f22cb8e8ef68ea913a4221cabe5c"

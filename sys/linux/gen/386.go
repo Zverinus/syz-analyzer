@@ -36904,6 +36904,7 @@ var consts_386 = []ConstValue{
 	{Name: "IP6T_RT_SGS", Value: 2},
 	{Name: "IP6T_RT_TYP", Value: 1},
 	{Name: "IP6T_SO_GET_ENTRIES", Value: 65},
+	{Name: "IP6T_SO_GET_INFO", Value: 64},
 	{Name: "IP6T_SO_GET_REVISION_MATCH", Value: 68},
 	{Name: "IP6T_SO_GET_REVISION_TARGET", Value: 69},
 	{Name: "IP6T_SO_ORIGINAL_DST", Value: 80},
@@ -41656,4 +41657,4 @@ var consts_386 = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_386 = "c58e0ef3bec0adabbacb58c0f68cf210ec99bed3"
+const revision_386 = "d151564c9bcca01b10454c2ce2391094cb23dc74"

@@ -37582,6 +37582,7 @@ var consts_amd64 = []ConstValue{
 	{Name: "IP6T_RT_SGS", Value: 2},
 	{Name: "IP6T_RT_TYP", Value: 1},
 	{Name: "IP6T_SO_GET_ENTRIES", Value: 65},
+	{Name: "IP6T_SO_GET_INFO", Value: 64},
 	{Name: "IP6T_SO_GET_REVISION_MATCH", Value: 68},
 	{Name: "IP6T_SO_GET_REVISION_TARGET", Value: 69},
 	{Name: "IP6T_SO_ORIGINAL_DST", Value: 80},
@@ -42359,4 +42360,4 @@ var consts_amd64 = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_amd64 = "c543412fe478411344f57567f308a77b569e679e"
+const revision_amd64 = "4c5a4ea699b8aa4e61b2e233fe0bcb5ec22e1347"
