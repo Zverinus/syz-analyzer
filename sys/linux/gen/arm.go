@@ -25037,7 +25037,7 @@ var syscalls_arm = []*Syscall{
 	{NR: 295, Name: "getsockopt$sock_buf", CallName: "getsockopt", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "sock", FldName: "fd", TypeSize: 4}},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "level", TypeSize: 4}}, Val: 1},
-		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "sockopt_opt_sock_buf", FldName: "optname", TypeSize: 4}}, Vals: []uint64{28, 31, 26, 55, 59}},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "sockopt_opt_sock_buf", FldName: "optname", TypeSize: 4}}, Vals: []uint64{28, 31, 26, 55, 59, 61}},
 		&PtrType{TypeCommon: TypeCommon{TypeName: "buffer", FldName: "optval", TypeSize: 4}, Type: &BufferType{TypeCommon: TypeCommon{ArgDir: 1, IsVarlen: true}}},
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "optlen", TypeSize: 4}, Type: &LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "len", TypeSize: 4, ArgDir: 2}}, Buf: "optval"}},
 	}},
@@ -38271,6 +38271,10 @@ var consts_arm = []ConstValue{
 	{Name: "PACKET_KERNEL", Value: 7},
 	{Name: "PACKET_LOOPBACK", Value: 5},
 	{Name: "PACKET_LOSS", Value: 14},
+	{Name: "PACKET_MR_ALLMULTI", Value: 2},
+	{Name: "PACKET_MR_MULTICAST"},
+	{Name: "PACKET_MR_PROMISC", Value: 1},
+	{Name: "PACKET_MR_UNICAST", Value: 3},
 	{Name: "PACKET_MULTICAST", Value: 2},
 	{Name: "PACKET_ORIGDEV", Value: 9},
 	{Name: "PACKET_OTHERHOST", Value: 3},
@@ -39148,6 +39152,10 @@ var consts_arm = []ConstValue{
 	{Name: "SIOCGIFPFLAGS", Value: 35125},
 	{Name: "SIOCGIFSLAVE", Value: 35113},
 	{Name: "SIOCGIFTXQLEN", Value: 35138},
+	{Name: "SIOCGIWFREQ", Value: 35589},
+	{Name: "SIOCGIWMODE", Value: 35591},
+	{Name: "SIOCGIWNWID", Value: 35587},
+	{Name: "SIOCGIWSENS", Value: 35593},
 	{Name: "SIOCGMIIPHY", Value: 35143},
 	{Name: "SIOCGMIIREG", Value: 35144},
 	{Name: "SIOCGPGRP", Value: 35076},
@@ -39185,6 +39193,10 @@ var consts_arm = []ConstValue{
 	{Name: "SIOCSIFPFLAGS", Value: 35124},
 	{Name: "SIOCSIFSLAVE", Value: 35120},
 	{Name: "SIOCSIFTXQLEN", Value: 35139},
+	{Name: "SIOCSIWFREQ", Value: 35588},
+	{Name: "SIOCSIWMODE", Value: 35590},
+	{Name: "SIOCSIWNWID", Value: 35586},
+	{Name: "SIOCSIWSENS", Value: 35592},
 	{Name: "SIOCSMIIREG", Value: 35145},
 	{Name: "SIOCSPGRP", Value: 35074},
 	{Name: "SIOCWANDEV", Value: 35146},
@@ -39494,6 +39506,7 @@ var consts_arm = []ConstValue{
 	{Name: "SO_TIMESTAMP", Value: 29},
 	{Name: "SO_TIMESTAMPING", Value: 37},
 	{Name: "SO_TIMESTAMPNS", Value: 35},
+	{Name: "SO_TXTIME", Value: 61},
 	{Name: "SO_TYPE", Value: 3},
 	{Name: "SO_VM_SOCKETS_BUFFER_MAX_SIZE", Value: 2},
 	{Name: "SO_VM_SOCKETS_BUFFER_MIN_SIZE", Value: 1},
@@ -41798,4 +41811,4 @@ var consts_arm = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_arm = "6297f5f67b6f4f4b919ddfb2bfd32b7f4f836a66"
+const revision_arm = "a07bb484cc01604bb36f68010e760909d096a8c1"
