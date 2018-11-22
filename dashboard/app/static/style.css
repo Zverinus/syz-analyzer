@@ -122,9 +122,25 @@ table td, table th {
 	text-align: right;
 }
 
+.list_table .stat_name {
+	width: 150pt;
+	max-width: 150pt;
+	font-family: monospace;
+}
+
+.list_table .stat_value {
+	width: 100pt;
+	max-width: 100pt;
+	font-family: monospace;
+}
+
 .bad {
 	color: #f00;
 	font-weight: bold;
+}
+
+.inactive {
+	color: #888;
 }
 
 .plain {
