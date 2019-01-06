@@ -43753,6 +43753,8 @@ var consts_arm64 = []ConstValue{
 	{Name: "SIOCX25SENDCALLACCPT", Value: 35305},
 	{Name: "SIOCX25SFACILITIES", Value: 35299},
 	{Name: "SIOCX25SSUBSCRIP", Value: 35297},
+	{Name: "SNAPSHOT_FREEZE", Value: 13057},
+	{Name: "SNAPSHOT_UNFREEZE", Value: 13058},
 	{Name: "SNDCTL_TMR_CONTINUE", Value: 21508},
 	{Name: "SNDCTL_TMR_METRONOME", Value: 1074025479},
 	{Name: "SNDCTL_TMR_SELECT", Value: 1074025480},
@@ -46471,4 +46473,4 @@ var consts_arm64 = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_arm64 = "d5ff510b64488e830d28225ecbb0f39f6c91fb4a"
+const revision_arm64 = "16500cf53c6e5300b353f1273d744bb95e971efd"
