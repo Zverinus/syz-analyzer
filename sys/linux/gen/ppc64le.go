@@ -40585,6 +40585,7 @@ var consts_ppc64le = []ConstValue{
 	{Name: "KCOV_DISABLE", Value: 536896357},
 	{Name: "KCOV_ENABLE", Value: 536896356},
 	{Name: "KCOV_INIT_TRACE", Value: 1074291457},
+	{Name: "KCOV_REMOTE_ENABLE", Value: 1075340134},
 	{Name: "KCOV_TRACE_CMP", Value: 1},
 	{Name: "KCOV_TRACE_PC"},
 	{Name: "KDADDIO", Value: 19252},
@@ -44333,4 +44334,4 @@ var consts_ppc64le = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_ppc64le = "debbebfbc6525345884bd5c7595a0d8804bc46db"
+const revision_ppc64le = "e8c9edb8f62f65ca64b9679162b4e5995ad2aaa9"

@@ -42190,6 +42190,7 @@ var consts_arm64 = []ConstValue{
 	{Name: "KCOV_DISABLE", Value: 25445},
 	{Name: "KCOV_ENABLE", Value: 25444},
 	{Name: "KCOV_INIT_TRACE", Value: 2148033281},
+	{Name: "KCOV_REMOTE_ENABLE", Value: 1075340134},
 	{Name: "KCOV_TRACE_CMP", Value: 1},
 	{Name: "KCOV_TRACE_PC"},
 	{Name: "KDADDIO", Value: 19252},
@@ -46975,4 +46976,4 @@ var consts_arm64 = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_arm64 = "7f0cf979fc6d1fc624ee0f2187d86f90279b0574"
+const revision_arm64 = "d0d53f46334e628e33432e1655016df33dda9386"

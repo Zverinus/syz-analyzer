@@ -41979,6 +41979,7 @@ var consts_386 = []ConstValue{
 	{Name: "KCOV_DISABLE", Value: 25445},
 	{Name: "KCOV_ENABLE", Value: 25444},
 	{Name: "KCOV_INIT_TRACE", Value: 2147771137},
+	{Name: "KCOV_REMOTE_ENABLE", Value: 1075340134},
 	{Name: "KCOV_TRACE_CMP", Value: 1},
 	{Name: "KCOV_TRACE_PC"},
 	{Name: "KDADDIO", Value: 19252},
@@ -46827,4 +46828,4 @@ var consts_386 = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_386 = "2add9eb5de33dbfa073790d7af2cb5a543062225"
+const revision_386 = "1c5197fbb1cb70ac384135081dec18423f4e1bd1"
