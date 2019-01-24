@@ -46984,6 +46984,7 @@ var consts_amd64 = []ConstValue{
 	{Name: "X25_RESTART_REQUEST", Value: 251},
 	{Name: "X25_RNR", Value: 5},
 	{Name: "X25_RR", Value: 1},
+	{Name: "X25_SUBSCRIP_DEVICE_SIZE", Value: 192},
 	{Name: "XATTR_CREATE", Value: 1},
 	{Name: "XATTR_REPLACE", Value: 2},
 	{Name: "XDP_COPY", Value: 2},
@@ -47618,4 +47619,4 @@ var consts_amd64 = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_amd64 = "cd2f1ce2ae2e840980b5dfe5927c341879b4a173"
+const revision_amd64 = "500c7bc6de19838af5ea3773877b28e9c9c3ea06"

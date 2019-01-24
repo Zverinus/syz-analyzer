@@ -43983,6 +43983,7 @@ var consts_ppc64le = []ConstValue{
 	{Name: "X25_RESTART_REQUEST", Value: 251},
 	{Name: "X25_RNR", Value: 5},
 	{Name: "X25_RR", Value: 1},
+	{Name: "X25_SUBSCRIP_DEVICE_SIZE", Value: 192},
 	{Name: "XATTR_CREATE", Value: 1},
 	{Name: "XATTR_REPLACE", Value: 2},
 	{Name: "XDP_COPY", Value: 2},
@@ -44612,4 +44613,4 @@ var consts_ppc64le = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_ppc64le = "44180cd16e074f3b53afa6b713e270219e602077"
+const revision_ppc64le = "17d7600b015d97bd96d700574c983101c89e7387"
