@@ -27261,7 +27261,7 @@ var syscalls_arm64 = []*Syscall{
 	{NR: 263, Name: "fanotify_mark", CallName: "fanotify_mark", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_fanotify", FldName: "fd", TypeSize: 4}},
 		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "fanotify_mark", FldName: "flags", TypeSize: 8}}, Vals: []uint64{1, 2, 128, 4, 8, 16, 32, 64}, BitMask: true},
-		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "fanotify_mask", FldName: "mask", TypeSize: 8}}, Vals: []uint64{1, 2, 8, 16, 32, 1073741824, 134217728}, BitMask: true},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "fanotify_mask", FldName: "mask", TypeSize: 8}}, Vals: []uint64{1, 2, 8, 16, 32, 4096, 1073741824, 134217728}, BitMask: true},
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_dir", FldName: "fddir", TypeSize: 4}},
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "path", TypeSize: 8}, Type: &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
 	}},
@@ -41318,6 +41318,8 @@ var consts_arm64 = []ConstValue{
 	{Name: "FAN_NONBLOCK", Value: 2},
 	{Name: "FAN_ONDIR", Value: 1073741824},
 	{Name: "FAN_OPEN", Value: 32},
+	{Name: "FAN_OPEN_EXEC", Value: 4096},
+	{Name: "FAN_OPEN_EXEC_PERM", Value: 262144},
 	{Name: "FAN_OPEN_PERM", Value: 65536},
 	{Name: "FAN_UNLIMITED_MARKS", Value: 32},
 	{Name: "FAN_UNLIMITED_QUEUE", Value: 16},
@@ -47310,4 +47312,4 @@ var consts_arm64 = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_arm64 = "46f6ae162f1fe97659e679e64bb0ee0f86204fa7"
+const revision_arm64 = "4c5e0d87ff52638dd93a6bbac52c6b6f00954da9"
