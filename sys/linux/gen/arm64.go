@@ -39217,7 +39217,7 @@ var syscalls_arm64 = []*Syscall{
 		&PtrType{TypeCommon: TypeCommon{TypeName: "buffer", FldName: "info", TypeSize: 8}, Type: &BufferType{TypeCommon: TypeCommon{ArgDir: 1, IsVarlen: true}}},
 	}},
 	{NR: 116, Name: "syslog", CallName: "syslog", Args: []Type{
-		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "syslog_cmd", FldName: "cmd", TypeSize: 8}}, Vals: []uint64{0, 1, 2, 3, 4, 5, 7, 6, 9, 10}},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "syslog_cmd", FldName: "cmd", TypeSize: 8}}, Vals: []uint64{0, 1, 2, 3, 4, 5, 9, 10}},
 		&PtrType{TypeCommon: TypeCommon{TypeName: "buffer", FldName: "buf", TypeSize: 8, IsOptional: true}, Type: &BufferType{TypeCommon: TypeCommon{ArgDir: 1, IsVarlen: true}}},
 		&LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "len", FldName: "len", TypeSize: 8}}, Buf: "buf"},
 	}},
@@ -45285,6 +45285,7 @@ var consts_arm64 = []ConstValue{
 	{Name: "SYNC_FILE_RANGE_WRITE", Value: 2},
 	{Name: "SYSLOG_ACTION_CLEAR", Value: 5},
 	{Name: "SYSLOG_ACTION_CLOSE"},
+	{Name: "SYSLOG_ACTION_CONSOLE_LEVEL", Value: 8},
 	{Name: "SYSLOG_ACTION_CONSOLE_OFF", Value: 6},
 	{Name: "SYSLOG_ACTION_CONSOLE_ON", Value: 7},
 	{Name: "SYSLOG_ACTION_OPEN", Value: 1},
@@ -47700,4 +47701,4 @@ var consts_arm64 = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_arm64 = "4c009092e16fad6c60a8bc300210130c96b909e9"
+const revision_arm64 = "7cb46bb7746b32334da4dcd9d09245de99c0d74f"
