@@ -43075,6 +43075,7 @@ var consts_arm64 = []ConstValue{
 	{Name: "AT_EMPTY_PATH", Value: 4096},
 	{Name: "AT_FDCWD", Value: 18446744073709551516},
 	{Name: "AT_NO_AUTOMOUNT", Value: 2048},
+	{Name: "AT_RECURSIVE", Value: 32768},
 	{Name: "AT_REMOVEDIR", Value: 512},
 	{Name: "AT_STATX_DONT_SYNC", Value: 16384},
 	{Name: "AT_STATX_FORCE_SYNC", Value: 8192},
@@ -46262,6 +46263,8 @@ var consts_arm64 = []ConstValue{
 	{Name: "N_NULL", Value: 27},
 	{Name: "N_TTY"},
 	{Name: "OMAGIC", Value: 263},
+	{Name: "OPEN_TREE_CLOEXEC", Value: 524288},
+	{Name: "OPEN_TREE_CLONE", Value: 1},
 	{Name: "OVL_FH_FLAG_ANY_ENDIAN", Value: 2},
 	{Name: "OVL_FH_FLAG_BIG_ENDIAN", Value: 1},
 	{Name: "OVL_FH_FLAG_PATH_UPPER", Value: 4},
@@ -50437,4 +50440,4 @@ var consts_arm64 = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_arm64 = "33ee28c5f873458f2fbb61e7cb5fb9a9b5a30a58"
+const revision_arm64 = "cbdacf16b230b4f342cfe21f183e1a5f38cfc499"

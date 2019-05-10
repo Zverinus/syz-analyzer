@@ -43069,6 +43069,7 @@ var consts_ppc64le = []ConstValue{
 	{Name: "AT_EMPTY_PATH", Value: 4096},
 	{Name: "AT_FDCWD", Value: 18446744073709551516},
 	{Name: "AT_NO_AUTOMOUNT", Value: 2048},
+	{Name: "AT_RECURSIVE", Value: 32768},
 	{Name: "AT_REMOVEDIR", Value: 512},
 	{Name: "AT_STATX_DONT_SYNC", Value: 16384},
 	{Name: "AT_STATX_FORCE_SYNC", Value: 8192},
@@ -46243,6 +46244,8 @@ var consts_ppc64le = []ConstValue{
 	{Name: "N_NULL", Value: 27},
 	{Name: "N_TTY"},
 	{Name: "OMAGIC", Value: 263},
+	{Name: "OPEN_TREE_CLOEXEC", Value: 524288},
+	{Name: "OPEN_TREE_CLONE", Value: 1},
 	{Name: "OPTION_ADD_ADDR", Value: 32},
 	{Name: "OPTION_MP_CAPABLE", Value: 8},
 	{Name: "OPTION_MP_FCLOSE", Value: 128},
@@ -50404,4 +50407,4 @@ var consts_ppc64le = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_ppc64le = "4c3aaf0cfd6799b47fa32bbddce489bcee6fb79b"
+const revision_ppc64le = "109cf99c064f9b4cf6912be268e4896afedc38a1"

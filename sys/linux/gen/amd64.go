@@ -37294,6 +37294,11 @@ var syscalls_amd64 = []*Syscall{
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "handle", TypeSize: 8}, Type: &StructType{Key: StructKey{Name: "file_handle"}}},
 		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "open_flags", FldName: "flags", TypeSize: 8}}, Vals: []uint64{0, 1, 2, 1024, 8192, 524288, 64, 16384, 65536, 128, 32768, 262144, 256, 131072, 2048, 2097152, 1052672, 512, 4194304}, BitMask: true},
 	}},
+	{NR: 335, Name: "open_tree", CallName: "open_tree", Args: []Type{
+		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_dir", FldName: "dfd", TypeSize: 4, IsOptional: true}},
+		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "filename", TypeSize: 8}, Type: &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "open_tree_flags", FldName: "flags", TypeSize: 8}}, Vals: []uint64{4096, 2048, 32768, 256, 1, 524288}, BitMask: true},
+	}},
 	{NR: 257, Name: "openat", CallName: "openat", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_dir", FldName: "fd", TypeSize: 4, IsOptional: true}},
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "file", TypeSize: 8}, Type: &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -43629,6 +43634,7 @@ var consts_amd64 = []ConstValue{
 	{Name: "AT_EMPTY_PATH", Value: 4096},
 	{Name: "AT_FDCWD", Value: 18446744073709551516},
 	{Name: "AT_NO_AUTOMOUNT", Value: 2048},
+	{Name: "AT_RECURSIVE", Value: 32768},
 	{Name: "AT_REMOVEDIR", Value: 512},
 	{Name: "AT_STATX_DONT_SYNC", Value: 16384},
 	{Name: "AT_STATX_FORCE_SYNC", Value: 8192},
@@ -46857,6 +46863,8 @@ var consts_amd64 = []ConstValue{
 	{Name: "N_NULL", Value: 27},
 	{Name: "N_TTY"},
 	{Name: "OMAGIC", Value: 263},
+	{Name: "OPEN_TREE_CLOEXEC", Value: 524288},
+	{Name: "OPEN_TREE_CLONE", Value: 1},
 	{Name: "OPTION_ADD_ADDR", Value: 32},
 	{Name: "OPTION_MP_CAPABLE", Value: 8},
 	{Name: "OPTION_MP_FCLOSE", Value: 128},
@@ -50937,6 +50945,7 @@ var consts_amd64 = []ConstValue{
 	{Name: "__NR_nanosleep", Value: 35},
 	{Name: "__NR_open", Value: 2},
 	{Name: "__NR_open_by_handle_at", Value: 304},
+	{Name: "__NR_open_tree", Value: 335},
 	{Name: "__NR_openat", Value: 257},
 	{Name: "__NR_pause", Value: 34},
 	{Name: "__NR_perf_event_open", Value: 298},
@@ -51087,4 +51096,4 @@ var consts_amd64 = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_amd64 = "eb7edeb6d37073cb308a4b0410d772ebca576f52"
+const revision_amd64 = "e41f453fb26afca010d939493df4d33eade9c188"
