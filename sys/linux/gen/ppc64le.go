@@ -6368,8 +6368,8 @@ var structDescs_ppc64le = []*KeyedStruct{
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int8", FldName: "control", TypeSize: 1}, BitfieldOff: 5, BitfieldLen: 1, BitfieldMdl: true}},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int8", FldName: "version", TypeSize: 1}, BitfieldOff: 6, BitfieldLen: 2}},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int8", FldName: "proto_ctype", TypeSize: 1}}},
-		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "guehdr_flags", FldName: "flags", TypeSize: 2}}, Vals: []uint64{1}, BitMask: true},
-		&ArrayType{TypeCommon: TypeCommon{TypeName: "array", FldName: "priv", IsVarlen: true}, Type: &FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "guehdr_prov_flags", TypeSize: 4}}, Vals: []uint64{2147483648}, BitMask: true}, Kind: 1, RangeEnd: 1},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "guehdr_flags", FldName: "flags", TypeSize: 2}}, Vals: []uint64{256}, BitMask: true},
+		&ArrayType{TypeCommon: TypeCommon{TypeName: "array", FldName: "priv", IsVarlen: true}, Type: &FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "guehdr_prov_flags", TypeSize: 4}}, Vals: []uint64{128}, BitMask: true}, Kind: 1, RangeEnd: 1},
 	}}},
 	{Key: StructKey{Name: "hashlimit_cfg1"}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "hashlimit_cfg1", TypeSize: 32}, Fields: []Type{
 		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "xt_hashlimit_modes", FldName: "mode", TypeSize: 4}}, Vals: []uint64{1, 2, 4, 8, 16, 32, 64}, BitMask: true},
@@ -41295,7 +41295,7 @@ var syscalls_ppc64le = []*Syscall{
 	{NR: 326, Name: "socket$packet", CallName: "socket", Args: []Type{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "domain", TypeSize: 8}}, Val: 17},
 		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "packet_socket_type", FldName: "type", TypeSize: 8}}, Vals: []uint64{3, 2}},
-		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "proto", TypeSize: 8}}, Val: 3},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "proto", TypeSize: 8}}, Val: 768},
 	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "sock_packet", FldName: "ret", TypeSize: 4, ArgDir: 1}}},
 	{NR: 326, Name: "socket$pppoe", CallName: "socket", Args: []Type{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "domain", TypeSize: 8}}, Val: 24},
@@ -43987,7 +43987,7 @@ var consts_ppc64le = []ConstValue{
 	{Name: "ETH_P_AARP", Value: 33011},
 	{Name: "ETH_P_AF_IUCV", Value: 64507},
 	{Name: "ETH_P_ALL", Value: 3},
-	{Name: "ETH_P_ALL_BE", Value: 3},
+	{Name: "ETH_P_ALL_BE", Value: 768},
 	{Name: "ETH_P_AOE", Value: 34978},
 	{Name: "ETH_P_ARCNET", Value: 26},
 	{Name: "ETH_P_ARP", Value: 2054},
@@ -44473,8 +44473,8 @@ var consts_ppc64le = []ConstValue{
 	{Name: "GIO_UNISCRNMAP", Value: 19305},
 	{Name: "GRND_NONBLOCK", Value: 1},
 	{Name: "GRND_RANDOM", Value: 2},
-	{Name: "GUE_FLAG_PRIV", Value: 1},
-	{Name: "GUE_PFLAG_REMCSUM", Value: 2147483648},
+	{Name: "GUE_FLAG_PRIV", Value: 256},
+	{Name: "GUE_PFLAG_REMCSUM", Value: 128},
 	{Name: "HASH_ALGO__LAST", Value: 20},
 	{Name: "HCIBLOCKADDR", Value: 2147764454},
 	{Name: "HCIDEVDOWN", Value: 2147764426},
@@ -50590,4 +50590,4 @@ var consts_ppc64le = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_ppc64le = "84345e4c9ab2df204d5e2216e1ee380880b1e68c"
+const revision_ppc64le = "dd812ad5534b0a3035b3aecdae9fb6d47a6e2ffa"
