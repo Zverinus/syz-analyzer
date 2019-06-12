@@ -6078,7 +6078,7 @@ var structDescs_amd64 = []*KeyedStruct{
 	}}},
 	{Key: StructKey{Name: "fuse_init_out"}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "fuse_init_out", TypeSize: 64}, Fields: []Type{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "maj", TypeSize: 4}}, Val: 7},
-		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "min", TypeSize: 4}}, Val: 30},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "min", TypeSize: 4}}, Val: 31},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "max_readahead", TypeSize: 4}}},
 		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "fuse_init_flags", FldName: "flags", TypeSize: 4}}, Vals: []uint64{1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 4194304, 8388608, 16777216, 33554432}, BitMask: true},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int16", FldName: "max_background", TypeSize: 2}}},
@@ -45754,7 +45754,7 @@ var consts_amd64 = []ConstValue{
 	{Name: "FUSE_HANDLE_KILLPRIV", Value: 524288},
 	{Name: "FUSE_HAS_IOCTL_DIR", Value: 2048},
 	{Name: "FUSE_IOCTL_RETRY", Value: 4},
-	{Name: "FUSE_KERNEL_MINOR_VERSION", Value: 30},
+	{Name: "FUSE_KERNEL_MINOR_VERSION", Value: 31},
 	{Name: "FUSE_KERNEL_VERSION", Value: 7},
 	{Name: "FUSE_MAX_PAGES", Value: 4194304},
 	{Name: "FUSE_NOTIFY_DELETE", Value: 6},
@@ -52116,4 +52116,4 @@ var consts_amd64 = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_amd64 = "d94f5f64dafdba66f74be4b57f44e56af6573717"
+const revision_amd64 = "ec76e53971d66445f69812d54e89712fd790ef91"
