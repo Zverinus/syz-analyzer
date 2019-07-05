@@ -33472,7 +33472,7 @@ var syscalls_amd64 = []*Syscall{
 	}},
 	{NR: 16, Name: "ioctl$FLOPPY_FDGETPRM", CallName: "ioctl", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_floppy", FldName: "fd", TypeSize: 4}},
-		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 8}}, Val: 1075839555},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 8}}, Val: 2149581316},
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "arg", TypeSize: 8}, Type: &StructType{Key: StructKey{Name: "floppy_struct", Dir: 1}}},
 	}},
 	{NR: 16, Name: "ioctl$FLOPPY_FDMSGOFF", CallName: "ioctl", MissingArgs: 1, Args: []Type{
@@ -45684,6 +45684,7 @@ var consts_amd64 = []ConstValue{
 	{Name: "FDGETDRVTYP", Value: 2148532751},
 	{Name: "FDGETFDCSTAT", Value: 2150105621},
 	{Name: "FDGETMAXERRS", Value: 2148794894},
+	{Name: "FDGETPRM", Value: 2149581316},
 	{Name: "FDMSGOFF", Value: 582},
 	{Name: "FDMSGON", Value: 581},
 	{Name: "FDPOLLDRVSTAT", Value: 2152727059},
@@ -52262,4 +52263,4 @@ var consts_amd64 = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_amd64 = "dc711d6c1782cacc83730da773968ee6bfa6e1c9"
+const revision_amd64 = "036bfe5c68bb7bfe0cc9b16821d139bf4e784047"
