@@ -1101,7 +1101,8 @@ var structDescs_arm64 = []*KeyedStruct{
 		&StructType{Key: StructKey{Name: "bpf_insn_ldst"}, FldName: "ldst"},
 		&StructType{Key: StructKey{Name: "bpf_insn_alu"}, FldName: "alu"},
 		&StructType{Key: StructKey{Name: "bpf_insn_jmp"}, FldName: "jmp"},
-		&StructType{Key: StructKey{Name: "bpf_insn_call"}, FldName: "call"},
+		&StructType{Key: StructKey{Name: "bpf_insn_call_helper"}, FldName: "call"},
+		&StructType{Key: StructKey{Name: "bpf_insn_call_func"}, FldName: "func"},
 		&StructType{Key: StructKey{Name: "bpf_insn_exit"}, FldName: "exit"},
 		&StructType{Key: StructKey{Name: "bpf_insn_init_r0"}, FldName: "initr0"},
 		&StructType{Key: StructKey{Name: "bpf_insn_map"}, FldName: "map"},
@@ -1116,7 +1117,14 @@ var structDescs_arm64 = []*KeyedStruct{
 		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "bpf_insn_offsets", FldName: "off", TypeSize: 2}}, Vals: []uint64{0, 1, 2, 4, 6, 8, 12, 16, 24, 32, 48, 64, 80, 128, 256, 18446744073709551615, 18446744073709551614, 18446744073709551612, 18446744073709551608, 18446744073709551604, 18446744073709551600, 18446744073709551584, 18446744073709551552}},
 		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "bpf_insn_immediates", FldName: "imm", TypeSize: 4}}, Vals: []uint64{0, 1, 4, 8, 16, 18446744073709551615, 18446744073709551612, 18446744073709551600}},
 	}}},
-	{Key: StructKey{Name: "bpf_insn_call"}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "bpf_insn_call", TypeSize: 8}, Fields: []Type{
+	{Key: StructKey{Name: "bpf_insn_call_func"}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "bpf_insn_call_func", TypeSize: 8}, Fields: []Type{
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "code", TypeSize: 1}}, Val: 133},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "dst", TypeSize: 1}, BitfieldLen: 4, BitfieldMdl: true}},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "src", TypeSize: 1}, BitfieldOff: 4, BitfieldLen: 4}, Val: 1},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "off", TypeSize: 2}}},
+		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "func", TypeSize: 4}}, Kind: 2, RangeBegin: 18446744073709551608, RangeEnd: 8},
+	}}},
+	{Key: StructKey{Name: "bpf_insn_call_helper"}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "bpf_insn_call_helper", TypeSize: 8}, Fields: []Type{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "code", TypeSize: 1}}, Val: 133},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "regs", TypeSize: 1}}},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "off", TypeSize: 2}}},
@@ -45118,6 +45126,7 @@ var consts_arm64 = []ConstValue{
 	{Name: "BPF_PROG_TYPE_SOCK_OPS", Value: 13},
 	{Name: "BPF_PROG_TYPE_TRACEPOINT", Value: 5},
 	{Name: "BPF_PROG_TYPE_XDP", Value: 6},
+	{Name: "BPF_PSEUDO_CALL", Value: 1},
 	{Name: "BPF_PSEUDO_MAP_FD", Value: 1},
 	{Name: "BPF_PSEUDO_MAP_VALUE", Value: 2},
 	{Name: "BPF_RAW_TRACEPOINT_OPEN", Value: 17},
@@ -52459,4 +52468,4 @@ var consts_arm64 = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_arm64 = "54ef3e7068bd04e03a35bba1769b88d9f7a4c0c1"
+const revision_arm64 = "943716b9c4e173be4c989e89d2bcbf561ce53fae"
