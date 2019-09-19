@@ -1203,11 +1203,11 @@ var structDescs_ppc64le = []*KeyedStruct{
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "line_col", TypeSize: 4}}},
 	}}},
 	{Key: StructKey{Name: "bpf_map_create_arg"}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "bpf_map_create_arg", TypeSize: 60}, Fields: []Type{
-		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "bpf_map_type", FldName: "type", TypeSize: 4}}, Vals: []uint64{1, 2, 3, 4, 7, 8, 5, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24}},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "bpf_map_type", FldName: "type", TypeSize: 4}}, Vals: []uint64{1, 2, 3, 4, 7, 8, 5, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25}},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "ksize", TypeSize: 4}}},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "vsize", TypeSize: 4}}},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "max", TypeSize: 4}}},
-		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "map_flags", FldName: "flags", TypeSize: 4}}, Vals: []uint64{1, 2, 4, 8, 16, 32, 64, 128, 256}, BitMask: true},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "map_flags", FldName: "flags", TypeSize: 4}}, Vals: []uint64{1, 2, 4, 8, 16, 32, 64, 128, 256, 512}, BitMask: true},
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_bpf_map", FldName: "inner", TypeSize: 4, IsOptional: true}},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "node", TypeSize: 4}}},
 		&ArrayType{TypeCommon: TypeCommon{TypeName: "array", FldName: "map_name", TypeSize: 16}, Type: &ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", TypeSize: 1}}}, Kind: 1, RangeBegin: 16, RangeEnd: 16},
@@ -30327,6 +30327,11 @@ var syscalls_ppc64le = []*Syscall{
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "arg", TypeSize: 8}, Type: &ResourceType{TypeCommon: TypeCommon{TypeName: "bpf_btf_id", TypeSize: 4}}},
 		&LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "len", FldName: "size", TypeSize: 8}}, Path: []string{"arg"}},
 	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd_btf", FldName: "ret", TypeSize: 4, ArgDir: 1}}},
+	{NR: 361, Name: "bpf$BPF_BTF_GET_NEXT_ID", CallName: "bpf", Args: []Type{
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 8}}, Val: 23},
+		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "arg", TypeSize: 8}, Type: &StructType{Key: StructKey{Name: "bpf_obj_get_next_id_arg"}}},
+		&LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "len", FldName: "size", TypeSize: 8}}, Path: []string{"arg"}},
+	}},
 	{NR: 361, Name: "bpf$BPF_BTF_LOAD", CallName: "bpf", Args: []Type{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 8}}, Val: 18},
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "arg", TypeSize: 8}, Type: &StructType{Key: StructKey{Name: "bpf_btf_load"}}},
@@ -45066,6 +45071,7 @@ var consts_ppc64le = []ConstValue{
 	{Name: "BPF_ARSH0", Value: 12},
 	{Name: "BPF_B0", Value: 2},
 	{Name: "BPF_BTF_GET_FD_BY_ID", Value: 19},
+	{Name: "BPF_BTF_GET_NEXT_ID", Value: 23},
 	{Name: "BPF_BTF_LOAD", Value: 18},
 	{Name: "BPF_CALL0", Value: 8},
 	{Name: "BPF_CGROUP_DEVICE", Value: 6},
@@ -45096,6 +45102,7 @@ var consts_ppc64le = []ConstValue{
 	{Name: "BPF_F_ALLOW_MULTI", Value: 2},
 	{Name: "BPF_F_ALLOW_OVERRIDE", Value: 1},
 	{Name: "BPF_F_ANY_ALIGNMENT", Value: 2},
+	{Name: "BPF_F_CLONE", Value: 512},
 	{Name: "BPF_F_LOCK", Value: 4},
 	{Name: "BPF_F_NO_COMMON_LRU", Value: 2},
 	{Name: "BPF_F_NO_PREALLOC", Value: 1},
@@ -45144,6 +45151,7 @@ var consts_ppc64le = []ConstValue{
 	{Name: "BPF_MAP_TYPE_CGROUP_STORAGE", Value: 19},
 	{Name: "BPF_MAP_TYPE_CPUMAP", Value: 16},
 	{Name: "BPF_MAP_TYPE_DEVMAP", Value: 14},
+	{Name: "BPF_MAP_TYPE_DEVMAP_HASH", Value: 25},
 	{Name: "BPF_MAP_TYPE_HASH", Value: 1},
 	{Name: "BPF_MAP_TYPE_HASH_OF_MAPS", Value: 13},
 	{Name: "BPF_MAP_TYPE_LPM_TRIE", Value: 11},
@@ -52527,4 +52535,4 @@ var consts_ppc64le = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_ppc64le = "ff1001591679611bb2acb75e2db572eb342b0a61"
+const revision_ppc64le = "16f82b19155f760162bb4f08946191a084797f74"
