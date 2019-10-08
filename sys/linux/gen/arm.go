@@ -7045,16 +7045,15 @@ var structDescs_arm = []*KeyedStruct{
 		&LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "len", FldName: "nmsgs", TypeSize: 4}}, Path: []string{"msgs"}},
 	}}},
 	{Key: StructKey{Name: "i2c_smbus_data"}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "i2c_smbus_data", TypeSize: 34}, Fields: []Type{
-		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int8", FldName: "byte", TypeSize: 1}}},
-		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int16", FldName: "word", TypeSize: 2}}},
-		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "block", TypeSize: 34}, Kind: 1, RangeBegin: 34, RangeEnd: 34},
+		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int8", FldName: "size", TypeSize: 1}}, Kind: 2, RangeEnd: 34},
+		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "block", TypeSize: 33}, Kind: 1, RangeBegin: 33, RangeEnd: 33},
 	}}},
 	{Key: StructKey{Name: "i2c_smbus_ioctl_data"}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "i2c_smbus_ioctl_data", TypeSize: 12}, Fields: []Type{
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int8", FldName: "read_write", TypeSize: 1}}, Kind: 2, RangeEnd: 1},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int8", FldName: "command", TypeSize: 1}}},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "pad", TypeSize: 2}}, IsPad: true},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "size", TypeSize: 4}}, Kind: 2, RangeEnd: 8},
-		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "data", TypeSize: 4}, Type: &UnionType{Key: StructKey{Name: "i2c_smbus_data"}}},
+		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "data", TypeSize: 4}, Type: &StructType{Key: StructKey{Name: "i2c_smbus_data"}}},
 	}}},
 	{Key: StructKey{Name: "ib_addr"}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "ib_addr", TypeSize: 16}, Fields: []Type{
 		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "data", TypeSize: 16}, Kind: 1, RangeBegin: 16, RangeEnd: 16},
@@ -46443,7 +46442,8 @@ var consts_arm = []ConstValue{
 	{Name: "HW_BREAKPOINT_W", Value: 2},
 	{Name: "HW_BREAKPOINT_X", Value: 4},
 	{Name: "I2C_FUNCS", Value: 1797},
-	{Name: "I2C_MAX_BLOCK", Value: 34},
+	{Name: "I2C_MAX_BLOCK_1", Value: 33},
+	{Name: "I2C_MAX_BLOCK_2", Value: 34},
 	{Name: "I2C_M_DMA_SAFE", Value: 512},
 	{Name: "I2C_M_IGNORE_NAK", Value: 4096},
 	{Name: "I2C_M_NOSTART", Value: 16384},
@@ -52637,4 +52637,4 @@ var consts_arm = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_arm = "8a4756c93a3fe3a207c9cf963e5c94afe9303b84"
+const revision_arm = "c9bd6b30255ee024f901224d0aa51fb8d1316b0a"
