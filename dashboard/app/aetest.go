@@ -3,7 +3,7 @@
 
 // +build aetest
 
-package dash
+package main
 
 // isAppEngineTest is meant to be used in prod config to either
 // load the config or just check its correctness.
