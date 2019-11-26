@@ -6130,19 +6130,19 @@ var structDescs_arm = []*KeyedStruct{
 	{Key: StructKey{Name: "fscrypt_policy_v1"}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "fscrypt_policy_v1", TypeSize: 12}, Fields: []Type{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "version", TypeSize: 1}}},
 		&UnionType{Key: StructKey{Name: "fscrypt_policy_modes"}, FldName: "modes"},
-		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "fscrypt_policy_flags", FldName: "flags", TypeSize: 1}}, Vals: []uint64{0, 1, 2, 3, 4}},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "fscrypt_policy_flags", FldName: "flags", TypeSize: 1}}, Vals: []uint64{0, 1, 2, 3, 4, 8}},
 		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "master_key_descriptor", TypeSize: 8}, Kind: 1, RangeBegin: 8, RangeEnd: 8},
 	}}},
 	{Key: StructKey{Name: "fscrypt_policy_v1", Dir: 1}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "fscrypt_policy_v1", TypeSize: 12, ArgDir: 1}, Fields: []Type{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "version", TypeSize: 1, ArgDir: 1}}},
 		&UnionType{Key: StructKey{Name: "fscrypt_policy_modes", Dir: 1}, FldName: "modes"},
-		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "fscrypt_policy_flags", FldName: "flags", TypeSize: 1, ArgDir: 1}}, Vals: []uint64{0, 1, 2, 3, 4}},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "fscrypt_policy_flags", FldName: "flags", TypeSize: 1, ArgDir: 1}}, Vals: []uint64{0, 1, 2, 3, 4, 8}},
 		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "master_key_descriptor", TypeSize: 8, ArgDir: 1}, Kind: 1, RangeBegin: 8, RangeEnd: 8},
 	}}},
 	{Key: StructKey{Name: "fscrypt_policy_v2"}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "fscrypt_policy_v2", TypeSize: 24}, Fields: []Type{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "version", TypeSize: 1}}, Val: 2},
 		&UnionType{Key: StructKey{Name: "fscrypt_policy_modes"}, FldName: "modes"},
-		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "fscrypt_policy_flags", FldName: "flags", TypeSize: 1}}, Vals: []uint64{0, 1, 2, 3, 4}},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "fscrypt_policy_flags", FldName: "flags", TypeSize: 1}}, Vals: []uint64{0, 1, 2, 3, 4, 8}},
 		&ArrayType{TypeCommon: TypeCommon{TypeName: "array", FldName: "reserved", TypeSize: 4}, Type: &ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", TypeSize: 1}}}, Kind: 1, RangeBegin: 4, RangeEnd: 4},
 		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "master_key_identifier", TypeSize: 16}, Kind: 1, RangeBegin: 16, RangeEnd: 16},
 	}}},
@@ -48740,6 +48740,7 @@ var consts_arm = []ConstValue{
 	{Name: "FSCRYPT_POLICY_FLAGS_PAD_4"},
 	{Name: "FSCRYPT_POLICY_FLAGS_PAD_8", Value: 1},
 	{Name: "FSCRYPT_POLICY_FLAG_DIRECT_KEY", Value: 4},
+	{Name: "FSCRYPT_POLICY_FLAG_IV_INO_LBLK_64", Value: 8},
 	{Name: "FSLABEL_MAX", Value: 256},
 	{Name: "FSMAP_SIZE", Value: 64},
 	{Name: "FSMOUNT_CLOEXEC", Value: 1},
@@ -49951,7 +49952,7 @@ var consts_arm = []ConstValue{
 	{Name: "KCOV_DISABLE", Value: 25445},
 	{Name: "KCOV_ENABLE", Value: 25444},
 	{Name: "KCOV_INIT_TRACE", Value: 2147771137},
-	{Name: "KCOV_REMOTE_ENABLE", Value: 1075340134},
+	{Name: "KCOV_REMOTE_ENABLE", Value: 1075077990},
 	{Name: "KCOV_TRACE_CMP", Value: 1},
 	{Name: "KCOV_TRACE_PC"},
 	{Name: "KDADDIO", Value: 19252},
@@ -55485,4 +55486,4 @@ var consts_arm = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_arm = "63ba5ad5df5224899d94f3e6d63630e8a14fed97"
+const revision_arm = "3faab3bd75e32594236822b84e777a660b8f44f1"
