@@ -55924,4 +55924,4 @@ var consts_386 = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_386 = "07e9bb9a40b1525f6bf6e5e61a6e9e2684d31917"
+const revision_386 = "b0496a2eae795ebc54e22d5e216baeb0a34e2820"
