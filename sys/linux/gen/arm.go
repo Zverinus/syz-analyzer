@@ -23027,12 +23027,12 @@ var structDescs_arm = []*KeyedStruct{
 		&ArrayType{TypeCommon: TypeCommon{TypeName: "array", FldName: "pad", TypeSize: 50}, Type: &ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", TypeSize: 1}}}, Kind: 1, RangeBegin: 50, RangeEnd: 50},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "pad", TypeSize: 2}}, IsPad: true},
 	}}},
-	{Key: StructKey{Name: "snd_ctl_elem_value"}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "snd_ctl_elem_value", TypeSize: 708}, Fields: []Type{
+	{Key: StructKey{Name: "snd_ctl_elem_value"}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "snd_ctl_elem_value", TypeSize: 712}, Fields: []Type{
 		&StructType{Key: StructKey{Name: "snd_ctl_elem_id"}, FldName: "id"},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "indir", TypeSize: 4}}, Kind: 1, RangeEnd: 1},
 		&ArrayType{TypeCommon: TypeCommon{TypeName: "array", FldName: "value", TypeSize: 512}, Type: &IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "intptr", TypeSize: 4}}}, Kind: 1, RangeBegin: 128, RangeEnd: 128},
 		&StructType{Key: StructKey{Name: "timespec"}, FldName: "tstamp"},
-		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "pad", TypeSize: 120}}, IsPad: true},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "pad", TypeSize: 124}}, IsPad: true},
 	}}},
 	{Key: StructKey{Name: "snd_ctl_tlv"}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "snd_ctl_tlv", IsVarlen: true}, Fields: []Type{
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "numid", TypeSize: 4}}},
@@ -33609,7 +33609,7 @@ var syscalls_arm = []*Syscall{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "sock", FldName: "fd", TypeSize: 4}},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "level", TypeSize: 4}}},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "opt", TypeSize: 4}}, Val: 1155},
-		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "val", TypeSize: 4}, Type: &BufferType{TypeCommon: TypeCommon{TypeName: "array", TypeSize: 96, ArgDir: 1}, Kind: 1, RangeBegin: 96, RangeEnd: 96}},
+		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "val", TypeSize: 4}, Type: &BufferType{TypeCommon: TypeCommon{TypeName: "array", TypeSize: 104, ArgDir: 1}, Kind: 1, RangeBegin: 104, RangeEnd: 104}},
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "len", TypeSize: 4}, Type: &LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "len", TypeSize: 4, ArgDir: 2}}, Path: []string{"val"}}},
 	}},
 	{NR: 295, Name: "getsockopt$IP_VS_SO_GET_SERVICES", CallName: "getsockopt", Args: []Type{
@@ -35157,7 +35157,7 @@ var syscalls_arm = []*Syscall{
 	}},
 	{NR: 54, Name: "ioctl$BLKTRACESETUP", CallName: "ioctl", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_block_trace", FldName: "fd", TypeSize: 4}},
-		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 4}}, Val: 3225424499},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 4}}, Val: 3225948787},
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "arg", TypeSize: 4}, Type: &StructType{Key: StructKey{Name: "blk_user_trace_setup"}}},
 	}},
 	{NR: 54, Name: "ioctl$BLKTRACESTART", CallName: "ioctl", Args: []Type{
@@ -35618,7 +35618,7 @@ var syscalls_arm = []*Syscall{
 	}},
 	{NR: 54, Name: "ioctl$DRM_IOCTL_MODE_GETPLANERESOURCES", CallName: "ioctl", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_dri", FldName: "fd", TypeSize: 4}},
-		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 4}}, Val: 3222037685},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 4}}, Val: 3222299829},
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "arg", TypeSize: 4}, Type: &StructType{Key: StructKey{Name: "drm_mode_get_plane_res"}}},
 	}},
 	{NR: 54, Name: "ioctl$DRM_IOCTL_MODE_GETRESOURCES", CallName: "ioctl", Args: []Type{
@@ -35916,7 +35916,7 @@ var syscalls_arm = []*Syscall{
 	}},
 	{NR: 54, Name: "ioctl$EXT4_IOC_GROUP_ADD", CallName: "ioctl", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd", FldName: "fd", TypeSize: 4}},
-		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 4}}, Val: 1076127240},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 4}}, Val: 1076389384},
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "arg", TypeSize: 4}, Type: &StructType{Key: StructKey{Name: "ext4_new_group_input"}}},
 	}},
 	{NR: 54, Name: "ioctl$EXT4_IOC_GROUP_EXTEND", CallName: "ioctl", Args: []Type{
@@ -36179,7 +36179,7 @@ var syscalls_arm = []*Syscall{
 	}},
 	{NR: 54, Name: "ioctl$FS_IOC_RESVSP", CallName: "ioctl", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd", FldName: "fd", TypeSize: 4}},
-		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 4}}, Val: 1076647976},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 4}}, Val: 1076910120},
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "arg", TypeSize: 4}, Type: &StructType{Key: StructKey{Name: "space_resv"}}},
 	}},
 	{NR: 54, Name: "ioctl$FS_IOC_SETFLAGS", CallName: "ioctl", Args: []Type{
@@ -36721,7 +36721,7 @@ var syscalls_arm = []*Syscall{
 	}},
 	{NR: 54, Name: "ioctl$KVM_DIRTY_TLB", CallName: "ioctl", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_kvmcpu", FldName: "fd", TypeSize: 4}},
-		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 4}}, Val: 1074572970},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 4}}, Val: 1074835114},
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "arg", TypeSize: 4}, Type: &StructType{Key: StructKey{Name: "kvm_dirty_tlb"}}},
 	}},
 	{NR: 54, Name: "ioctl$KVM_ENABLE_CAP", CallName: "ioctl", Args: []Type{
@@ -38119,7 +38119,7 @@ var syscalls_arm = []*Syscall{
 	}},
 	{NR: 54, Name: "ioctl$SNDRV_CTL_IOCTL_ELEM_READ", CallName: "ioctl", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_sndctrl", FldName: "fd", TypeSize: 4}},
-		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 4}}, Val: 3267646738},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 4}}, Val: 3267908882},
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "arg", TypeSize: 4}, Type: &StructType{Key: StructKey{Name: "snd_ctl_elem_value"}}},
 	}},
 	{NR: 54, Name: "ioctl$SNDRV_CTL_IOCTL_ELEM_REMOVE", CallName: "ioctl", Args: []Type{
@@ -38139,7 +38139,7 @@ var syscalls_arm = []*Syscall{
 	}},
 	{NR: 54, Name: "ioctl$SNDRV_CTL_IOCTL_ELEM_WRITE", CallName: "ioctl", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_sndctrl", FldName: "fd", TypeSize: 4}},
-		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 4}}, Val: 3267646739},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 4}}, Val: 3267908883},
 		&PtrType{TypeCommon: TypeCommon{TypeName: "ptr", FldName: "arg", TypeSize: 4}, Type: &StructType{Key: StructKey{Name: "snd_ctl_elem_value"}}},
 	}},
 	{NR: 54, Name: "ioctl$SNDRV_CTL_IOCTL_HWDEP_INFO", CallName: "ioctl", Args: []Type{
@@ -48496,7 +48496,7 @@ var consts_arm = []ConstValue{
 	{Name: "BLKRRPART", Value: 4703},
 	{Name: "BLKSECDISCARD", Value: 4733},
 	{Name: "BLKSECTGET", Value: 4711},
-	{Name: "BLKTRACESETUP", Value: 3225424499},
+	{Name: "BLKTRACESETUP", Value: 3225948787},
 	{Name: "BLKTRACESTART", Value: 4724},
 	{Name: "BLKTRACESTOP", Value: 4725},
 	{Name: "BLKTRACETEARDOWN", Value: 4726},
@@ -49067,7 +49067,7 @@ var consts_arm = []ConstValue{
 	{Name: "DRM_IOCTL_MARK_BUFS", Value: 1075340311},
 	{Name: "DRM_IOCTL_MODESET_CTL", Value: 1074291720},
 	{Name: "DRM_IOCTL_MODE_GETCRTC", Value: 3228066977},
-	{Name: "DRM_IOCTL_MODE_GETPLANERESOURCES", Value: 3222037685},
+	{Name: "DRM_IOCTL_MODE_GETPLANERESOURCES", Value: 3222299829},
 	{Name: "DRM_IOCTL_MODE_GETRESOURCES", Value: 3225445536},
 	{Name: "DRM_IOCTL_MODE_SETCRTC", Value: 3228066978},
 	{Name: "DRM_IOCTL_NEW_CTX", Value: 1074291749},
@@ -49433,7 +49433,7 @@ var consts_arm = []ConstValue{
 	{Name: "EXT4_EXTENTS_FL", Value: 524288},
 	{Name: "EXT4_IMMUTABLE_FL", Value: 16},
 	{Name: "EXT4_IOC_ALLOC_DA_BLKS", Value: 26124},
-	{Name: "EXT4_IOC_GROUP_ADD", Value: 1076127240},
+	{Name: "EXT4_IOC_GROUP_ADD", Value: 1076389384},
 	{Name: "EXT4_IOC_GROUP_EXTEND", Value: 1074030087},
 	{Name: "EXT4_IOC_MIGRATE", Value: 26121},
 	{Name: "EXT4_IOC_MOVE_EXT", Value: 3223873039},
@@ -49688,7 +49688,7 @@ var consts_arm = []ConstValue{
 	{Name: "FS_IOC_MEASURE_VERITY", Value: 3221513862},
 	{Name: "FS_IOC_REMOVE_ENCRYPTION_KEY", Value: 3225445912},
 	{Name: "FS_IOC_REMOVE_ENCRYPTION_KEY_ALL_USERS", Value: 3225445913},
-	{Name: "FS_IOC_RESVSP", Value: 1076647976},
+	{Name: "FS_IOC_RESVSP", Value: 1076910120},
 	{Name: "FS_IOC_SETFLAGS", Value: 1074030082},
 	{Name: "FS_IOC_SETFSLABEL", Value: 1090556978},
 	{Name: "FS_IOC_SETVERSION", Value: 1074034178},
@@ -50820,7 +50820,7 @@ var consts_arm = []ConstValue{
 	{Name: "IP_VS_DAEMON_SIZE", Value: 48},
 	{Name: "IP_VS_GETINFO_SIZE", Value: 12},
 	{Name: "IP_VS_SCHEDNAME_MAXLEN", Value: 16},
-	{Name: "IP_VS_SERVICE_ENTRY_SIZE", Value: 96},
+	{Name: "IP_VS_SERVICE_ENTRY_SIZE", Value: 104},
 	{Name: "IP_VS_SO_GET_DAEMON", Value: 1159},
 	{Name: "IP_VS_SO_GET_DESTS", Value: 1156},
 	{Name: "IP_VS_SO_GET_INFO", Value: 1153},
@@ -50882,7 +50882,7 @@ var consts_arm = []ConstValue{
 	{Name: "KCOV_DISABLE", Value: 25445},
 	{Name: "KCOV_ENABLE", Value: 25444},
 	{Name: "KCOV_INIT_TRACE", Value: 2147771137},
-	{Name: "KCOV_REMOTE_ENABLE", Value: 1075077990},
+	{Name: "KCOV_REMOTE_ENABLE", Value: 1075340134},
 	{Name: "KCOV_TRACE_CMP", Value: 1},
 	{Name: "KCOV_TRACE_PC"},
 	{Name: "KDADDIO", Value: 19252},
@@ -51035,7 +51035,7 @@ var consts_arm = []ConstValue{
 	{Name: "KVM_DEV_TYPE_FSL_MPIC_42", Value: 2},
 	{Name: "KVM_DEV_TYPE_VFIO", Value: 4},
 	{Name: "KVM_DEV_TYPE_XICS", Value: 3},
-	{Name: "KVM_DIRTY_TLB", Value: 1074572970},
+	{Name: "KVM_DIRTY_TLB", Value: 1074835114},
 	{Name: "KVM_ENABLE_CAP", Value: 1080602275},
 	{Name: "KVM_GET_API_VERSION", Value: 44544},
 	{Name: "KVM_GET_CLOCK", Value: 2150674044},
@@ -53095,11 +53095,11 @@ var consts_arm = []ConstValue{
 	{Name: "SNDRV_CTL_IOCTL_ELEM_INFO", Value: 3239073041},
 	{Name: "SNDRV_CTL_IOCTL_ELEM_LIST", Value: 3225965840},
 	{Name: "SNDRV_CTL_IOCTL_ELEM_LOCK", Value: 1077957908},
-	{Name: "SNDRV_CTL_IOCTL_ELEM_READ", Value: 3267646738},
+	{Name: "SNDRV_CTL_IOCTL_ELEM_READ", Value: 3267908882},
 	{Name: "SNDRV_CTL_IOCTL_ELEM_REMOVE", Value: 3225441561},
 	{Name: "SNDRV_CTL_IOCTL_ELEM_REPLACE", Value: 3239073048},
 	{Name: "SNDRV_CTL_IOCTL_ELEM_UNLOCK", Value: 1077957909},
-	{Name: "SNDRV_CTL_IOCTL_ELEM_WRITE", Value: 3267646739},
+	{Name: "SNDRV_CTL_IOCTL_ELEM_WRITE", Value: 3267908883},
 	{Name: "SNDRV_CTL_IOCTL_HWDEP_INFO", Value: 2161923361},
 	{Name: "SNDRV_CTL_IOCTL_HWDEP_NEXT_DEVICE", Value: 3221509408},
 	{Name: "SNDRV_CTL_IOCTL_PCM_INFO", Value: 3240121649},
@@ -53293,7 +53293,7 @@ var consts_arm = []ConstValue{
 	{Name: "SNDRV_TIMER_SCLASS_OSS_SEQUENCER", Value: 3},
 	{Name: "SNDRV_TIMER_SCLASS_SEQUENCER", Value: 2},
 	{Name: "SND_CTL_ELEM_INFO_SIZE", Value: 272},
-	{Name: "SND_CTL_ELEM_VALUE_SIZE", Value: 708},
+	{Name: "SND_CTL_ELEM_VALUE_SIZE", Value: 712},
 	{Name: "SND_MAX", Value: 7},
 	{Name: "SND_PCM_CHANNEL_INFO_SIZE", Value: 16},
 	{Name: "SND_PCM_INFO_SIZE", Value: 288},
@@ -56536,4 +56536,4 @@ var consts_arm = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_arm = "b323d3085237a93208a822d00724917043c97a21"
+const revision_arm = "c2bc3d43a5d3edbf1439226168cb4300a2c23a43"
