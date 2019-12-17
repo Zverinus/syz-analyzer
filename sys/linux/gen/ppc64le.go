@@ -29829,21 +29829,21 @@ var structDescs_ppc64le = []*KeyedStruct{
 	{Key: StructKey{Name: "vmaddr_cid"}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "vmaddr_cid", TypeSize: 4}, Fields: []Type{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "any", TypeSize: 4}}, Val: 4294967295},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "hyper", TypeSize: 4}}},
-		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "reserved", TypeSize: 4}}, Val: 1},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "local", TypeSize: 4}}, Val: 1},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "host", TypeSize: 4}}, Val: 2},
 		&ProcType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "proc", FldName: "my", TypeSize: 4}}, ValuesStart: 1234, ValuesPerProc: 2},
 	}}},
 	{Key: StructKey{Name: "vmaddr_cid", Dir: 1}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "vmaddr_cid", TypeSize: 4, ArgDir: 1}, Fields: []Type{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "any", TypeSize: 4, ArgDir: 1}}, Val: 4294967295},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "hyper", TypeSize: 4, ArgDir: 1}}},
-		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "reserved", TypeSize: 4, ArgDir: 1}}, Val: 1},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "local", TypeSize: 4, ArgDir: 1}}, Val: 1},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "host", TypeSize: 4, ArgDir: 1}}, Val: 2},
 		&ProcType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "proc", FldName: "my", TypeSize: 4, ArgDir: 1}}, ValuesStart: 1234, ValuesPerProc: 2},
 	}}},
 	{Key: StructKey{Name: "vmaddr_cid", Dir: 2}, Desc: &StructDesc{TypeCommon: TypeCommon{TypeName: "vmaddr_cid", TypeSize: 4, ArgDir: 2}, Fields: []Type{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "any", TypeSize: 4, ArgDir: 2}}, Val: 4294967295},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "hyper", TypeSize: 4, ArgDir: 2}}},
-		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "reserved", TypeSize: 4, ArgDir: 2}}, Val: 1},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "local", TypeSize: 4, ArgDir: 2}}, Val: 1},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "host", TypeSize: 4, ArgDir: 2}}, Val: 2},
 		&ProcType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "proc", FldName: "my", TypeSize: 4, ArgDir: 2}}, ValuesStart: 1234, ValuesPerProc: 2},
 	}}},
@@ -37660,7 +37660,7 @@ var syscalls_ppc64le = []*Syscall{
 	{NR: 54, Name: "ioctl$MON_IOCT_RING_SIZE", CallName: "ioctl", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usbmon", FldName: "fd", TypeSize: 4}},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 8}}, Val: 536908292},
-		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "arg", TypeSize: 4}}, Kind: 1, RangeBegin: 8192, RangeEnd: 1228800},
+		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "arg", TypeSize: 4}}, Kind: 1, RangeBegin: 65536, RangeEnd: 1245184},
 	}},
 	{NR: 54, Name: "ioctl$MON_IOCX_GET", CallName: "ioctl", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usbmon", FldName: "fd", TypeSize: 4}},
@@ -49397,8 +49397,8 @@ var consts_ppc64le = []ConstValue{
 	{Name: "BT_VOICE", Value: 11},
 	{Name: "BT_VOICE_CVSD_16BIT", Value: 96},
 	{Name: "BT_VOICE_TRANSPARENT", Value: 3},
-	{Name: "BUFF_MAX", Value: 1228800},
-	{Name: "BUFF_MIN", Value: 8192},
+	{Name: "BUFF_MAX", Value: 1245184},
+	{Name: "BUFF_MIN", Value: 65536},
 	{Name: "CAIFPROTO_AT"},
 	{Name: "CAIFPROTO_DEBUG", Value: 5},
 	{Name: "CAIFSO_LINK_SELECT", Value: 127},
@@ -49549,7 +49549,7 @@ var consts_ppc64le = []ConstValue{
 	{Name: "CGW_MOD_XOR", Value: 3},
 	{Name: "CGW_SRC_IF", Value: 9},
 	{Name: "CGW_TYPE_CAN_CAN", Value: 1},
-	{Name: "CHUNK_SIZE", Value: 4096},
+	{Name: "CHUNK_SIZE", Value: 65536},
 	{Name: "CIPSO_V4_TAG_ENUM", Value: 2},
 	{Name: "CIPSO_V4_TAG_FREEFORM", Value: 7},
 	{Name: "CIPSO_V4_TAG_INVALID"},
@@ -52655,7 +52655,7 @@ var consts_ppc64le = []ConstValue{
 	{Name: "PACKET_USER", Value: 6},
 	{Name: "PACKET_VERSION", Value: 10},
 	{Name: "PACKET_VNET_HDR", Value: 15},
-	{Name: "PAGE_SIZE", Value: 4096},
+	{Name: "PAGE_SIZE", Value: 65536},
 	{Name: "PATH_MAX", Value: 4096},
 	{Name: "PERF_ATTR_SIZE_VER0", Value: 64},
 	{Name: "PERF_ATTR_SIZE_VER1", Value: 72},
@@ -56524,7 +56524,7 @@ var consts_ppc64le = []ConstValue{
 	{Name: "VMADDR_CID_ANY", Value: 4294967295},
 	{Name: "VMADDR_CID_HOST", Value: 2},
 	{Name: "VMADDR_CID_HYPERVISOR"},
-	{Name: "VMADDR_CID_RESERVED", Value: 1},
+	{Name: "VMADDR_CID_LOCAL", Value: 1},
 	{Name: "VMADDR_PORT_ANY", Value: 4294967295},
 	{Name: "VMCS12_SIZE", Value: 4096},
 	{Name: "VSOCK_VQ_EVENT", Value: 2},
@@ -57219,4 +57219,4 @@ var consts_ppc64le = []ConstValue{
 	{Name: "bpf_insn_load_imm_dw", Value: 24},
 }
 
-const revision_ppc64le = "15c2fde38843e35c2c4639824f84d353ed67955e"
+const revision_ppc64le = "3f41cc55bb467e087d648087a89a492b8892f0b2"
