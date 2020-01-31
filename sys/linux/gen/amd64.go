@@ -46328,6 +46328,8 @@ var structDescs_amd64 = []*KeyedStruct{
 		&ArrayType{TypeCommon{TypeName: "array", FldName: "z", TypeSize: 32}, &ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", TypeSize: 1}}}, 1, 32, 32},
 		&ArrayType{TypeCommon{TypeName: "array", FldName: "a", TypeSize: 32}, &ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", TypeSize: 1}}, Val: 170}, 1, 32, 32},
 		&ArrayType{TypeCommon{TypeName: "array", FldName: "b", TypeSize: 32}, &ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", TypeSize: 1}}, Val: 187}, 1, 32, 32},
+		&ArrayType{TypeCommon{TypeName: "array", FldName: "c", TypeSize: 32}, &ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", TypeSize: 1}}, Val: 204}, 1, 32, 32},
+		&ArrayType{TypeCommon{TypeName: "array", FldName: "d", TypeSize: 32}, &ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", TypeSize: 1}}, Val: 221}, 1, 32, 32},
 	}}},
 	{StructKey{"wr", 2}, &StructDesc{TypeCommon: TypeCommon{TypeName: "wr", TypeSize: 32, ArgDir: 2}, Fields: []Type{
 		&StructType{Key: StructKey{"rdma", 2}, FldName: "rdma"},
@@ -76702,4 +76704,4 @@ var consts_amd64 = []ConstValue{
 	{"ethtool_per_queue_op_size", 128},
 }
 
-const revision_amd64 = "eb785b393b3d3d96db8c1b139a768ef04abcaee0"
+const revision_amd64 = "1c60701a33bd577242f02a79e58767423f399f1f"
