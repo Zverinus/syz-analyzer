@@ -68243,6 +68243,7 @@ var consts_arm = []ConstValue{
 	{"IPPROTO_L2TP", 115},
 	{"IPPROTO_MH", 135},
 	{"IPPROTO_MPLS", 137},
+	{"IPPROTO_MPTCP", 262},
 	{"IPPROTO_MTP", 92},
 	{"IPPROTO_NONE", 59},
 	{"IPPROTO_PIM", 103},
@@ -75406,4 +75407,4 @@ var consts_arm = []ConstValue{
 	{"ethtool_per_queue_op_size", 128},
 }
 
-const revision_arm = "6978f3ab5517180be51691490677bcc0c067f398"
+const revision_arm = "e9390fd58634699bc6a68f0f67f821bf7b0ab383"

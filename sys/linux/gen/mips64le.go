@@ -67602,6 +67602,7 @@ var consts_mips64le = []ConstValue{
 	{"IPPROTO_L2TP", 115},
 	{"IPPROTO_MH", 135},
 	{"IPPROTO_MPLS", 137},
+	{"IPPROTO_MPTCP", 262},
 	{"IPPROTO_MTP", 92},
 	{"IPPROTO_NONE", 59},
 	{"IPPROTO_PIM", 103},
@@ -73720,4 +73721,4 @@ var consts_mips64le = []ConstValue{
 	{"ethtool_per_queue_op_size", 128},
 }
 
-const revision_mips64le = "ff5649fcfaeaecfdde5ec7f9018b9c1acd025f54"
+const revision_mips64le = "4f29bb8b1cd8e7ff8c19ebce1809e1dba86face2"

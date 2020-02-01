@@ -68932,6 +68932,7 @@ var consts_ppc64le = []ConstValue{
 	{"IPPROTO_L2TP", 115},
 	{"IPPROTO_MH", 135},
 	{"IPPROTO_MPLS", 137},
+	{"IPPROTO_MPTCP", 262},
 	{"IPPROTO_MTP", 92},
 	{"IPPROTO_NONE", 59},
 	{"IPPROTO_PIM", 103},
@@ -76056,4 +76057,4 @@ var consts_ppc64le = []ConstValue{
 	{"ethtool_per_queue_op_size", 128},
 }
 
-const revision_ppc64le = "f1f9b5304861c0c40f8915a330032270f3319223"
+const revision_ppc64le = "ba0df3df2adef37bd095e45a87d010791519994c"

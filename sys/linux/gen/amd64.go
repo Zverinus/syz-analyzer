@@ -69473,6 +69473,7 @@ var consts_amd64 = []ConstValue{
 	{"IPPROTO_L2TP", 115},
 	{"IPPROTO_MH", 135},
 	{"IPPROTO_MPLS", 137},
+	{"IPPROTO_MPTCP", 262},
 	{"IPPROTO_MTP", 92},
 	{"IPPROTO_NONE", 59},
 	{"IPPROTO_PIM", 103},
@@ -76714,4 +76715,4 @@ var consts_amd64 = []ConstValue{
 	{"ethtool_per_queue_op_size", 128},
 }
 
-const revision_amd64 = "1c9c7c18dca5c3d692dd3f7eb025b962ded562c7"
+const revision_amd64 = "7f945156b7074aa478b8d6e3e8bdd835434bd2d1"

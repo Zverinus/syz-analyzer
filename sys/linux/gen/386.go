@@ -68527,6 +68527,7 @@ var consts_386 = []ConstValue{
 	{"IPPROTO_L2TP", 115},
 	{"IPPROTO_MH", 135},
 	{"IPPROTO_MPLS", 137},
+	{"IPPROTO_MPTCP", 262},
 	{"IPPROTO_MTP", 92},
 	{"IPPROTO_NONE", 59},
 	{"IPPROTO_PIM", 103},
@@ -75754,4 +75755,4 @@ var consts_386 = []ConstValue{
 	{"ethtool_per_queue_op_size", 128},
 }
 
-const revision_386 = "4ef672393ff02caf7615f1fbb4a749620a2ca873"
+const revision_386 = "84c3c78eff5c3d2bec65378261b09dc0eb5dd264"
