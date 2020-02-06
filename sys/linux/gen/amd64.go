@@ -59856,6 +59856,11 @@ var syscalls_amd64 = []*Syscall{
 	{NR: 135, Name: "personality", CallName: "personality", Args: []Type{
 		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "personality_flags", FldName: "persona", TypeSize: 8}}, Vals: []uint64{0, 6, 8, 12, 15, 16, 262144, 1048576, 2097152, 4194304, 8388608, 16777216, 33554432, 67108864, 67108869, 67108873, 67108874, 67108875, 67108877, 68157441, 68157454, 83886082, 83886084, 83886087, 100663299, 134217728}},
 	}},
+	{NR: 438, Name: "pidfd_getfd", CallName: "pidfd_getfd", Args: []Type{
+		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_pidfd", FldName: "pidfd", TypeSize: 4}},
+		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd", FldName: "fd", TypeSize: 4}},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "flags", TypeSize: 8}}},
+	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd", FldName: "ret", TypeSize: 4, ArgDir: 1}}},
 	{NR: 434, Name: "pidfd_open", CallName: "pidfd_open", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "pid", FldName: "pid", TypeSize: 4}},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "flags", TypeSize: 8}}},
@@ -76566,6 +76571,7 @@ var consts_amd64 = []ConstValue{
 	{"__NR_pause", 34},
 	{"__NR_perf_event_open", 298},
 	{"__NR_personality", 135},
+	{"__NR_pidfd_getfd", 438},
 	{"__NR_pidfd_open", 434},
 	{"__NR_pidfd_send_signal", 424},
 	{"__NR_pipe", 22},
@@ -76715,4 +76721,4 @@ var consts_amd64 = []ConstValue{
 	{"ethtool_per_queue_op_size", 128},
 }
 
-const revision_amd64 = "7f945156b7074aa478b8d6e3e8bdd835434bd2d1"
+const revision_amd64 = "704942e7a1ea3eabb144b9435a76d907aeccdb48"

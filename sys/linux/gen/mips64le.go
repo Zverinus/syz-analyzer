@@ -58008,6 +58008,11 @@ var syscalls_mips64le = []*Syscall{
 	{NR: 5132, Name: "personality", CallName: "personality", Args: []Type{
 		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "personality_flags", FldName: "persona", TypeSize: 8}}, Vals: []uint64{0, 6, 8, 12, 15, 16, 262144, 1048576, 2097152, 4194304, 8388608, 16777216, 33554432, 67108864, 67108869, 67108873, 67108874, 67108875, 67108877, 68157441, 68157454, 83886082, 83886084, 83886087, 100663299, 134217728}},
 	}},
+	{NR: 5438, Name: "pidfd_getfd", CallName: "pidfd_getfd", Args: []Type{
+		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_pidfd", FldName: "pidfd", TypeSize: 4}},
+		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd", FldName: "fd", TypeSize: 4}},
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "flags", TypeSize: 8}}},
+	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd", FldName: "ret", TypeSize: 4, ArgDir: 1}}},
 	{NR: 5434, Name: "pidfd_open", CallName: "pidfd_open", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "pid", FldName: "pid", TypeSize: 4}},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "flags", TypeSize: 8}}},
@@ -73575,6 +73580,7 @@ var consts_mips64le = []ConstValue{
 	{"__NR_pause", 5033},
 	{"__NR_perf_event_open", 5292},
 	{"__NR_personality", 5132},
+	{"__NR_pidfd_getfd", 5438},
 	{"__NR_pidfd_open", 5434},
 	{"__NR_pidfd_send_signal", 5424},
 	{"__NR_pipe", 5021},
@@ -73721,4 +73727,4 @@ var consts_mips64le = []ConstValue{
 	{"ethtool_per_queue_op_size", 128},
 }
 
-const revision_mips64le = "4f29bb8b1cd8e7ff8c19ebce1809e1dba86face2"
+const revision_mips64le = "5f7a5ad86058695b856977f967f602387e58d2fb"
