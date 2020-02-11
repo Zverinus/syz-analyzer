@@ -413,12 +413,12 @@ var structDescs_386 = []*KeyedStruct{
 	{StructKey{Name: "allowedip_policy_ipv4"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "allowedip_policy_ipv4", TypeSize: 24}, Fields: []Type{
 		&StructType{Key: StructKey{Name: "nlattr_t[const[WGALLOWEDIP_A_FAMILY, int16], const[AF_INET, int16]]"}, FldName: "WGALLOWEDIP_A_FAMILY"},
 		&StructType{Key: StructKey{Name: "nlattr_t[const[WGALLOWEDIP_A_IPADDR, int16], ipv4_addr]"}, FldName: "WGALLOWEDIP_A_IPADDR"},
-		&StructType{Key: StructKey{Name: "nlattr_t[const[WGALLOWEDIP_A_CIDR_MASK, int16], int8[0:32]]"}, FldName: "WGALLOWEDIP_A_CIDR_MASK"},
+		&StructType{Key: StructKey{Name: "nlattr_t[const[WGALLOWEDIP_A_CIDR_MASK, int16], int8[0:3]]"}, FldName: "WGALLOWEDIP_A_CIDR_MASK"},
 	}}},
 	{StructKey{Name: "allowedip_policy_ipv6"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "allowedip_policy_ipv6", TypeSize: 36}, Fields: []Type{
 		&StructType{Key: StructKey{Name: "nlattr_t[const[WGALLOWEDIP_A_FAMILY, int16], const[AF_INET6, int16]]"}, FldName: "WGALLOWEDIP_A_FAMILY"},
 		&StructType{Key: StructKey{Name: "nlattr_t[const[WGALLOWEDIP_A_IPADDR, int16], ipv6_addr]"}, FldName: "WGALLOWEDIP_A_IPADDR"},
-		&StructType{Key: StructKey{Name: "nlattr_t[const[WGALLOWEDIP_A_CIDR_MASK, int16], int8[0:128]]"}, FldName: "WGALLOWEDIP_A_CIDR_MASK"},
+		&StructType{Key: StructKey{Name: "nlattr_t[const[WGALLOWEDIP_A_CIDR_MASK, int16], int8[0:3]]"}, FldName: "WGALLOWEDIP_A_CIDR_MASK"},
 	}}},
 	{StructKey{Name: "apparmor_current_attr"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "apparmor_current_attr", IsVarlen: true}, Fields: []Type{
 		&StructType{Key: StructKey{Name: "apparmor_current_hat"}, FldName: "hat"},
@@ -30466,17 +30466,10 @@ var structDescs_386 = []*KeyedStruct{
 		&StructType{Key: StructKey{Name: "peer_info"}, FldName: "payload"},
 		&BufferType{TypeCommon: TypeCommon{TypeName: "void", FldName: "size"}, Kind: 1},
 	}, 4}},
-	{StructKey{Name: "nlattr_t[const[WGALLOWEDIP_A_CIDR_MASK, int16], int8[0:128]]"}, &StructDesc{TypeCommon{TypeName: "nlattr_t[const[WGALLOWEDIP_A_CIDR_MASK, int16], int8[0:128]]", TypeSize: 8}, []Type{
+	{StructKey{Name: "nlattr_t[const[WGALLOWEDIP_A_CIDR_MASK, int16], int8[0:3]]"}, &StructDesc{TypeCommon{TypeName: "nlattr_t[const[WGALLOWEDIP_A_CIDR_MASK, int16], int8[0:3]]", TypeSize: 8}, []Type{
 		&LenType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "offsetof", FldName: "nla_len", TypeSize: 2}}, 8, true, []string{"size"}},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "nla_type", TypeSize: 2}}, Val: 3},
-		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int8", FldName: "payload", TypeSize: 1}}, Kind: 1, RangeEnd: 128},
-		&BufferType{TypeCommon: TypeCommon{TypeName: "void", FldName: "size"}, Kind: 1},
-		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "pad", TypeSize: 3}}, IsPad: true},
-	}, 4}},
-	{StructKey{Name: "nlattr_t[const[WGALLOWEDIP_A_CIDR_MASK, int16], int8[0:32]]"}, &StructDesc{TypeCommon{TypeName: "nlattr_t[const[WGALLOWEDIP_A_CIDR_MASK, int16], int8[0:32]]", TypeSize: 8}, []Type{
-		&LenType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "offsetof", FldName: "nla_len", TypeSize: 2}}, 8, true, []string{"size"}},
-		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "nla_type", TypeSize: 2}}, Val: 3},
-		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int8", FldName: "payload", TypeSize: 1}}, Kind: 1, RangeEnd: 32},
+		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int8", FldName: "payload", TypeSize: 1}}, Kind: 1, RangeEnd: 3},
 		&BufferType{TypeCommon: TypeCommon{TypeName: "void", FldName: "size"}, Kind: 1},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "pad", TypeSize: 3}}, IsPad: true},
 	}, 4}},
@@ -75767,4 +75760,4 @@ var consts_386 = []ConstValue{
 	{"ethtool_per_queue_op_size", 128},
 }
 
-const revision_386 = "56678b79e4057235cf9cdf2154dbdb3c7344b505"
+const revision_386 = "a330eb991a89891be213b8410f9ab61181b57279"
