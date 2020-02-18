@@ -8431,6 +8431,10 @@ var structDescs_amd64 = []*KeyedStruct{
 		&StructType{Key: StructKey{Name: "nlattr_t[const[IFLA_GTP_PDP_HASHSIZE, int16], int32]"}, FldName: "IFLA_GTP_PDP_HASHSIZE"},
 		&StructType{Key: StructKey{Name: "nlattr_t[const[IFLA_GTP_ROLE, int16], int32[0:2]]"}, FldName: "IFLA_GTP_ROLE"},
 	}}},
+	{StructKey{Name: "gue_packet"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "gue_packet", IsVarlen: true}, Fields: []Type{
+		&StructType{Key: StructKey{Name: "guehdr"}, FldName: "hdr"},
+		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "opaque", IsVarlen: true}},
+	}}},
 	{StructKey{Name: "guehdr"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "guehdr", IsVarlen: true}, Fields: []Type{
 		&LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "bytesize4", FldName: "hlen"}, BitfieldLen: 5, BitfieldUnit: 1}, BitSize: 32, Path: []string{"parent"}},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int8", FldName: "control"}, BitfieldOff: 5, BitfieldLen: 1, BitfieldUnit: 1}},
@@ -14039,6 +14043,38 @@ var structDescs_amd64 = []*KeyedStruct{
 		&StructType{Key: StructKey{Name: "nlattr_t[const[TCA_MATCHALL_CLASSID, int16], tcm_handle]"}, FldName: "TCA_MATCHALL_CLASSID"},
 		&StructType{Key: StructKey{Name: "nlattr_t[const[TCA_MATCHALL_ACT, int16], array[tca_actions]]"}, FldName: "TCA_MATCHALL_ACT"},
 		&StructType{Key: StructKey{Name: "nlattr_t[const[TCA_MATCHALL_FLAGS, int16], int32[0:8]]"}, FldName: "TCA_MATCHALL_FLAGS"},
+	}}},
+	{StructKey{Name: "message_data"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "message_data", IsVarlen: true}, Fields: []Type{
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "type", TypeSize: 4}}, Val: 4},
+		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "key_idx", TypeSize: 4}}},
+		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int64", FldName: "counter", TypeSize: 8}}},
+		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "encrypted_data", IsVarlen: true}},
+	}}},
+	{StructKey{Name: "message_handshake_cookie"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "message_handshake_cookie", TypeSize: 64}, Fields: []Type{
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "type", TypeSize: 4}}, Val: 3},
+		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "receiver_index", TypeSize: 4}}, Kind: 1, RangeEnd: 4},
+		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "nonce", TypeSize: 24}, Kind: 1, RangeBegin: 24, RangeEnd: 24},
+		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "encrypted_cookie", TypeSize: 32}, Kind: 1, RangeBegin: 32, RangeEnd: 32},
+	}}},
+	{StructKey{Name: "message_handshake_initiation"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "message_handshake_initiation", TypeSize: 148}, Fields: []Type{
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "type", TypeSize: 4}}, Val: 1},
+		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "sender_index", TypeSize: 4}}, Kind: 1, RangeEnd: 4},
+		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "unencrypted_ephemeral", TypeSize: 32}, Kind: 1, RangeBegin: 32, RangeEnd: 32},
+		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "encrypted_static", TypeSize: 48}, Kind: 1, RangeBegin: 48, RangeEnd: 48},
+		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "encrypted_timestamp", TypeSize: 28}, Kind: 1, RangeBegin: 28, RangeEnd: 28},
+		&StructType{Key: StructKey{Name: "message_macs"}, FldName: "macs"},
+	}}},
+	{StructKey{Name: "message_handshake_response"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "message_handshake_response", TypeSize: 92}, Fields: []Type{
+		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "type", TypeSize: 4}}, Val: 2},
+		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "sender_index", TypeSize: 4}}, Kind: 1, RangeEnd: 4},
+		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "receiver_index", TypeSize: 4}}, Kind: 1, RangeEnd: 4},
+		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "unencrypted_ephemeral", TypeSize: 32}, Kind: 1, RangeBegin: 32, RangeEnd: 32},
+		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "encrypted_nothing", TypeSize: 16}, Kind: 1, RangeBegin: 16, RangeEnd: 16},
+		&StructType{Key: StructKey{Name: "message_macs"}, FldName: "macs"},
+	}}},
+	{StructKey{Name: "message_macs"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "message_macs", TypeSize: 32}, Fields: []Type{
+		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "mac1", TypeSize: 16}, Kind: 1, RangeBegin: 16, RangeEnd: 16},
+		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "mac2", TypeSize: 16}, Kind: 1, RangeBegin: 16, RangeEnd: 16},
 	}}},
 	{StructKey{Name: "meta_policy"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "meta_policy", IsVarlen: true}, Fields: []Type{
 		&StructType{Key: StructKey{Name: "nlattr_t[const[TCA_EM_META_HDR, int16], tcf_meta_hdr]"}, FldName: "TCA_EM_META_HDR"},
@@ -43533,16 +43569,17 @@ var structDescs_amd64 = []*KeyedStruct{
 		&LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "len", FldName: "count", TypeSize: 4}}, Path: []string{"list"}},
 		&ArrayType{TypeCommon: TypeCommon{TypeName: "array", FldName: "list", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "udmabuf_create_item"}}},
 	}}},
-	{StructKey{Name: "udp_extensions"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "udp_extensions", IsVarlen: true}, Fields: []Type{
-		&StructType{Key: StructKey{Name: "guehdr"}, FldName: "guehdr"},
-	}}},
 	{StructKey{Name: "udp_packet"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "udp_packet", IsVarlen: true}, Fields: []Type{
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int16be", FldName: "src_port", TypeSize: 2}, ArgFormat: 1}, Kind: 1, RangeBegin: 20000, RangeEnd: 20004},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int16be", FldName: "dst_port", TypeSize: 2}, ArgFormat: 1}, Kind: 1, RangeBegin: 20000, RangeEnd: 20004},
 		&LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "len", FldName: "length", TypeSize: 2}, ArgFormat: 1}, Path: []string{"parent"}},
 		&CsumType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "csum", FldName: "csum", TypeSize: 2}, ArgFormat: 1}, 1, "parent", 17},
-		&ArrayType{TypeCommon: TypeCommon{TypeName: "array", FldName: "extensions", IsVarlen: true}, Type: &UnionType{Key: StructKey{Name: "udp_extensions"}}},
-		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "data", IsVarlen: true}},
+		&UnionType{Key: StructKey{Name: "udp_payload"}, FldName: "payload"},
+	}}},
+	{StructKey{Name: "udp_payload"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "udp_payload", IsVarlen: true}, Fields: []Type{
+		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "opaque", IsVarlen: true}},
+		&StructType{Key: StructKey{Name: "gue_packet"}, FldName: "gue"},
+		&UnionType{Key: StructKey{Name: "wg_packet"}, FldName: "wg"},
 	}}},
 	{StructKey{Name: "udp_timeout_nla_policy"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "udp_timeout_nla_policy", IsVarlen: true}, Fields: []Type{
 		&StructType{Key: StructKey{Name: "nlattr_tt[const[CTA_TIMEOUT_UDP_UNREPLIED, int16:14], 1, 0, int32be]"}, FldName: "CTA_TIMEOUT_UDP_UNREPLIED"},
@@ -46324,6 +46361,12 @@ var structDescs_amd64 = []*KeyedStruct{
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "info_filter", TypeSize: 4}}},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "info_mask", TypeSize: 4}}},
 		&ArrayType{TypeCommon{TypeName: "array", FldName: "subtype_filter", TypeSize: 32}, &IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", TypeSize: 4}}}, 1, 8, 8},
+	}}},
+	{StructKey{Name: "wg_packet"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "wg_packet", IsVarlen: true}, Fields: []Type{
+		&StructType{Key: StructKey{Name: "message_handshake_initiation"}, FldName: "initiation"},
+		&StructType{Key: StructKey{Name: "message_handshake_response"}, FldName: "response"},
+		&StructType{Key: StructKey{Name: "message_handshake_cookie"}, FldName: "cookie"},
+		&StructType{Key: StructKey{Name: "message_data"}, FldName: "data"},
 	}}},
 	{StructKey{Name: "winsize"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "winsize", TypeSize: 8}, Fields: []Type{
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int16", FldName: "row", TypeSize: 2}}},
@@ -67574,6 +67617,8 @@ var consts_amd64 = []ConstValue{
 	{"CMTPGETCONNINFO", 2147763155},
 	{"CMTPGETCONNLIST", 2147763154},
 	{"CONTAINER_ID_TYPE", 4},
+	{"COOKIE_LEN", 16},
+	{"COOKIE_NONCE_LEN", 24},
 	{"COUNT_INFO_SIZE", 12},
 	{"CRYPTOCFGA_PRIORITY_VAL", 1},
 	{"CRYPTO_ALG_ASYNC", 128},
@@ -70572,6 +70617,10 @@ var consts_amd64 = []ConstValue{
 	{"MEMBARRIER_CMD_REGISTER_PRIVATE_EXPEDITED", 16},
 	{"MEMBARRIER_CMD_REGISTER_PRIVATE_EXPEDITED_SYNC_CORE", 64},
 	{"MEMBARRIER_CMD_SHARED", 1},
+	{"MESSAGE_DATA", 4},
+	{"MESSAGE_HANDSHAKE_COOKIE", 3},
+	{"MESSAGE_HANDSHAKE_INITIATION", 1},
+	{"MESSAGE_HANDSHAKE_RESPONSE", 2},
 	{"MFD_ALLOW_SEALING", 2},
 	{"MFD_CLOEXEC", 1},
 	{"MFD_HUGETLB", 4},
@@ -71830,8 +71879,12 @@ var consts_amd64 = []ConstValue{
 	{"NLM_F_REQUEST", 1},
 	{"NLM_F_ROOT", 256},
 	{"NMAGIC", 264},
+	{"NOISE_COOKIE_ENCRYPTED_LEN", 32},
+	{"NOISE_NOTHING_ENCRYPTED_LEN", 16},
+	{"NOISE_PUBLIC_KEY_ENCRYPTED_LEN", 48},
 	{"NOISE_PUBLIC_KEY_LEN", 32},
 	{"NOISE_SYMMETRIC_KEY_LEN", 32},
+	{"NOISE_TIMESTAMP_ENCRYPTED_LEN", 28},
 	{Name: "NO_CLIENT"},
 	{"NPMODE_DROP", 1},
 	{"NPMODE_ERROR", 2},
@@ -76785,4 +76838,4 @@ var consts_amd64 = []ConstValue{
 	{"ethtool_per_queue_op_size", 128},
 }
 
-const revision_amd64 = "684bea62ae81e6704ad225e6cfe4f84ea99db882"
+const revision_amd64 = "3f6c136a66718444baa514281669846d8fe2aa16"
