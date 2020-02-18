@@ -35901,7 +35901,7 @@ var structDescs_arm = []*KeyedStruct{
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "wakeup_events", TypeSize: 4}}},
 		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "perf_bp_type", FldName: "bp_type", TypeSize: 4}}, Vals: []uint64{0, 1, 2, 4}},
 		&UnionType{Key: StructKey{Name: "perf_bp_config"}, FldName: "bp_config"},
-		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "perf_branch_sample_type", FldName: "branch_sample_type", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072}, true},
+		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "perf_branch_sample_type", FldName: "branch_sample_type", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 262144}, true},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int64", FldName: "sample_regs_user", TypeSize: 8}}},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "sample_stack_user", TypeSize: 4}}},
 		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "clock_type", FldName: "clockid", TypeSize: 4}}, Vals: []uint64{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}},
@@ -70813,7 +70813,7 @@ var consts_arm = []ConstValue{
 	{"PERF_SAMPLE_BRANCH_IND_JUMP", 4096},
 	{"PERF_SAMPLE_BRANCH_IN_TX", 256},
 	{"PERF_SAMPLE_BRANCH_KERNEL", 2},
-	{"PERF_SAMPLE_BRANCH_MAX", 131072},
+	{"PERF_SAMPLE_BRANCH_MAX", 262144},
 	{"PERF_SAMPLE_BRANCH_NO_CYCLES", 32768},
 	{"PERF_SAMPLE_BRANCH_NO_FLAGS", 16384},
 	{"PERF_SAMPLE_BRANCH_NO_TX", 512},
@@ -75477,4 +75477,4 @@ var consts_arm = []ConstValue{
 	{"ethtool_per_queue_op_size", 128},
 }
 
-const revision_arm = "f8e905665dc2d3eedd34cc314b5564a973328464"
+const revision_arm = "15c5ae6e6a0f930da2ac8465125147f2ac5fa492"
