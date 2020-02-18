@@ -13930,6 +13930,7 @@ var structDescs_amd64 = []*KeyedStruct{
 		&StructType{Key: StructKey{Name: "mac_addr_t[const[0xbb, int8]]"}, FldName: "remote"},
 		&StructType{Key: StructKey{Name: "mac_addr_t[netdev_addr_id]"}, FldName: "dev"},
 		&ArrayType{TypeCommon{TypeName: "array", FldName: "broadcast", TypeSize: 6}, &ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", TypeSize: 1}}, Val: 255}, 1, 6, 6},
+		&ArrayType{TypeCommon{TypeName: "array", FldName: "multicast", TypeSize: 6}, &ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", TypeSize: 1}}, Val: 187}, 1, 6, 6},
 		&StructType{Key: StructKey{Name: "mac_addr_link_local"}, FldName: "link_local"},
 		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "random", TypeSize: 6}, Kind: 1, RangeBegin: 6, RangeEnd: 6},
 	}}},
@@ -13939,6 +13940,7 @@ var structDescs_amd64 = []*KeyedStruct{
 		&StructType{Key: StructKey{"mac_addr_t[const[0xbb, int8]]", 1}, FldName: "remote"},
 		&StructType{Key: StructKey{"mac_addr_t[netdev_addr_id]", 1}, FldName: "dev"},
 		&ArrayType{TypeCommon{TypeName: "array", FldName: "broadcast", TypeSize: 6, ArgDir: 1}, &ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", TypeSize: 1, ArgDir: 1}}, Val: 255}, 1, 6, 6},
+		&ArrayType{TypeCommon{TypeName: "array", FldName: "multicast", TypeSize: 6, ArgDir: 1}, &ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", TypeSize: 1, ArgDir: 1}}, Val: 187}, 1, 6, 6},
 		&StructType{Key: StructKey{"mac_addr_link_local", 1}, FldName: "link_local"},
 		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "random", TypeSize: 6, ArgDir: 1}, Kind: 1, RangeBegin: 6, RangeEnd: 6},
 	}}},
@@ -13948,6 +13950,7 @@ var structDescs_amd64 = []*KeyedStruct{
 		&StructType{Key: StructKey{"mac_addr_t[const[0xbb, int8]]", 2}, FldName: "remote"},
 		&StructType{Key: StructKey{"mac_addr_t[netdev_addr_id]", 2}, FldName: "dev"},
 		&ArrayType{TypeCommon{TypeName: "array", FldName: "broadcast", TypeSize: 6, ArgDir: 2}, &ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", TypeSize: 1, ArgDir: 2}}, Val: 255}, 1, 6, 6},
+		&ArrayType{TypeCommon{TypeName: "array", FldName: "multicast", TypeSize: 6, ArgDir: 2}, &ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", TypeSize: 1, ArgDir: 2}}, Val: 187}, 1, 6, 6},
 		&StructType{Key: StructKey{"mac_addr_link_local", 2}, FldName: "link_local"},
 		&BufferType{TypeCommon: TypeCommon{TypeName: "array", FldName: "random", TypeSize: 6, ArgDir: 2}, Kind: 1, RangeBegin: 6, RangeEnd: 6},
 	}}},
@@ -76782,4 +76785,4 @@ var consts_amd64 = []ConstValue{
 	{"ethtool_per_queue_op_size", 128},
 }
 
-const revision_amd64 = "05f868b16d6867c0842ba72cf5f4e62b61b93a05"
+const revision_amd64 = "5ea6841043a49af538e0ce134b35082621264a9c"
