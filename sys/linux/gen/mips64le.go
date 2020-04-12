@@ -1247,7 +1247,7 @@ var structDescs_mips64le = []*KeyedStruct{
 	{StructKey{Name: "bpf_attach_arg"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "bpf_attach_arg", TypeSize: 20}, Fields: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_cgroup", FldName: "target_fd", TypeSize: 4}},
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_bpf_prog", FldName: "attach_bpf_fd", TypeSize: 4}},
-		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "bpf_attach_type", FldName: "type", TypeSize: 4}}, Vals: []uint64{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25}},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "bpf_attach_type", FldName: "type", TypeSize: 4}}, Vals: []uint64{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "bpf_attach_flags", FldName: "flags", TypeSize: 4}}, []uint64{1, 2, 4}, true},
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_bpf_prog", FldName: "replace_bpf_fd", TypeSize: 4}},
 	}}},
@@ -1276,7 +1276,7 @@ var structDescs_mips64le = []*KeyedStruct{
 	{StructKey{Name: "bpf_detach_arg"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "bpf_detach_arg", TypeSize: 16}, Fields: []Type{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "target", TypeSize: 4}}},
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_bpf_prog", FldName: "prog", TypeSize: 4}},
-		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "bpf_attach_type", FldName: "type", TypeSize: 4}}, Vals: []uint64{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25}},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "bpf_attach_type", FldName: "type", TypeSize: 4}}, Vals: []uint64{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27}},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "flags", TypeSize: 4}}},
 	}}},
 	{StructKey{Name: "bpf_framed_program"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "bpf_framed_program", IsVarlen: true}, Fields: []Type{
@@ -1335,7 +1335,7 @@ var structDescs_mips64le = []*KeyedStruct{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "code", TypeSize: 1}}, Val: 133},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "regs", TypeSize: 1}}},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "off", TypeSize: 2}}},
-		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "func", TypeSize: 4}}, Kind: 1, RangeEnd: 119},
+		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int32", FldName: "func", TypeSize: 4}}, Kind: 1, RangeEnd: 125},
 	}}},
 	{StructKey{Name: "bpf_insn_exit"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "bpf_insn_exit", TypeSize: 8}, Fields: []Type{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "code", TypeSize: 1}}, Val: 149},
@@ -1516,7 +1516,7 @@ var structDescs_mips64le = []*KeyedStruct{
 		&StructType{Key: StructKey{Name: "nlattr_t[const[TCA_BPF_OPS, int16], array[sock_filter]]"}, FldName: "TCA_BPF_OPS"},
 	}}},
 	{StructKey{Name: "bpf_prog"}, &StructDesc{TypeCommon: TypeCommon{TypeName: "bpf_prog", TypeSize: 120}, Fields: []Type{
-		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "bpf_prog_type", FldName: "type", TypeSize: 4}}, Vals: []uint64{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28}},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "bpf_prog_type", FldName: "type", TypeSize: 4}}, Vals: []uint64{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29}},
 		&LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "bytesize8", FldName: "ninsn", TypeSize: 4}}, BitSize: 64, Path: []string{"insns"}},
 		&PtrType{TypeCommon{TypeName: "ptr64", FldName: "insns", TypeSize: 8}, &UnionType{Key: StructKey{Name: "bpf_instructions"}}},
 		&PtrType{TypeCommon{TypeName: "ptr64", FldName: "license", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", IsVarlen: true}, Kind: 2, SubKind: "bpf_licenses", Values: []string{"GPL\x00", "syzkaller\x00"}}},
@@ -1527,7 +1527,7 @@ var structDescs_mips64le = []*KeyedStruct{
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "bpf_prog_load_flags", FldName: "flags", TypeSize: 4}}, []uint64{1, 2, 4, 8}, true},
 		&ArrayType{TypeCommon{TypeName: "array", FldName: "prog_name", TypeSize: 16}, &ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", TypeSize: 1}}}, 1, 16, 16},
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "ifindex", FldName: "prog_ifindex", TypeSize: 4, IsOptional: true}},
-		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "bpf_attach_type", FldName: "expected_attach_type", TypeSize: 4}}, Vals: []uint64{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25}},
+		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "bpf_attach_type", FldName: "expected_attach_type", TypeSize: 4}}, Vals: []uint64{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27}},
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_btf", FldName: "btf_fd", TypeSize: 4, IsOptional: true}},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "func_info_rec_size", TypeSize: 4}}, Val: 8},
 		&PtrType{TypeCommon{TypeName: "ptr64", FldName: "func_info", TypeSize: 8}, &StructType{Key: StructKey{Name: "bpf_func_info"}}},
@@ -67085,6 +67085,7 @@ var consts_mips64le = []ConstValue{
 	{"BPF_LINE_INFO_SIZE", 16},
 	{"BPF_LIRC_MODE2", 16},
 	{"BPF_LSH0", 6},
+	{"BPF_LSM_MAC", 27},
 	{Name: "BPF_MAP_CREATE"},
 	{"BPF_MAP_DELETE_BATCH", 27},
 	{"BPF_MAP_DELETE_ELEM", 3},
@@ -67126,6 +67127,7 @@ var consts_mips64le = []ConstValue{
 	{"BPF_MAP_UPDATE_ELEM", 2},
 	{"BPF_MEM0", 3},
 	{"BPF_MOD0", 9},
+	{"BPF_MODIFY_RETURN", 26},
 	{"BPF_MOV0", 11},
 	{"BPF_MUL0", 2},
 	{"BPF_NEG0", 8},
@@ -67152,6 +67154,7 @@ var consts_mips64le = []ConstValue{
 	{"BPF_PROG_TYPE_FLOW_DISSECTOR", 22},
 	{"BPF_PROG_TYPE_KPROBE", 2},
 	{"BPF_PROG_TYPE_LIRC_MODE2", 20},
+	{"BPF_PROG_TYPE_LSM", 29},
 	{"BPF_PROG_TYPE_LWT_IN", 10},
 	{"BPF_PROG_TYPE_LWT_OUT", 11},
 	{"BPF_PROG_TYPE_LWT_SEG6LOCAL", 19},
@@ -75316,7 +75319,7 @@ var consts_mips64le = []ConstValue{
 	{"_LINUX_CAPABILITY_VERSION_2", 537333798},
 	{"_LINUX_CAPABILITY_VERSION_3", 537396514},
 	{"_NSIG_WORDS", 2},
-	{"__BPF_FUNC_MAX_ID", 119},
+	{"__BPF_FUNC_MAX_ID", 125},
 	{"__IFLA_CAIF_HSI_AGGREGATION_TOUT", 2},
 	{"__IFLA_CAIF_HSI_HEAD_ALIGN", 3},
 	{"__IFLA_CAIF_HSI_INACTIVITY_TOUT", 1},
@@ -75637,4 +75640,4 @@ var consts_mips64le = []ConstValue{
 	{"ethtool_per_queue_op_size", 128},
 }
 
-const revision_mips64le = "27db5f8e0ad7e7466d8fee26159a8361a0e6366f"
+const revision_mips64le = "443886bc9231d590efa55b3ba8affda399315b60"
