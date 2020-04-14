@@ -53406,7 +53406,7 @@ var syscalls_mips64le = []*Syscall{
 	{NR: 5015, Name: "ioctl$EXT4_IOC_SETFLAGS", CallName: "ioctl", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd", FldName: "fd", TypeSize: 4}},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "cmd", TypeSize: 4}}, Val: 2148034050},
-		&PtrType{TypeCommon{TypeName: "ptr", FldName: "arg", TypeSize: 8}, &FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "ext4_inode_flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 16384, 32768, 65536, 131072, 524288, 4194304, 536870912}, true}},
+		&PtrType{TypeCommon{TypeName: "ptr", FldName: "arg", TypeSize: 8}, &FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "ext4_inode_flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 16384, 32768, 65536, 131072, 524288, 536870912}, true}},
 	}},
 	{NR: 5015, Name: "ioctl$EXT4_IOC_SWAP_BOOT", CallName: "ioctl", MissingArgs: 1, Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd", FldName: "fd", TypeSize: 4}},
@@ -67363,7 +67363,6 @@ var consts_mips64le = []ConstValue{
 	{"CDO_CHECK_TYPE", 16},
 	{"CDO_LOCK", 8},
 	{"CDO_USE_FFLAGS", 4},
-	{"CDROMAUDIOBUFSIZ", 21378},
 	{"CDROMCLOSETRAY", 21273},
 	{"CDROMEJECT", 21257},
 	{"CDROMEJECT_SW", 21263},
@@ -68191,7 +68190,6 @@ var consts_mips64le = []ConstValue{
 	{"EXT4_APPEND_FL", 32},
 	{"EXT4_COMPR_FL", 4},
 	{"EXT4_DIRSYNC_FL", 65536},
-	{"EXT4_EOFBLOCKS_FL", 4194304},
 	{"EXT4_EXTENTS_FL", 524288},
 	{"EXT4_IMMUTABLE_FL", 16},
 	{"EXT4_IOC_ALLOC_DA_BLKS", 536897036},
@@ -75665,4 +75663,4 @@ var consts_mips64le = []ConstValue{
 	{"ethtool_per_queue_op_size", 128},
 }
 
-const revision_mips64le = "d894bf0b5099cf647389d29ee95171dc93aa524d"
+const revision_mips64le = "4ec38a1bd85bc8d18ff7e7603de6a9e4f4e71c2a"
