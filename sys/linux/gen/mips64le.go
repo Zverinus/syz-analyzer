@@ -65040,7 +65040,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &StructType{Key: StructKey{Name: "fs_options[afs_options]"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$bfs", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 4}, Kind: 2, Values: []string{"bfs\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65049,7 +65049,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "opts", TypeSize: 8}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$btrfs", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 6}, Kind: 2, Values: []string{"btrfs\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65058,7 +65058,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &StructType{Key: StructKey{Name: "fs_options[btrfs_options]"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$ceph", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 5}, Kind: 2, Values: []string{"ceph\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65067,7 +65067,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", IsVarlen: true}, Kind: 2}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$cifs", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 5}, Kind: 2, Values: []string{"cifs\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65076,7 +65076,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", IsVarlen: true}, Kind: 2}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$erofs", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 6}, Kind: 2, Values: []string{"erofs\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65085,7 +65085,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &StructType{Key: StructKey{Name: "fs_options[erofs_options]"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$exfat", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 6}, Kind: 2, Values: []string{"exfat\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65094,7 +65094,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &StructType{Key: StructKey{Name: "fs_options[exfat_options]"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$ext4", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 5}, Kind: 2, SubKind: "ext4_types", Values: []string{"ext4\x00", "ext3\x00", "ext2\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65103,7 +65103,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &StructType{Key: StructKey{Name: "fs_options[ext4_options]"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$f2fs", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 5}, Kind: 2, Values: []string{"f2fs\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65112,7 +65112,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &StructType{Key: StructKey{Name: "fs_options[f2fs_options]"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$gfs2", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 5}, Kind: 2, Values: []string{"gfs2\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65121,7 +65121,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &StructType{Key: StructKey{Name: "fs_options[gfs2_options]"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$hfs", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 4}, Kind: 2, Values: []string{"hfs\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65130,7 +65130,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &StructType{Key: StructKey{Name: "fs_options[hfs_options]"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$hfsplus", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 8}, Kind: 2, Values: []string{"hfsplus\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65139,7 +65139,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &StructType{Key: StructKey{Name: "fs_options[hfsplus_options]"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$iso9660", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 8}, Kind: 2, Values: []string{"iso9660\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65148,7 +65148,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &StructType{Key: StructKey{Name: "fs_options[iso9660_options]"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$jfs", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 4}, Kind: 2, Values: []string{"jfs\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65157,7 +65157,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &StructType{Key: StructKey{Name: "fs_options[jfs_options]"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$minix", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 6}, Kind: 2, Values: []string{"minix\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65166,7 +65166,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "opts", TypeSize: 8}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$msdos", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 6}, Kind: 2, Values: []string{"msdos\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65175,7 +65175,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &StructType{Key: StructKey{Name: "fs_options[msdos_options]"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$nfs", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 4}, Kind: 2, Values: []string{"nfs\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65184,7 +65184,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", IsVarlen: true}, Kind: 2}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$nfs4", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 5}, Kind: 2, Values: []string{"nfs4\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65193,7 +65193,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", IsVarlen: true}, Kind: 2}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$ntfs", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 5}, Kind: 2, Values: []string{"ntfs\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65202,7 +65202,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &StructType{Key: StructKey{Name: "fs_options[ntfs_options]"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$ocfs2", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 6}, Kind: 2, Values: []string{"ocfs2\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65211,7 +65211,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", IsVarlen: true}, Kind: 2}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$reiserfs", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 9}, Kind: 2, Values: []string{"reiserfs\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65220,7 +65220,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &StructType{Key: StructKey{Name: "fs_options[reiserfs_options]"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$tmpfs", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 6}, Kind: 2, Values: []string{"tmpfs\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65229,7 +65229,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &StructType{Key: StructKey{Name: "fs_options[tmpfs_options]"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$vfat", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 5}, Kind: 2, Values: []string{"vfat\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65238,7 +65238,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &StructType{Key: StructKey{Name: "fs_options[vfat_options]"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_mount_image$xfs", CallName: "syz_mount_image", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "fs", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 4}, Kind: 2, Values: []string{"xfs\x00"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dir", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "filename", IsVarlen: true}, Kind: 3}},
@@ -65247,7 +65247,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "segments", TypeSize: 8}, &ArrayType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Type: &StructType{Key: StructKey{Name: "fs_image_segment"}}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "mount_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 4, 8, 16, 32, 64, 128, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 8388608, 16777216, 33554432}, true},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "opts", TypeSize: 8}, &StructType{Key: StructKey{Name: "fs_options[xfs_options]"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_open_dev$I2C", CallName: "syz_open_dev", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dev", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 11}, Kind: 2, Values: []string{"/dev/i2c-#\x00"}}},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "intptr", FldName: "id", TypeSize: 8}}},
@@ -65317,7 +65317,7 @@ var syscalls_mips64le = []*Syscall{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dev", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 17}, Kind: 2, Values: []string{"/dev/usb/hiddev#\x00"}}},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "intptr", FldName: "id", TypeSize: 8}}},
 		&FlagsType{IntTypeCommon{TypeCommon: TypeCommon{TypeName: "open_flags", FldName: "flags", TypeSize: 8}}, []uint64{1, 2, 8, 128, 256, 512, 1024, 2048, 4096, 8192, 16400, 32768, 65536, 131072, 262144, 524288, 2097152, 4194304}, true},
-	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd_hiddev", FldName: "ret", TypeSize: 4, ArgDir: 1}}},
+	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd_hiddev", FldName: "ret", TypeSize: 4, ArgDir: 1}}, Attrs: SyscallAttrs{Timeout: 50}},
 	{Name: "syz_open_dev$hidraw", CallName: "syz_open_dev", Args: []Type{
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dev", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "string", TypeSize: 13}, Kind: 2, Values: []string{"/dev/hidraw#\x00"}}},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "intptr", FldName: "id", TypeSize: 8}}},
@@ -65485,100 +65485,100 @@ var syscalls_mips64le = []*Syscall{
 		&LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "len", FldName: "dev_len", TypeSize: 8}}, Path: []string{"dev"}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dev", TypeSize: 8}, &StructType{Key: StructKey{Name: "usb_device_descriptor"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "conn_descs", TypeSize: 8}, &StructType{Key: StructKey{Name: "vusb_connect_descriptors"}}},
-	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb", FldName: "ret", TypeSize: 4, ArgDir: 1}}},
+	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb", FldName: "ret", TypeSize: 4, ArgDir: 1}}, Attrs: SyscallAttrs{Timeout: 3000, ProgTimeout: 3000}},
 	{Name: "syz_usb_connect$cdc_ecm", CallName: "syz_usb_connect", Args: []Type{
 		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "usb_device_speed", FldName: "speed", TypeSize: 8}}, Vals: []uint64{0, 1, 2, 3, 4, 5, 6}},
 		&LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "len", FldName: "dev_len", TypeSize: 8}}, Path: []string{"dev"}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dev", TypeSize: 8}, &StructType{Key: StructKey{Name: "usb_device_descriptor_cdc_ecm"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "conn_descs", TypeSize: 8}, &StructType{Key: StructKey{Name: "vusb_connect_descriptors"}}},
-	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb_cdc_ecm", FldName: "ret", TypeSize: 4, ArgDir: 1}}},
+	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb_cdc_ecm", FldName: "ret", TypeSize: 4, ArgDir: 1}}, Attrs: SyscallAttrs{Timeout: 3000, ProgTimeout: 3000}},
 	{Name: "syz_usb_connect$cdc_ncm", CallName: "syz_usb_connect", Args: []Type{
 		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "usb_device_speed", FldName: "speed", TypeSize: 8}}, Vals: []uint64{0, 1, 2, 3, 4, 5, 6}},
 		&LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "len", FldName: "dev_len", TypeSize: 8}}, Path: []string{"dev"}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dev", TypeSize: 8}, &StructType{Key: StructKey{Name: "usb_device_descriptor_cdc_ncm"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "conn_descs", TypeSize: 8}, &StructType{Key: StructKey{Name: "vusb_connect_descriptors"}}},
-	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb_cdc_ncm", FldName: "ret", TypeSize: 4, ArgDir: 1}}},
+	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb_cdc_ncm", FldName: "ret", TypeSize: 4, ArgDir: 1}}, Attrs: SyscallAttrs{Timeout: 3000, ProgTimeout: 3000}},
 	{Name: "syz_usb_connect$hid", CallName: "syz_usb_connect", Args: []Type{
 		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "usb_device_speed", FldName: "speed", TypeSize: 8}}, Vals: []uint64{0, 1, 2, 3, 4, 5, 6}},
 		&LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "len", FldName: "dev_len", TypeSize: 8}}, Path: []string{"dev"}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dev", TypeSize: 8}, &StructType{Key: StructKey{Name: "usb_device_descriptor_hid"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "conn_descs", TypeSize: 8}, &StructType{Key: StructKey{Name: "vusb_connect_descriptors"}}},
-	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb_hid", FldName: "ret", TypeSize: 4, ArgDir: 1}}},
+	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb_hid", FldName: "ret", TypeSize: 4, ArgDir: 1}}, Attrs: SyscallAttrs{Timeout: 3000, ProgTimeout: 3000}},
 	{Name: "syz_usb_connect$printer", CallName: "syz_usb_connect", Args: []Type{
 		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "usb_device_speed", FldName: "speed", TypeSize: 8}}, Vals: []uint64{0, 1, 2, 3, 4, 5, 6}},
 		&LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "len", FldName: "dev_len", TypeSize: 8}}, Path: []string{"dev"}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dev", TypeSize: 8}, &StructType{Key: StructKey{Name: "usb_device_descriptor_printer"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "conn_descs", TypeSize: 8}, &StructType{Key: StructKey{Name: "vusb_connect_descriptors"}}},
-	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb_printer", FldName: "ret", TypeSize: 4, ArgDir: 1}}},
+	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb_printer", FldName: "ret", TypeSize: 4, ArgDir: 1}}, Attrs: SyscallAttrs{Timeout: 3000, ProgTimeout: 3000}},
 	{Name: "syz_usb_connect$uac1", CallName: "syz_usb_connect", Args: []Type{
 		&FlagsType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "usb_device_speed", FldName: "speed", TypeSize: 8}}, Vals: []uint64{0, 1, 2, 3, 4, 5, 6}},
 		&LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "len", FldName: "dev_len", TypeSize: 8}}, Path: []string{"dev"}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dev", TypeSize: 8}, &StructType{Key: StructKey{Name: "usb_device_descriptor_uac1"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "conn_descs", TypeSize: 8}, &StructType{Key: StructKey{Name: "vusb_connect_descriptors"}}},
-	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb_uac1", FldName: "ret", TypeSize: 4, ArgDir: 1}}},
+	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb_uac1", FldName: "ret", TypeSize: 4, ArgDir: 1}}, Attrs: SyscallAttrs{Timeout: 3000, ProgTimeout: 3000}},
 	{Name: "syz_usb_connect_ath9k", CallName: "syz_usb_connect_ath9k", Args: []Type{
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "speed", TypeSize: 8}}, Val: 3},
 		&LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "len", FldName: "dev_len", TypeSize: 8}}, Path: []string{"dev"}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "dev", TypeSize: 8}, &StructType{Key: StructKey{Name: "usb_device_descriptor_ath9k"}}},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "conn_descs", TypeSize: 8}}},
-	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb_ath9k", FldName: "ret", TypeSize: 4, ArgDir: 1}}},
+	}, Ret: &ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb_ath9k", FldName: "ret", TypeSize: 4, ArgDir: 1}}, Attrs: SyscallAttrs{Timeout: 3000, ProgTimeout: 3000}},
 	{Name: "syz_usb_control_io", CallName: "syz_usb_control_io", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb", FldName: "fd", TypeSize: 4}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "descs", TypeSize: 8}, &StructType{Key: StructKey{Name: "vusb_descriptors"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "resps", TypeSize: 8}, &StructType{Key: StructKey{Name: "vusb_responses"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 300}},
 	{Name: "syz_usb_control_io$cdc_ecm", CallName: "syz_usb_control_io", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb_cdc_ecm", FldName: "fd", TypeSize: 4}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "descs", TypeSize: 8}, &StructType{Key: StructKey{Name: "vusb_descriptors_cdc_ecm"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "resps", TypeSize: 8}, &StructType{Key: StructKey{Name: "vusb_responses_cdc_ecm"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 300}},
 	{Name: "syz_usb_control_io$cdc_ncm", CallName: "syz_usb_control_io", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb_cdc_ncm", FldName: "fd", TypeSize: 4}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "descs", TypeSize: 8}, &StructType{Key: StructKey{Name: "vusb_descriptors_cdc_ncm"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "resps", TypeSize: 8}, &StructType{Key: StructKey{Name: "vusb_responses_cdc_ncm"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 300}},
 	{Name: "syz_usb_control_io$hid", CallName: "syz_usb_control_io", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb_hid", FldName: "fd", TypeSize: 4}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "descs", TypeSize: 8}, &StructType{Key: StructKey{Name: "vusb_descriptors_hid"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "resps", TypeSize: 8}, &StructType{Key: StructKey{Name: "vusb_responses_hid"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 300}},
 	{Name: "syz_usb_control_io$printer", CallName: "syz_usb_control_io", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb_printer", FldName: "fd", TypeSize: 4}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "descs", TypeSize: 8}, &StructType{Key: StructKey{Name: "vusb_descriptors_printer"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "resps", TypeSize: 8}, &StructType{Key: StructKey{Name: "vusb_responses_printer"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 300}},
 	{Name: "syz_usb_control_io$uac1", CallName: "syz_usb_control_io", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb_uac1", FldName: "fd", TypeSize: 4}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "descs", TypeSize: 8}, &StructType{Key: StructKey{Name: "vusb_descriptors_uac1"}}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "resps", TypeSize: 8}, &StructType{Key: StructKey{Name: "vusb_responses_uac1"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 300}},
 	{Name: "syz_usb_disconnect", CallName: "syz_usb_disconnect", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb", FldName: "fd", TypeSize: 4}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 300}},
 	{Name: "syz_usb_ep_read", CallName: "syz_usb_ep_read", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb", FldName: "fd", TypeSize: 4}},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int16", FldName: "ep", TypeSize: 2}}, Kind: 1, RangeEnd: 31},
 		&LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "len", FldName: "len", TypeSize: 8}}, Path: []string{"data"}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "data", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "array", ArgDir: 1, IsVarlen: true}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 300}},
 	{Name: "syz_usb_ep_write", CallName: "syz_usb_ep_write", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb", FldName: "fd", TypeSize: 4}},
 		&IntType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "int16", FldName: "ep", TypeSize: 2}}, Kind: 1, RangeEnd: 31},
 		&LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "len", FldName: "len", TypeSize: 8}}, Path: []string{"data"}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "data", TypeSize: 8}, &BufferType{TypeCommon: TypeCommon{TypeName: "array", IsVarlen: true}, Kind: 1, RangeEnd: 256}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 300}},
 	{Name: "syz_usb_ep_write$ath9k_ep1", CallName: "syz_usb_ep_write", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb_ath9k", FldName: "fd", TypeSize: 4}},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "ep", TypeSize: 2}}, Val: 1},
 		&LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "bytesize", FldName: "len", TypeSize: 8}}, BitSize: 8, Path: []string{"data"}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "data", TypeSize: 8}, &StructType{Key: StructKey{Name: "ath9k_bulk_frame"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 300}},
 	{Name: "syz_usb_ep_write$ath9k_ep2", CallName: "syz_usb_ep_write", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd_usb_ath9k", FldName: "fd", TypeSize: 4}},
 		&ConstType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "const", FldName: "ep", TypeSize: 2}}, Val: 2},
 		&LenType{IntTypeCommon: IntTypeCommon{TypeCommon: TypeCommon{TypeName: "bytesize", FldName: "len", TypeSize: 8}}, BitSize: 8, Path: []string{"data"}},
 		&PtrType{TypeCommon{TypeName: "ptr", FldName: "data", TypeSize: 8}, &UnionType{Key: StructKey{Name: "htc_frame"}}},
-	}},
+	}, Attrs: SyscallAttrs{Timeout: 300}},
 	{NR: 5265, Name: "tee", CallName: "tee", Args: []Type{
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd", FldName: "fdin", TypeSize: 4}},
 		&ResourceType{TypeCommon: TypeCommon{TypeName: "fd", FldName: "fdout", TypeSize: 4}},
@@ -73506,6 +73506,7 @@ var consts_mips64le = []ConstValue{
 	{"SYSLOG_ACTION_READ_CLEAR", 4},
 	{"SYSLOG_ACTION_SIZE_BUFFER", 10},
 	{"SYSLOG_ACTION_SIZE_UNREAD", 9},
+	{"SYZ_MOUNT_IMAGE_TIMEOUT", 50},
 	{"S_IFBLK", 24576},
 	{"S_IFCHR", 8192},
 	{"S_IFDIR", 16384},
@@ -75729,4 +75730,4 @@ var consts_mips64le = []ConstValue{
 	{"ethtool_per_queue_op_size", 128},
 }
 
-const revision_mips64le = "fd2fbe97851bcd4946c30b8ad656cff5e220d49b"
+const revision_mips64le = "58f498d275b69ced55f63aac5e932a8700ba24de"
