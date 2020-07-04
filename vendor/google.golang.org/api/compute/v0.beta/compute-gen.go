@@ -39,7 +39,7 @@
 //   computeService, err := compute.NewService(ctx, option.WithTokenSource(config.TokenSource(ctx, token)))
 //
 // See https://godoc.org/google.golang.org/api/option/ for details on options.
-package compute
+package compute // import "google.golang.org/api/compute/v0.beta"
 
 import (
 	"bytes"
