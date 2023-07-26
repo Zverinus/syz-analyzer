@@ -1461,6 +1461,9 @@ type AcceleratorTypeAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -1651,6 +1654,9 @@ type AcceleratorTypeListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -1820,6 +1826,9 @@ type AcceleratorTypesScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -2059,8 +2068,7 @@ type Address struct {
 	Id uint64 `json:"id,omitempty,string"`
 
 	// IpVersion: The IP version that will be used by this address. Valid
-	// options are IPV4 or IPV6. This can only be specified for a global
-	// address.
+	// options are IPV4 or IPV6.
 	//
 	// Possible values:
 	//   "IPV4"
@@ -2317,6 +2325,9 @@ type AddressAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -2506,6 +2517,9 @@ type AddressListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -2673,6 +2687,9 @@ type AddressesScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -3736,6 +3753,9 @@ type AutoscalerAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -3925,6 +3945,9 @@ type AutoscalerListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -4208,6 +4231,9 @@ type AutoscalersScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -4896,8 +4922,8 @@ type BackendBucket struct {
 	// format.
 	CreationTimestamp string `json:"creationTimestamp,omitempty"`
 
-	// CustomResponseHeaders: Headers that the HTTP/S load balancer should
-	// add to proxied responses.
+	// CustomResponseHeaders: Headers that the Application Load Balancer
+	// should add to proxied responses.
 	CustomResponseHeaders []string `json:"customResponseHeaders,omitempty"`
 
 	// Description: An optional textual description of the resource;
@@ -5308,6 +5334,9 @@ type BackendBucketListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -5671,13 +5700,32 @@ type BackendService struct {
 	// scheme is set to INTERNAL.
 	Network string `json:"network,omitempty"`
 
-	// OutlierDetection: Settings controlling the eviction of unhealthy
-	// hosts from the load balancing pool for the backend service. If not
-	// set, this feature is considered disabled. This field is applicable to
-	// either: - A regional backend service with the service_protocol set to
-	// HTTP, HTTPS, HTTP2, or GRPC, and load_balancing_scheme set to
-	// INTERNAL_MANAGED. - A global backend service with the
-	// load_balancing_scheme set to INTERNAL_SELF_MANAGED.
+	// OutlierDetection: Settings controlling the ejection of unhealthy
+	// backend endpoints from the load balancing pool of each individual
+	// proxy instance that processes the traffic for the given backend
+	// service. If not set, this feature is considered disabled. Results of
+	// the outlier detection algorithm (ejection of endpoints from the load
+	// balancing pool and returning them back to the pool) are executed
+	// independently by each proxy instance of the load balancer. In most
+	// cases, more than one proxy instance handles the traffic received by a
+	// backend service. Thus, it is possible that an unhealthy endpoint is
+	// detected and ejected by only some of the proxies, and while this
+	// happens, other proxies may continue to send requests to the same
+	// unhealthy endpoint until they detect and eject the unhealthy
+	// endpoint. Applicable backend endpoints can be: - VM instances in an
+	// Instance Group - Endpoints in a Zonal NEG (GCE_VM_IP, GCE_VM_IP_PORT)
+	// - Endpoints in a Hybrid Connectivity NEG (NON_GCP_PRIVATE_IP_PORT) -
+	// Serverless NEGs, that resolve to Cloud Run, App Engine, or Cloud
+	// Functions Services - Private Service Connect NEGs, that resolve to
+	// Google-managed regional API endpoints or managed services published
+	// using Private Service Connect Applicable backend service types can
+	// be: - A global backend service with the loadBalancingScheme set to
+	// INTERNAL_SELF_MANAGED or EXTERNAL_MANAGED. - A regional backend
+	// service with the serviceProtocol set to HTTP, HTTPS, or HTTP2, and
+	// loadBalancingScheme set to INTERNAL_MANAGED or EXTERNAL_MANAGED. Not
+	// supported for Serverless NEGs. Not supported when the backend service
+	// is referenced by a URL map that is bound to target gRPC proxy that
+	// has validateForProxyless field set to true.
 	OutlierDetection *OutlierDetection `json:"outlierDetection,omitempty"`
 
 	// Port: Deprecated in favor of portName. The TCP port to connect on the
@@ -5901,6 +5949,9 @@ type BackendServiceAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -6571,6 +6622,9 @@ type BackendServiceListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -6972,6 +7026,9 @@ type BackendServicesScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -7402,6 +7459,44 @@ type Binding struct {
 
 func (s *Binding) MarshalJSON() ([]byte, error) {
 	type NoMethod Binding
+	raw := NoMethod(*s)
+	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
+}
+
+// BulkInsertDiskResource: A transient resource used in
+// compute.disks.bulkInsert and compute.regionDisks.bulkInsert. It is
+// only used to process requests and is not persisted.
+type BulkInsertDiskResource struct {
+	// SourceConsistencyGroupPolicy: The URL of the
+	// DiskConsistencyGroupPolicy for the group of disks to clone. This may
+	// be a full or partial URL, such as: -
+	// https://www.googleapis.com/compute/v1/projects/project/regions/region
+	// /resourcePolicies/resourcePolicy -
+	// projects/project/regions/region/resourcePolicies/resourcePolicy -
+	// regions/region/resourcePolicies/resourcePolicy
+	SourceConsistencyGroupPolicy string `json:"sourceConsistencyGroupPolicy,omitempty"`
+
+	// ForceSendFields is a list of field names (e.g.
+	// "SourceConsistencyGroupPolicy") to unconditionally include in API
+	// requests. By default, fields with empty or default values are omitted
+	// from API requests. However, any non-pointer, non-interface field
+	// appearing in ForceSendFields will be sent to the server regardless of
+	// whether the field is empty or not. This may be used to include empty
+	// fields in Patch requests.
+	ForceSendFields []string `json:"-"`
+
+	// NullFields is a list of field names (e.g.
+	// "SourceConsistencyGroupPolicy") to include in API requests with the
+	// JSON null value. By default, fields with empty values are omitted
+	// from API requests. However, any field with an empty value appearing
+	// in NullFields will be sent to the server as null. It is an error if a
+	// field in this list has a non-empty value. This may be used to include
+	// null fields in Patch requests.
+	NullFields []string `json:"-"`
+}
+
+func (s *BulkInsertDiskResource) MarshalJSON() ([]byte, error) {
+	type NoMethod BulkInsertDiskResource
 	raw := NoMethod(*s)
 	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
 }
@@ -7910,6 +8005,9 @@ type CommitmentAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -8099,6 +8197,9 @@ type CommitmentListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -8267,6 +8368,9 @@ type CommitmentsScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -8662,7 +8766,10 @@ type CustomerEncryptionKey struct {
 	// KmsKeyName: The name of the encryption key that is stored in Google
 	// Cloud KMS. For example: "kmsKeyName":
 	// "projects/kms_project_id/locations/region/keyRings/
-	// key_region/cryptoKeys/key
+	// key_region/cryptoKeys/key The fully-qualifed key name may be returned
+	// for resource GET requests. For example: "kmsKeyName":
+	// "projects/kms_project_id/locations/region/keyRings/
+	// key_region/cryptoKeys/key /cryptoKeyVersions/1
 	KmsKeyName string `json:"kmsKeyName,omitempty"`
 
 	// KmsKeyServiceAccount: The service account being used for the
@@ -9216,6 +9323,9 @@ type DiskAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -9565,6 +9675,9 @@ type DiskListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -9976,6 +10089,9 @@ type DiskTypeAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -10165,6 +10281,9 @@ type DiskTypeListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -10333,6 +10452,9 @@ type DiskTypesScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -10585,6 +10707,9 @@ type DisksScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -10692,6 +10817,79 @@ func (s *DisksScopedListWarningData) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
 }
 
+type DisksStartAsyncReplicationRequest struct {
+	// AsyncSecondaryDisk: The secondary disk to start asynchronous
+	// replication to. You can provide this as a partial or full URL to the
+	// resource. For example, the following are valid values: -
+	// https://www.googleapis.com/compute/v1/projects/project/zones/zone
+	// /disks/disk -
+	// https://www.googleapis.com/compute/v1/projects/project/regions/region
+	// /disks/disk - projects/project/zones/zone/disks/disk -
+	// projects/project/regions/region/disks/disk - zones/zone/disks/disk -
+	// regions/region/disks/disk
+	AsyncSecondaryDisk string `json:"asyncSecondaryDisk,omitempty"`
+
+	// ForceSendFields is a list of field names (e.g. "AsyncSecondaryDisk")
+	// to unconditionally include in API requests. By default, fields with
+	// empty or default values are omitted from API requests. However, any
+	// non-pointer, non-interface field appearing in ForceSendFields will be
+	// sent to the server regardless of whether the field is empty or not.
+	// This may be used to include empty fields in Patch requests.
+	ForceSendFields []string `json:"-"`
+
+	// NullFields is a list of field names (e.g. "AsyncSecondaryDisk") to
+	// include in API requests with the JSON null value. By default, fields
+	// with empty values are omitted from API requests. However, any field
+	// with an empty value appearing in NullFields will be sent to the
+	// server as null. It is an error if a field in this list has a
+	// non-empty value. This may be used to include null fields in Patch
+	// requests.
+	NullFields []string `json:"-"`
+}
+
+func (s *DisksStartAsyncReplicationRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod DisksStartAsyncReplicationRequest
+	raw := NoMethod(*s)
+	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
+}
+
+// DisksStopGroupAsyncReplicationResource: A transient resource used in
+// compute.disks.stopGroupAsyncReplication and
+// compute.regionDisks.stopGroupAsyncReplication. It is only used to
+// process requests and is not persisted.
+type DisksStopGroupAsyncReplicationResource struct {
+	// ResourcePolicy: The URL of the DiskConsistencyGroupPolicy for the
+	// group of disks to stop. This may be a full or partial URL, such as: -
+	// https://www.googleapis.com/compute/v1/projects/project/regions/region
+	// /resourcePolicies/resourcePolicy -
+	// projects/project/regions/region/resourcePolicies/resourcePolicy -
+	// regions/region/resourcePolicies/resourcePolicy
+	ResourcePolicy string `json:"resourcePolicy,omitempty"`
+
+	// ForceSendFields is a list of field names (e.g. "ResourcePolicy") to
+	// unconditionally include in API requests. By default, fields with
+	// empty or default values are omitted from API requests. However, any
+	// non-pointer, non-interface field appearing in ForceSendFields will be
+	// sent to the server regardless of whether the field is empty or not.
+	// This may be used to include empty fields in Patch requests.
+	ForceSendFields []string `json:"-"`
+
+	// NullFields is a list of field names (e.g. "ResourcePolicy") to
+	// include in API requests with the JSON null value. By default, fields
+	// with empty values are omitted from API requests. However, any field
+	// with an empty value appearing in NullFields will be sent to the
+	// server as null. It is an error if a field in this list has a
+	// non-empty value. This may be used to include null fields in Patch
+	// requests.
+	NullFields []string `json:"-"`
+}
+
+func (s *DisksStopGroupAsyncReplicationResource) MarshalJSON() ([]byte, error) {
+	type NoMethod DisksStopGroupAsyncReplicationResource
+	raw := NoMethod(*s)
+	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
+}
+
 // DisplayDevice: A set of Display Device options
 type DisplayDevice struct {
 	// EnableDisplay: Defines whether the instance has Display enabled.
@@ -10730,6 +10928,11 @@ type DistributionPolicy struct {
 	// the requested number of VMs within present resource constraints and
 	// to maximize utilization of unused zonal reservations. Recommended for
 	// batch workloads that do not require high availability.
+	//   "ANY_SINGLE_ZONE" - The group creates all VM instances within a
+	// single zone. The zone is selected based on the present resource
+	// constraints and to maximize utilization of unused zonal reservations.
+	// Recommended for batch workloads with heavy interprocess
+	// communication.
 	//   "BALANCED" - The group prioritizes acquisition of resources,
 	// scheduling VMs in zones where resources are available while
 	// distributing VMs as evenly as possible across selected zones to
@@ -11028,6 +11231,9 @@ type ExchangedPeeringRoutesListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -11437,6 +11643,9 @@ type ExternalVpnGatewayListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -11906,6 +12115,9 @@ type FirewallListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -12329,6 +12541,9 @@ type FirewallPolicyListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -12804,9 +13019,12 @@ type ForwardingRule struct {
 
 	// AllowGlobalAccess: This field is used along with the backend_service
 	// field for internal load balancing or with the target field for
-	// internal TargetInstance. If the field is set to TRUE, clients can
-	// access ILB from all regions. Otherwise only allows access from
-	// clients in the same region as the internal load balancer.
+	// internal TargetInstance. If set to true, clients can access the
+	// Internal TCP/UDP Load Balancer, Internal HTTP(S) and TCP Proxy Load
+	// Balancer from all regions. If false, only allows access from the
+	// local region the load balancer is located at. Note that for
+	// INTERNAL_MANAGED forwarding rules, this field cannot be changed after
+	// the forwarding rule is created.
 	AllowGlobalAccess bool `json:"allowGlobalAccess,omitempty"`
 
 	// AllowPscGlobalAccess: This is used in PSC consumer ForwardingRule to
@@ -13184,6 +13402,9 @@ type ForwardingRuleAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -13373,6 +13594,9 @@ type ForwardingRuleListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -13611,6 +13835,9 @@ type ForwardingRulesScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -14645,6 +14872,9 @@ type HealthCheckListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -15051,6 +15281,9 @@ type HealthCheckServicesListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -15242,6 +15475,9 @@ type HealthChecksAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -15409,6 +15645,9 @@ type HealthChecksScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -16238,6 +16477,9 @@ type HttpHealthCheckListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -16998,6 +17240,9 @@ type HttpsHealthCheckListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -17484,6 +17729,9 @@ type ImageListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -17690,6 +17938,15 @@ type Instance struct {
 	// Id: [Output Only] The unique identifier for the resource. This
 	// identifier is defined by the server.
 	Id uint64 `json:"id,omitempty,string"`
+
+	// InstanceEncryptionKey: Encrypts suspended data for an instance with a
+	// customer-managed encryption key. If you are creating a new instance,
+	// this field will encrypt the local SSD and in-memory contents of the
+	// instance during the suspend operation. If you do not provide an
+	// encryption key when creating the instance, then the local SSD and
+	// in-memory contents will be encrypted using an automatically generated
+	// key during the suspend operation.
+	InstanceEncryptionKey *CustomerEncryptionKey `json:"instanceEncryptionKey,omitempty"`
 
 	// KeyRevocationActionType: KeyRevocationActionType of the instance.
 	// Supported options are "STOP" and "NONE". The default value is "NONE"
@@ -17996,6 +18253,9 @@ type InstanceAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -18359,6 +18619,9 @@ type InstanceGroupAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -18549,6 +18812,9 @@ type InstanceGroupListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -18703,6 +18969,10 @@ type InstanceGroupManager struct {
 
 	// InstanceGroup: [Output Only] The URL of the Instance Group resource.
 	InstanceGroup string `json:"instanceGroup,omitempty"`
+
+	// InstanceLifecyclePolicy: The repair policy for this managed instance
+	// group.
+	InstanceLifecyclePolicy *InstanceGroupManagerInstanceLifecyclePolicy `json:"instanceLifecyclePolicy,omitempty"`
 
 	// InstanceTemplate: The URL of the instance template that is specified
 	// for this managed instance group. The group uses this template to
@@ -18992,6 +19262,9 @@ type InstanceGroupManagerAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -19136,6 +19409,43 @@ func (s *InstanceGroupManagerAutoHealingPolicy) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
 }
 
+type InstanceGroupManagerInstanceLifecyclePolicy struct {
+	// ForceUpdateOnRepair: A bit indicating whether to forcefully apply the
+	// group's latest configuration when repairing a VM. Valid options are:
+	// - NO (default): If configuration updates are available, they are not
+	// forcefully applied during repair. Instead, configuration updates are
+	// applied according to the group's update policy. - YES: If
+	// configuration updates are available, they are applied during repair.
+	//
+	// Possible values:
+	//   "NO"
+	//   "YES"
+	ForceUpdateOnRepair string `json:"forceUpdateOnRepair,omitempty"`
+
+	// ForceSendFields is a list of field names (e.g. "ForceUpdateOnRepair")
+	// to unconditionally include in API requests. By default, fields with
+	// empty or default values are omitted from API requests. However, any
+	// non-pointer, non-interface field appearing in ForceSendFields will be
+	// sent to the server regardless of whether the field is empty or not.
+	// This may be used to include empty fields in Patch requests.
+	ForceSendFields []string `json:"-"`
+
+	// NullFields is a list of field names (e.g. "ForceUpdateOnRepair") to
+	// include in API requests with the JSON null value. By default, fields
+	// with empty values are omitted from API requests. However, any field
+	// with an empty value appearing in NullFields will be sent to the
+	// server as null. It is an error if a field in this list has a
+	// non-empty value. This may be used to include null fields in Patch
+	// requests.
+	NullFields []string `json:"-"`
+}
+
+func (s *InstanceGroupManagerInstanceLifecyclePolicy) MarshalJSON() ([]byte, error) {
+	type NoMethod InstanceGroupManagerInstanceLifecyclePolicy
+	raw := NoMethod(*s)
+	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
+}
+
 // InstanceGroupManagerList: [Output Only] A list of managed instance
 // groups.
 type InstanceGroupManagerList struct {
@@ -19221,6 +19531,9 @@ type InstanceGroupManagerListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -19524,29 +19837,27 @@ type InstanceGroupManagerUpdatePolicy struct {
 	//
 	// Possible values:
 	//   "NONE" - Do not perform any action.
-	//   "REFRESH" - Updates applied in runtime, instances will not be
-	// disrupted.
-	//   "REPLACE" - Old instances will be deleted. New instances will be
-	// created from the target template.
-	//   "RESTART" - Every instance will be restarted.
+	//   "REFRESH" - Do not stop the instance.
+	//   "REPLACE" - (Default.) Replace the instance according to the
+	// replacement method option.
+	//   "RESTART" - Stop the instance and start it again.
 	MinimalAction string `json:"minimalAction,omitempty"`
 
 	// MostDisruptiveAllowedAction: Most disruptive action that is allowed
 	// to be taken on an instance. You can specify either NONE to forbid any
-	// actions, REFRESH to allow actions that do not need instance restart,
-	// RESTART to allow actions that can be applied without instance
-	// replacing or REPLACE to allow all possible actions. If the Updater
-	// determines that the minimal update action needed is more disruptive
-	// than most disruptive allowed action you specify it will not perform
-	// the update at all.
+	// actions, REFRESH to avoid restarting the VM and to limit disruption
+	// as much as possible. RESTART to allow actions that can be applied
+	// without instance replacing or REPLACE to allow all possible actions.
+	// If the Updater determines that the minimal update action needed is
+	// more disruptive than most disruptive allowed action you specify it
+	// will not perform the update at all.
 	//
 	// Possible values:
 	//   "NONE" - Do not perform any action.
-	//   "REFRESH" - Updates applied in runtime, instances will not be
-	// disrupted.
-	//   "REPLACE" - Old instances will be deleted. New instances will be
-	// created from the target template.
-	//   "RESTART" - Every instance will be restarted.
+	//   "REFRESH" - Do not stop the instance.
+	//   "REPLACE" - (Default.) Replace the instance according to the
+	// replacement method option.
+	//   "RESTART" - Stop the instance and start it again.
 	MostDisruptiveAllowedAction string `json:"mostDisruptiveAllowedAction,omitempty"`
 
 	// ReplacementMethod: What action should be used to replace instances.
@@ -19559,20 +19870,16 @@ type InstanceGroupManagerUpdatePolicy struct {
 	ReplacementMethod string `json:"replacementMethod,omitempty"`
 
 	// Type: The type of update process. You can specify either PROACTIVE so
-	// that the instance group manager proactively executes actions in order
-	// to bring instances to their target versions or OPPORTUNISTIC so that
-	// no action is proactively executed but the update will be performed as
-	// part of other actions (for example, resizes or recreateInstances
-	// calls).
+	// that the MIG automatically updates VMs to the latest configurations
+	// or OPPORTUNISTIC so that you can select the VMs that you want to
+	// update.
 	//
 	// Possible values:
-	//   "OPPORTUNISTIC" - No action is being proactively performed in order
-	// to bring this IGM to its target version distribution (regardless of
-	// whether this distribution is expressed using instanceTemplate or
-	// versions field).
-	//   "PROACTIVE" - This IGM will actively converge to its target version
-	// distribution (regardless of whether this distribution is expressed
-	// using instanceTemplate or versions field).
+	//   "OPPORTUNISTIC" - MIG will apply new configurations to existing VMs
+	// only when you selectively target specific or all VMs to be updated.
+	//   "PROACTIVE" - MIG will automatically apply new configurations to
+	// all or a subset of existing VMs and also to new VMs that are added to
+	// the group.
 	Type string `json:"type,omitempty"`
 
 	// ForceSendFields is a list of field names (e.g.
@@ -19695,35 +20002,35 @@ type InstanceGroupManagersApplyUpdatesRequest struct {
 	// MinimalAction: The minimal action that you want to perform on each
 	// instance during the update: - REPLACE: At minimum, delete the
 	// instance and create it again. - RESTART: Stop the instance and start
-	// it again. - REFRESH: Do not stop the instance. - NONE: Do not disrupt
-	// the instance at all. By default, the minimum action is NONE. If your
-	// update requires a more disruptive action than you set with this flag,
-	// the necessary action is performed to execute the update.
+	// it again. - REFRESH: Do not stop the instance and limit disruption as
+	// much as possible. - NONE: Do not disrupt the instance at all. By
+	// default, the minimum action is NONE. If your update requires a more
+	// disruptive action than you set with this flag, the necessary action
+	// is performed to execute the update.
 	//
 	// Possible values:
 	//   "NONE" - Do not perform any action.
-	//   "REFRESH" - Updates applied in runtime, instances will not be
-	// disrupted.
-	//   "REPLACE" - Old instances will be deleted. New instances will be
-	// created from the target template.
-	//   "RESTART" - Every instance will be restarted.
+	//   "REFRESH" - Do not stop the instance.
+	//   "REPLACE" - (Default.) Replace the instance according to the
+	// replacement method option.
+	//   "RESTART" - Stop the instance and start it again.
 	MinimalAction string `json:"minimalAction,omitempty"`
 
 	// MostDisruptiveAllowedAction: The most disruptive action that you want
 	// to perform on each instance during the update: - REPLACE: Delete the
 	// instance and create it again. - RESTART: Stop the instance and start
-	// it again. - REFRESH: Do not stop the instance. - NONE: Do not disrupt
-	// the instance at all. By default, the most disruptive allowed action
-	// is REPLACE. If your update requires a more disruptive action than you
-	// set with this flag, the update request will fail.
+	// it again. - REFRESH: Do not stop the instance and limit disruption as
+	// much as possible. - NONE: Do not disrupt the instance at all. By
+	// default, the most disruptive allowed action is REPLACE. If your
+	// update requires a more disruptive action than you set with this flag,
+	// the update request will fail.
 	//
 	// Possible values:
 	//   "NONE" - Do not perform any action.
-	//   "REFRESH" - Updates applied in runtime, instances will not be
-	// disrupted.
-	//   "REPLACE" - Old instances will be deleted. New instances will be
-	// created from the target template.
-	//   "RESTART" - Every instance will be restarted.
+	//   "REFRESH" - Do not stop the instance.
+	//   "REPLACE" - (Default.) Replace the instance according to the
+	// replacement method option.
+	//   "RESTART" - Stop the instance and start it again.
 	MostDisruptiveAllowedAction string `json:"mostDisruptiveAllowedAction,omitempty"`
 
 	// ForceSendFields is a list of field names (e.g. "AllInstances") to
@@ -20001,6 +20308,9 @@ type InstanceGroupManagersListPerInstanceConfigsRespWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -20232,6 +20542,9 @@ type InstanceGroupManagersScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -20552,6 +20865,9 @@ type InstanceGroupsListInstancesWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -20785,6 +21101,9 @@ type InstanceGroupsScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -21011,6 +21330,9 @@ type InstanceListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -21201,6 +21523,9 @@ type InstanceListReferrersWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -21863,6 +22188,9 @@ type InstanceTemplateAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -22053,6 +22381,9 @@ type InstanceTemplateListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -22223,6 +22554,9 @@ type InstanceTemplatesScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -22579,6 +22913,9 @@ type InstancesScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -23583,6 +23920,9 @@ type InterconnectAttachmentAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -23856,6 +24196,9 @@ type InterconnectAttachmentListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -24103,6 +24446,9 @@ type InterconnectAttachmentsScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -24249,9 +24595,9 @@ func (s *InterconnectCircuitInfo) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
 }
 
-// InterconnectDiagnostics: Diagnostics information about interconnect,
-// contains detailed and current technical information about Google's
-// side of the connection.
+// InterconnectDiagnostics: Diagnostics information about the
+// Interconnect connection, which contains detailed and current
+// technical information about Google's side of the connection.
 type InterconnectDiagnostics struct {
 	// ArpCaches: A list of InterconnectDiagnostics.ARPEntry objects,
 	// describing individual neighbors currently seen by the Google router
@@ -24594,6 +24940,9 @@ type InterconnectListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -24903,6 +25252,9 @@ type InterconnectLocationListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -25484,6 +25836,9 @@ type InterconnectRemoteLocationListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -25979,6 +26334,9 @@ type LicensesListResponseWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -26660,6 +27018,9 @@ type MachineImageListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -27008,6 +27369,9 @@ type MachineTypeAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -27197,6 +27561,9 @@ type MachineTypeListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -27365,6 +27732,9 @@ type MachineTypesScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -28340,6 +28710,9 @@ type NetworkAttachmentAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -28584,6 +28957,9 @@ type NetworkAttachmentListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -28753,6 +29129,9 @@ type NetworkAttachmentsScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -29029,6 +29408,9 @@ type NetworkEdgeSecurityServiceAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -29199,6 +29581,9 @@ type NetworkEdgeSecurityServicesScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -29576,6 +29961,9 @@ type NetworkEndpointGroupAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -29908,6 +30296,9 @@ type NetworkEndpointGroupListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -30237,6 +30628,9 @@ type NetworkEndpointGroupsListNetworkEndpointsWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -30408,6 +30802,9 @@ type NetworkEndpointGroupsScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -30770,6 +31167,9 @@ type NetworkListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -31441,6 +31841,9 @@ type NodeGroupAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -31672,6 +32075,9 @@ type NodeGroupListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -32030,6 +32436,9 @@ type NodeGroupsListNodesWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -32198,6 +32607,9 @@ type NodeGroupsScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -32555,6 +32967,9 @@ type NodeTemplateAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -32744,6 +33159,9 @@ type NodeTemplateListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -32942,6 +33360,9 @@ type NodeTemplatesScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -33213,6 +33634,9 @@ type NodeTypeAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -33402,6 +33826,9 @@ type NodeTypeListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -33570,6 +33997,9 @@ type NodeTypesScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -33883,6 +34313,9 @@ type NotificationEndpointListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -34266,6 +34699,9 @@ type OperationWarnings struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -34458,6 +34894,9 @@ type OperationAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -34647,6 +35086,9 @@ type OperationListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -34815,6 +35257,9 @@ type OperationsScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -34925,80 +35370,83 @@ func (s *OperationsScopedListWarningData) MarshalJSON() ([]byte, error) {
 // OutlierDetection: Settings controlling the eviction of unhealthy
 // hosts from the load balancing pool for the backend service.
 type OutlierDetection struct {
-	// BaseEjectionTime: The base time that a host is ejected for. The real
-	// ejection time is equal to the base ejection time multiplied by the
-	// number of times the host has been ejected. Defaults to 30000ms or
-	// 30s.
+	// BaseEjectionTime: The base time that a backend endpoint is ejected
+	// for. Defaults to 30000ms or 30s. After a backend endpoint is returned
+	// back to the load balancing pool, it can be ejected again in another
+	// ejection analysis. Thus, the total ejection time is equal to the base
+	// ejection time multiplied by the number of times the backend endpoint
+	// has been ejected. Defaults to 30000ms or 30s.
 	BaseEjectionTime *Duration `json:"baseEjectionTime,omitempty"`
 
-	// ConsecutiveErrors: Number of errors before a host is ejected from the
-	// connection pool. When the backend host is accessed over HTTP, a 5xx
-	// return code qualifies as an error. Defaults to 5. Not supported when
-	// the backend service is referenced by a URL map that is bound to
-	// target gRPC proxy that has validateForProxyless field set to true.
+	// ConsecutiveErrors: Number of consecutive errors before a backend
+	// endpoint is ejected from the load balancing pool. When the backend
+	// endpoint is accessed over HTTP, a 5xx return code qualifies as an
+	// error. Defaults to 5.
 	ConsecutiveErrors int64 `json:"consecutiveErrors,omitempty"`
 
 	// ConsecutiveGatewayFailure: The number of consecutive gateway failures
 	// (502, 503, 504 status or connection errors that are mapped to one of
 	// those status codes) before a consecutive gateway failure ejection
-	// occurs. Defaults to 3. Not supported when the backend service is
-	// referenced by a URL map that is bound to target gRPC proxy that has
-	// validateForProxyless field set to true.
+	// occurs. Defaults to 3.
 	ConsecutiveGatewayFailure int64 `json:"consecutiveGatewayFailure,omitempty"`
 
-	// EnforcingConsecutiveErrors: The percentage chance that a host will be
-	// actually ejected when an outlier status is detected through
+	// EnforcingConsecutiveErrors: The percentage chance that a backend
+	// endpoint will be ejected when an outlier status is detected through
 	// consecutive 5xx. This setting can be used to disable ejection or to
-	// ramp it up slowly. Defaults to 0. Not supported when the backend
-	// service is referenced by a URL map that is bound to target gRPC proxy
-	// that has validateForProxyless field set to true.
+	// ramp it up slowly. Defaults to 0.
 	EnforcingConsecutiveErrors int64 `json:"enforcingConsecutiveErrors,omitempty"`
 
-	// EnforcingConsecutiveGatewayFailure: The percentage chance that a host
-	// will be actually ejected when an outlier status is detected through
-	// consecutive gateway failures. This setting can be used to disable
-	// ejection or to ramp it up slowly. Defaults to 100. Not supported when
-	// the backend service is referenced by a URL map that is bound to
-	// target gRPC proxy that has validateForProxyless field set to true.
+	// EnforcingConsecutiveGatewayFailure: The percentage chance that a
+	// backend endpoint will be ejected when an outlier status is detected
+	// through consecutive gateway failures. This setting can be used to
+	// disable ejection or to ramp it up slowly. Defaults to 100.
 	EnforcingConsecutiveGatewayFailure int64 `json:"enforcingConsecutiveGatewayFailure,omitempty"`
 
-	// EnforcingSuccessRate: The percentage chance that a host will be
-	// actually ejected when an outlier status is detected through success
+	// EnforcingSuccessRate: The percentage chance that a backend endpoint
+	// will be ejected when an outlier status is detected through success
 	// rate statistics. This setting can be used to disable ejection or to
-	// ramp it up slowly. Defaults to 100.
+	// ramp it up slowly. Defaults to 100. Not supported when the backend
+	// service uses Serverless NEG.
 	EnforcingSuccessRate int64 `json:"enforcingSuccessRate,omitempty"`
 
 	// Interval: Time interval between ejection analysis sweeps. This can
-	// result in both new ejections as well as hosts being returned to
-	// service. Defaults to 1 second.
+	// result in both new ejections and backend endpoints being returned to
+	// service. The interval is equal to the number of seconds as defined in
+	// outlierDetection.interval.seconds plus the number of nanoseconds as
+	// defined in outlierDetection.interval.nanos. Defaults to 1 second.
 	Interval *Duration `json:"interval,omitempty"`
 
-	// MaxEjectionPercent: Maximum percentage of hosts in the load balancing
-	// pool for the backend service that can be ejected. Defaults to 50%.
+	// MaxEjectionPercent: Maximum percentage of backend endpoints in the
+	// load balancing pool for the backend service that can be ejected if
+	// the ejection conditions are met. Defaults to 50%.
 	MaxEjectionPercent int64 `json:"maxEjectionPercent,omitempty"`
 
-	// SuccessRateMinimumHosts: The number of hosts in a cluster that must
-	// have enough request volume to detect success rate outliers. If the
-	// number of hosts is less than this setting, outlier detection via
-	// success rate statistics is not performed for any host in the cluster.
-	// Defaults to 5.
+	// SuccessRateMinimumHosts: The number of backend endpoints in the load
+	// balancing pool that must have enough request volume to detect success
+	// rate outliers. If the number of backend endpoints is fewer than this
+	// setting, outlier detection via success rate statistics is not
+	// performed for any backend endpoint in the load balancing pool.
+	// Defaults to 5. Not supported when the backend service uses Serverless
+	// NEG.
 	SuccessRateMinimumHosts int64 `json:"successRateMinimumHosts,omitempty"`
 
 	// SuccessRateRequestVolume: The minimum number of total requests that
 	// must be collected in one interval (as defined by the interval
-	// duration above) to include this host in success rate based outlier
-	// detection. If the volume is lower than this setting, outlier
-	// detection via success rate statistics is not performed for that host.
-	// Defaults to 100.
+	// duration above) to include this backend endpoint in success rate
+	// based outlier detection. If the volume is lower than this setting,
+	// outlier detection via success rate statistics is not performed for
+	// that backend endpoint. Defaults to 100. Not supported when the
+	// backend service uses Serverless NEG.
 	SuccessRateRequestVolume int64 `json:"successRateRequestVolume,omitempty"`
 
 	// SuccessRateStdevFactor: This factor is used to determine the ejection
 	// threshold for success rate outlier ejection. The ejection threshold
 	// is the difference between the mean success rate, and the product of
 	// this factor and the standard deviation of the mean success rate: mean
-	// - (stdev * success_rate_stdev_factor). This factor is divided by a
+	// - (stdev * successRateStdevFactor). This factor is divided by a
 	// thousand to get a double. That is, if the desired factor is 1.9, the
-	// runtime value should be 1900. Defaults to 1900.
+	// runtime value should be 1900. Defaults to 1900. Not supported when
+	// the backend service uses Serverless NEG.
 	SuccessRateStdevFactor int64 `json:"successRateStdevFactor,omitempty"`
 
 	// ForceSendFields is a list of field names (e.g. "BaseEjectionTime") to
@@ -35273,6 +35721,9 @@ type PacketMirroringAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -35541,6 +35992,9 @@ type PacketMirroringListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -35845,6 +36299,9 @@ type PacketMirroringsScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -36691,7 +37148,7 @@ type PublicAdvertisedPrefix struct {
 	// property when you create the resource.
 	Description string `json:"description,omitempty"`
 
-	// DnsVerificationIp: The IPv4 address to be used for reverse DNS
+	// DnsVerificationIp: The address to be used for reverse DNS
 	// verification.
 	DnsVerificationIp string `json:"dnsVerificationIp,omitempty"`
 
@@ -36708,8 +37165,8 @@ type PublicAdvertisedPrefix struct {
 	// server generates this identifier.
 	Id uint64 `json:"id,omitempty,string"`
 
-	// IpCidrRange: The IPv4 address range, in CIDR format, represented by
-	// this public advertised prefix.
+	// IpCidrRange: The address range, in CIDR format, represented by this
+	// public advertised prefix.
 	IpCidrRange string `json:"ipCidrRange,omitempty"`
 
 	// Kind: [Output Only] Type of the resource. Always
@@ -36866,6 +37323,9 @@ type PublicAdvertisedPrefixListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -37046,7 +37506,7 @@ type PublicDelegatedPrefix struct {
 	// server generates this identifier.
 	Id uint64 `json:"id,omitempty,string"`
 
-	// IpCidrRange: The IPv4 address range, in CIDR format, represented by
+	// IpCidrRange: The IP address range, in CIDR format, represented by
 	// this public delegated prefix.
 	IpCidrRange string `json:"ipCidrRange,omitempty"`
 
@@ -37214,6 +37674,9 @@ type PublicDelegatedPrefixAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -37403,6 +37866,9 @@ type PublicDelegatedPrefixListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -37521,7 +37987,7 @@ type PublicDelegatedPrefixPublicDelegatedSubPrefix struct {
 	// property when you create the resource.
 	Description string `json:"description,omitempty"`
 
-	// IpCidrRange: The IPv4 address range, in CIDR format, represented by
+	// IpCidrRange: The IP address range, in CIDR format, represented by
 	// this sub public delegated prefix.
 	IpCidrRange string `json:"ipCidrRange,omitempty"`
 
@@ -37631,6 +38097,9 @@ type PublicDelegatedPrefixesScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -37950,6 +38419,10 @@ type QuotaExceededInfo struct {
 	// Dimensions: The map holding related quota dimensions.
 	Dimensions map[string]string `json:"dimensions,omitempty"`
 
+	// FutureLimit: Future quota limit being rolled out. The limit's unit
+	// depends on the quota type or metric.
+	FutureLimit float64 `json:"futureLimit,omitempty"`
+
 	// Limit: Current effective quota limit. The limit's unit depends on the
 	// quota type or metric.
 	Limit float64 `json:"limit,omitempty"`
@@ -37959,6 +38432,15 @@ type QuotaExceededInfo struct {
 
 	// MetricName: The Compute Engine quota metric name.
 	MetricName string `json:"metricName,omitempty"`
+
+	// RolloutStatus: Rollout status of the future quota limit.
+	//
+	// Possible values:
+	//   "IN_PROGRESS" - IN_PROGRESS - A rollout is in process which will
+	// change the limit value to future limit.
+	//   "ROLLOUT_STATUS_UNSPECIFIED" - ROLLOUT_STATUS_UNSPECIFIED - Rollout
+	// status is not specified. The default value.
+	RolloutStatus string `json:"rolloutStatus,omitempty"`
 
 	// ForceSendFields is a list of field names (e.g. "Dimensions") to
 	// unconditionally include in API requests. By default, fields with
@@ -37986,13 +38468,15 @@ func (s *QuotaExceededInfo) MarshalJSON() ([]byte, error) {
 func (s *QuotaExceededInfo) UnmarshalJSON(data []byte) error {
 	type NoMethod QuotaExceededInfo
 	var s1 struct {
-		Limit gensupport.JSONFloat64 `json:"limit"`
+		FutureLimit gensupport.JSONFloat64 `json:"futureLimit"`
+		Limit       gensupport.JSONFloat64 `json:"limit"`
 		*NoMethod
 	}
 	s1.NoMethod = (*NoMethod)(s)
 	if err := json.Unmarshal(data, &s1); err != nil {
 		return err
 	}
+	s.FutureLimit = float64(s1.FutureLimit)
 	s.Limit = float64(s1.Limit)
 	return nil
 }
@@ -38230,6 +38714,9 @@ type RegionAutoscalerListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -38419,6 +38906,9 @@ type RegionDiskTypeListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -38610,6 +39100,42 @@ func (s *RegionDisksResizeRequest) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
 }
 
+type RegionDisksStartAsyncReplicationRequest struct {
+	// AsyncSecondaryDisk: The secondary disk to start asynchronous
+	// replication to. You can provide this as a partial or full URL to the
+	// resource. For example, the following are valid values: -
+	// https://www.googleapis.com/compute/v1/projects/project/zones/zone
+	// /disks/disk -
+	// https://www.googleapis.com/compute/v1/projects/project/regions/region
+	// /disks/disk - projects/project/zones/zone/disks/disk -
+	// projects/project/regions/region/disks/disk - zones/zone/disks/disk -
+	// regions/region/disks/disk
+	AsyncSecondaryDisk string `json:"asyncSecondaryDisk,omitempty"`
+
+	// ForceSendFields is a list of field names (e.g. "AsyncSecondaryDisk")
+	// to unconditionally include in API requests. By default, fields with
+	// empty or default values are omitted from API requests. However, any
+	// non-pointer, non-interface field appearing in ForceSendFields will be
+	// sent to the server regardless of whether the field is empty or not.
+	// This may be used to include empty fields in Patch requests.
+	ForceSendFields []string `json:"-"`
+
+	// NullFields is a list of field names (e.g. "AsyncSecondaryDisk") to
+	// include in API requests with the JSON null value. By default, fields
+	// with empty values are omitted from API requests. However, any field
+	// with an empty value appearing in NullFields will be sent to the
+	// server as null. It is an error if a field in this list has a
+	// non-empty value. This may be used to include null fields in Patch
+	// requests.
+	NullFields []string `json:"-"`
+}
+
+func (s *RegionDisksStartAsyncReplicationRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod RegionDisksStartAsyncReplicationRequest
+	raw := NoMethod(*s)
+	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
+}
+
 // RegionInstanceGroupList: Contains a list of InstanceGroup resources.
 type RegionInstanceGroupList struct {
 	// Id: [Output Only] Unique identifier for the resource; defined by the
@@ -38692,6 +39218,9 @@ type RegionInstanceGroupListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -38914,6 +39443,9 @@ type RegionInstanceGroupManagerListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -39128,35 +39660,35 @@ type RegionInstanceGroupManagersApplyUpdatesRequest struct {
 	// MinimalAction: The minimal action that you want to perform on each
 	// instance during the update: - REPLACE: At minimum, delete the
 	// instance and create it again. - RESTART: Stop the instance and start
-	// it again. - REFRESH: Do not stop the instance. - NONE: Do not disrupt
-	// the instance at all. By default, the minimum action is NONE. If your
-	// update requires a more disruptive action than you set with this flag,
-	// the necessary action is performed to execute the update.
+	// it again. - REFRESH: Do not stop the instance and limit disruption as
+	// much as possible. - NONE: Do not disrupt the instance at all. By
+	// default, the minimum action is NONE. If your update requires a more
+	// disruptive action than you set with this flag, the necessary action
+	// is performed to execute the update.
 	//
 	// Possible values:
 	//   "NONE" - Do not perform any action.
-	//   "REFRESH" - Updates applied in runtime, instances will not be
-	// disrupted.
-	//   "REPLACE" - Old instances will be deleted. New instances will be
-	// created from the target template.
-	//   "RESTART" - Every instance will be restarted.
+	//   "REFRESH" - Do not stop the instance.
+	//   "REPLACE" - (Default.) Replace the instance according to the
+	// replacement method option.
+	//   "RESTART" - Stop the instance and start it again.
 	MinimalAction string `json:"minimalAction,omitempty"`
 
 	// MostDisruptiveAllowedAction: The most disruptive action that you want
 	// to perform on each instance during the update: - REPLACE: Delete the
 	// instance and create it again. - RESTART: Stop the instance and start
-	// it again. - REFRESH: Do not stop the instance. - NONE: Do not disrupt
-	// the instance at all. By default, the most disruptive allowed action
-	// is REPLACE. If your update requires a more disruptive action than you
-	// set with this flag, the update request will fail.
+	// it again. - REFRESH: Do not stop the instance and limit disruption as
+	// much as possible. - NONE: Do not disrupt the instance at all. By
+	// default, the most disruptive allowed action is REPLACE. If your
+	// update requires a more disruptive action than you set with this flag,
+	// the update request will fail.
 	//
 	// Possible values:
 	//   "NONE" - Do not perform any action.
-	//   "REFRESH" - Updates applied in runtime, instances will not be
-	// disrupted.
-	//   "REPLACE" - Old instances will be deleted. New instances will be
-	// created from the target template.
-	//   "RESTART" - Every instance will be restarted.
+	//   "REFRESH" - Do not stop the instance.
+	//   "REPLACE" - (Default.) Replace the instance according to the
+	// replacement method option.
+	//   "RESTART" - Stop the instance and start it again.
 	MostDisruptiveAllowedAction string `json:"mostDisruptiveAllowedAction,omitempty"`
 
 	// ForceSendFields is a list of field names (e.g. "AllInstances") to
@@ -39361,6 +39893,9 @@ type RegionInstanceGroupManagersListInstanceConfigsRespWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -39681,6 +40216,9 @@ type RegionInstanceGroupsListInstancesWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -39944,6 +40482,9 @@ type RegionListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -40542,6 +41083,9 @@ type ReservationAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -40730,6 +41274,9 @@ type ReservationListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -40926,6 +41473,9 @@ type ReservationsScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -41170,6 +41720,9 @@ type ResourcePoliciesScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -41287,6 +41840,10 @@ type ResourcePolicy struct {
 	CreationTimestamp string `json:"creationTimestamp,omitempty"`
 
 	Description string `json:"description,omitempty"`
+
+	// DiskConsistencyGroupPolicy: Resource policy for disk consistency
+	// groups.
+	DiskConsistencyGroupPolicy *ResourcePolicyDiskConsistencyGroupPolicy `json:"diskConsistencyGroupPolicy,omitempty"`
 
 	// GroupPlacementPolicy: Resource policy for instances for placement
 	// configuration.
@@ -41453,6 +42010,9 @@ type ResourcePolicyAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -41597,6 +42157,11 @@ func (s *ResourcePolicyDailyCycle) MarshalJSON() ([]byte, error) {
 	type NoMethod ResourcePolicyDailyCycle
 	raw := NoMethod(*s)
 	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
+}
+
+// ResourcePolicyDiskConsistencyGroupPolicy: Resource policy for disk
+// consistency groups.
+type ResourcePolicyDiskConsistencyGroupPolicy struct {
 }
 
 // ResourcePolicyGroupPlacementPolicy: A GroupPlacementPolicy specifies
@@ -41845,6 +42410,9 @@ type ResourcePolicyListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -42329,6 +42897,10 @@ type Route struct {
 	// project/global/gateways/default-internet-gateway
 	NextHopGateway string `json:"nextHopGateway,omitempty"`
 
+	// NextHopHub: [Output Only] The full resource name of the Network
+	// Connectivity Center hub that will handle matching packets.
+	NextHopHub string `json:"nextHopHub,omitempty"`
+
 	// NextHopIlb: The URL to a forwarding rule of type
 	// loadBalancingScheme=INTERNAL that should handle matching packets or
 	// the IP address of the forwarding Rule. For example, the following are
@@ -42458,6 +43030,9 @@ type RouteWarnings struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -42689,6 +43264,9 @@ type RouteListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -43004,6 +43582,9 @@ type RouterAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -43217,6 +43798,17 @@ type RouterBgpPeer struct {
 	// Bfd: BFD configuration for the BGP peering.
 	Bfd *RouterBgpPeerBfd `json:"bfd,omitempty"`
 
+	// CustomLearnedIpRanges: A list of user-defined custom learned route IP
+	// address ranges for a BGP session.
+	CustomLearnedIpRanges []*RouterBgpPeerCustomLearnedIpRange `json:"customLearnedIpRanges,omitempty"`
+
+	// CustomLearnedRoutePriority: The user-defined custom learned route
+	// priority for a BGP session. This value is applied to all custom
+	// learned route ranges for the session. You can choose a value from `0`
+	// to `65335`. If you don't provide a value, Google Cloud assigns a
+	// priority of `100` to the ranges.
+	CustomLearnedRoutePriority int64 `json:"customLearnedRoutePriority,omitempty"`
+
 	// Enable: The status of the BGP peer connection. If set to FALSE, any
 	// active session with the peer is terminated and all associated routing
 	// information is removed. If set to TRUE, the peer connection can be
@@ -43373,6 +43965,36 @@ type RouterBgpPeerBfd struct {
 
 func (s *RouterBgpPeerBfd) MarshalJSON() ([]byte, error) {
 	type NoMethod RouterBgpPeerBfd
+	raw := NoMethod(*s)
+	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
+}
+
+type RouterBgpPeerCustomLearnedIpRange struct {
+	// Range: The custom learned route IP address range. Must be a valid
+	// CIDR-formatted prefix. If an IP address is provided without a subnet
+	// mask, it is interpreted as, for IPv4, a `/32` singular IP address
+	// range, and, for IPv6, `/128`.
+	Range string `json:"range,omitempty"`
+
+	// ForceSendFields is a list of field names (e.g. "Range") to
+	// unconditionally include in API requests. By default, fields with
+	// empty or default values are omitted from API requests. However, any
+	// non-pointer, non-interface field appearing in ForceSendFields will be
+	// sent to the server regardless of whether the field is empty or not.
+	// This may be used to include empty fields in Patch requests.
+	ForceSendFields []string `json:"-"`
+
+	// NullFields is a list of field names (e.g. "Range") to include in API
+	// requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. However, any field with an
+	// empty value appearing in NullFields will be sent to the server as
+	// null. It is an error if a field in this list has a non-empty value.
+	// This may be used to include null fields in Patch requests.
+	NullFields []string `json:"-"`
+}
+
+func (s *RouterBgpPeerCustomLearnedIpRange) MarshalJSON() ([]byte, error) {
+	type NoMethod RouterBgpPeerCustomLearnedIpRange
 	raw := NoMethod(*s)
 	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
 }
@@ -43557,6 +44179,9 @@ type RouterListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -43706,6 +44331,21 @@ func (s *RouterMd5AuthenticationKey) MarshalJSON() ([]byte, error) {
 // that would be used for NAT. GCP would auto-allocate ephemeral IPs if
 // no external IPs are provided.
 type RouterNat struct {
+	// AutoNetworkTier: The network tier to use when automatically reserving
+	// IP addresses. Must be one of: PREMIUM, STANDARD. If not specified,
+	// PREMIUM tier will be used.
+	//
+	// Possible values:
+	//   "FIXED_STANDARD" - Public internet quality with fixed bandwidth.
+	//   "PREMIUM" - High quality, Google-grade network tier, support for
+	// all networking products.
+	//   "STANDARD" - Public internet quality, only limited support for
+	// other networking products.
+	//   "STANDARD_OVERRIDES_FIXED_STANDARD" - (Output only) Temporary tier
+	// for FIXED_STANDARD when fixed standard tier is expired or not
+	// configured.
+	AutoNetworkTier string `json:"autoNetworkTier,omitempty"`
+
 	// DrainNatIps: A list of URLs of the IP resources to be drained. These
 	// IPs must be valid static external IPs that have been assigned to the
 	// NAT. These IPs should be used for updating/patching a NAT only.
@@ -43823,7 +44463,7 @@ type RouterNat struct {
 	// to 30s if not set.
 	UdpIdleTimeoutSec int64 `json:"udpIdleTimeoutSec,omitempty"`
 
-	// ForceSendFields is a list of field names (e.g. "DrainNatIps") to
+	// ForceSendFields is a list of field names (e.g. "AutoNetworkTier") to
 	// unconditionally include in API requests. By default, fields with
 	// empty or default values are omitted from API requests. However, any
 	// non-pointer, non-interface field appearing in ForceSendFields will be
@@ -43831,12 +44471,13 @@ type RouterNat struct {
 	// This may be used to include empty fields in Patch requests.
 	ForceSendFields []string `json:"-"`
 
-	// NullFields is a list of field names (e.g. "DrainNatIps") to include
-	// in API requests with the JSON null value. By default, fields with
-	// empty values are omitted from API requests. However, any field with
-	// an empty value appearing in NullFields will be sent to the server as
-	// null. It is an error if a field in this list has a non-empty value.
-	// This may be used to include null fields in Patch requests.
+	// NullFields is a list of field names (e.g. "AutoNetworkTier") to
+	// include in API requests with the JSON null value. By default, fields
+	// with empty values are omitted from API requests. However, any field
+	// with an empty value appearing in NullFields will be sent to the
+	// server as null. It is an error if a field in this list has a
+	// non-empty value. This may be used to include null fields in Patch
+	// requests.
 	NullFields []string `json:"-"`
 }
 
@@ -44383,6 +45024,9 @@ type RoutersScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -44867,6 +45511,12 @@ type Scheduling struct {
 	// action.
 	InstanceTerminationAction string `json:"instanceTerminationAction,omitempty"`
 
+	// LocalSsdRecoveryTimeout: Specifies the maximum amount of time a Local
+	// Ssd Vm should wait while recovery of the Local Ssd state is
+	// attempted. Its value should be in between 0 and 168 hours with hour
+	// granularity and the default value being 1 hour.
+	LocalSsdRecoveryTimeout *Duration `json:"localSsdRecoveryTimeout,omitempty"`
+
 	// LocationHint: An opaque location hint used to place the instance
 	// close to other resources. This field is for use by internal tools
 	// that use the public API.
@@ -45098,6 +45748,9 @@ type SecurityPoliciesAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -45298,6 +45951,9 @@ type SecurityPoliciesScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -45816,6 +46472,9 @@ type SecurityPolicyListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -46969,6 +47628,9 @@ type ServiceAttachmentAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -47079,6 +47741,9 @@ func (s *ServiceAttachmentAggregatedListWarningData) MarshalJSON() ([]byte, erro
 // ServiceAttachmentConnectedEndpoint: [Output Only] A connection
 // connected to this service attachment.
 type ServiceAttachmentConnectedEndpoint struct {
+	// ConsumerNetwork: The url of the consumer network.
+	ConsumerNetwork string `json:"consumerNetwork,omitempty"`
+
 	// Endpoint: The url of a connected endpoint.
 	Endpoint string `json:"endpoint,omitempty"`
 
@@ -47100,7 +47765,7 @@ type ServiceAttachmentConnectedEndpoint struct {
 	//   "STATUS_UNSPECIFIED"
 	Status string `json:"status,omitempty"`
 
-	// ForceSendFields is a list of field names (e.g. "Endpoint") to
+	// ForceSendFields is a list of field names (e.g. "ConsumerNetwork") to
 	// unconditionally include in API requests. By default, fields with
 	// empty or default values are omitted from API requests. However, any
 	// non-pointer, non-interface field appearing in ForceSendFields will be
@@ -47108,12 +47773,13 @@ type ServiceAttachmentConnectedEndpoint struct {
 	// This may be used to include empty fields in Patch requests.
 	ForceSendFields []string `json:"-"`
 
-	// NullFields is a list of field names (e.g. "Endpoint") to include in
-	// API requests with the JSON null value. By default, fields with empty
-	// values are omitted from API requests. However, any field with an
-	// empty value appearing in NullFields will be sent to the server as
-	// null. It is an error if a field in this list has a non-empty value.
-	// This may be used to include null fields in Patch requests.
+	// NullFields is a list of field names (e.g. "ConsumerNetwork") to
+	// include in API requests with the JSON null value. By default, fields
+	// with empty values are omitted from API requests. However, any field
+	// with an empty value appearing in NullFields will be sent to the
+	// server as null. It is an error if a field in this list has a
+	// non-empty value. This may be used to include null fields in Patch
+	// requests.
 	NullFields []string `json:"-"`
 }
 
@@ -47240,6 +47906,9 @@ type ServiceAttachmentListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -47409,6 +48078,9 @@ type ServiceAttachmentsScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -48044,6 +48716,9 @@ type SnapshotListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -48522,6 +49197,9 @@ type SslCertificateAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -48711,6 +49389,9 @@ type SslCertificateListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -48974,6 +49655,9 @@ type SslCertificatesScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -49168,6 +49852,9 @@ type SslPoliciesAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -49356,6 +50043,9 @@ type SslPoliciesListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -49553,6 +50243,9 @@ type SslPoliciesScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -49804,6 +50497,9 @@ type SslPolicyWarnings struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -50337,6 +51033,9 @@ type SubnetworkAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -50526,6 +51225,9 @@ type SubnetworkListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -50856,6 +51558,9 @@ type SubnetworksScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -51334,6 +52039,9 @@ type TargetGrpcProxyListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -51503,6 +52211,9 @@ type TargetHttpProxiesScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -51637,6 +52348,15 @@ type TargetHttpProxy struct {
 	// conditionNotMet. To see the latest fingerprint, make a get() request
 	// to retrieve the TargetHttpProxy.
 	Fingerprint string `json:"fingerprint,omitempty"`
+
+	// HttpKeepAliveTimeoutSec: Specifies how long to keep a connection
+	// open, after completing a response, while there is no matching traffic
+	// (in seconds). If an HTTP keep-alive is not specified, a default value
+	// (610 seconds) will be used. For Global external HTTP(S) load
+	// balancer, the minimum allowed value is 5 seconds and the maximum
+	// allowed value is 1200 seconds. For Global external HTTP(S) load
+	// balancer (classic), this option is not available publicly.
+	HttpKeepAliveTimeoutSec int64 `json:"httpKeepAliveTimeoutSec,omitempty"`
 
 	// Id: [Output Only] The unique identifier for the resource. This
 	// identifier is defined by the server.
@@ -51843,6 +52563,9 @@ type TargetHttpProxyListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -52012,6 +52735,9 @@ type TargetHttpsProxiesScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -52262,6 +52988,15 @@ type TargetHttpsProxy struct {
 	// to retrieve the TargetHttpsProxy.
 	Fingerprint string `json:"fingerprint,omitempty"`
 
+	// HttpKeepAliveTimeoutSec: Specifies how long to keep a connection
+	// open, after completing a response, while there is no matching traffic
+	// (in seconds). If an HTTP keep-alive is not specified, a default value
+	// (610 seconds) will be used. For Global external HTTP(S) load
+	// balancer, the minimum allowed value is 5 seconds and the maximum
+	// allowed value is 1200 seconds. For Global external HTTP(S) load
+	// balancer (classic), this option is not available publicly.
+	HttpKeepAliveTimeoutSec int64 `json:"httpKeepAliveTimeoutSec,omitempty"`
+
 	// Id: [Output Only] The unique identifier for the resource. This
 	// identifier is defined by the server.
 	Id uint64 `json:"id,omitempty,string"`
@@ -52461,6 +53196,9 @@ type TargetHttpsProxyAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -52651,6 +53389,9 @@ type TargetHttpsProxyListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -52931,6 +53672,9 @@ type TargetInstanceAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -53120,6 +53864,9 @@ type TargetInstanceListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -53288,6 +54035,9 @@ type TargetInstancesScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -53637,6 +54387,9 @@ type TargetPoolAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -53861,6 +54614,9 @@ type TargetPoolListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -54147,6 +54903,9 @@ type TargetPoolsScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -54577,6 +55336,9 @@ type TargetSslProxyListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -54745,6 +55507,9 @@ type TargetTcpProxiesScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -55086,6 +55851,9 @@ type TargetTcpProxyAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -55275,6 +56043,9 @@ type TargetTcpProxyListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -55571,6 +56342,9 @@ type TargetVpnGatewayAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -55761,6 +56535,9 @@ type TargetVpnGatewayListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -55930,6 +56707,9 @@ type TargetVpnGatewaysScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -56409,6 +57189,9 @@ type UrlMapListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -56762,6 +57545,9 @@ type UrlMapsAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -56929,6 +57715,9 @@ type UrlMapsScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -57406,6 +58195,9 @@ type UsableSubnetworksAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -57787,6 +58579,9 @@ type VmEndpointNatMappingsListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -58078,6 +58873,9 @@ type VpnGatewayAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -58267,6 +59065,9 @@ type VpnGatewayListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -58678,6 +59479,9 @@ type VpnGatewaysScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -59066,6 +59870,9 @@ type VpnTunnelAggregatedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -59255,6 +60062,9 @@ type VpnTunnelListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -59422,6 +60232,9 @@ type VpnTunnelsScopedListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -59739,6 +60552,9 @@ type XpnHostListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -60041,6 +60857,9 @@ type ZoneListWarning struct {
 	// HTTP/HTTPS/HTTP2.
 	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
 	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to
+	// list overhead quota exceed which captures the amount of resources
+	// filtered out by user-defined list filter.
 	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
 	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is
 	// not assigned to an instance on the network.
@@ -69501,6 +70320,182 @@ func (c *DisksAggregatedListCall) Pages(ctx context.Context, f func(*DiskAggrega
 	}
 }
 
+// method id "compute.disks.bulkInsert":
+
+type DisksBulkInsertCall struct {
+	s                      *Service
+	project                string
+	zone                   string
+	bulkinsertdiskresource *BulkInsertDiskResource
+	urlParams_             gensupport.URLParams
+	ctx_                   context.Context
+	header_                http.Header
+}
+
+// BulkInsert: Bulk create a set of disks.
+//
+// - project: Project ID for this request.
+// - zone: The name of the zone for this request.
+func (r *DisksService) BulkInsert(project string, zone string, bulkinsertdiskresource *BulkInsertDiskResource) *DisksBulkInsertCall {
+	c := &DisksBulkInsertCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.zone = zone
+	c.bulkinsertdiskresource = bulkinsertdiskresource
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional
+// request ID to identify requests. Specify a unique request ID so that
+// if you must retry your request, the server will know to ignore the
+// request if it has already been completed. For example, consider a
+// situation where you make an initial request and the request times
+// out. If you make the request again with the same request ID, the
+// server can check if original operation with the same request ID was
+// received, and if so, will ignore the second request. This prevents
+// clients from accidentally creating duplicate commitments. The request
+// ID must be a valid UUID with the exception that zero UUID is not
+// supported ( 00000000-0000-0000-0000-000000000000).
+func (c *DisksBulkInsertCall) RequestId(requestId string) *DisksBulkInsertCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse
+// for more information.
+func (c *DisksBulkInsertCall) Fields(s ...googleapi.Field) *DisksBulkInsertCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method. Any
+// pending HTTP request will be aborted if the provided context is
+// canceled.
+func (c *DisksBulkInsertCall) Context(ctx context.Context) *DisksBulkInsertCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns an http.Header that can be modified by the caller to
+// add HTTP headers to the request.
+func (c *DisksBulkInsertCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *DisksBulkInsertCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := make(http.Header)
+	reqHeaders.Set("x-goog-api-client", "gl-go/"+gensupport.GoVersion()+" gdcl/"+internal.Version)
+	for k, v := range c.header_ {
+		reqHeaders[k] = v
+	}
+	reqHeaders.Set("User-Agent", c.s.userAgent())
+	var body io.Reader = nil
+	body, err := googleapi.WithoutDataWrapper.JSONReader(c.bulkinsertdiskresource)
+	if err != nil {
+		return nil, err
+	}
+	reqHeaders.Set("Content-Type", "application/json")
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/zones/{zone}/disks/bulkInsert")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project": c.project,
+		"zone":    c.zone,
+	})
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.disks.bulkInsert" call.
+// Exactly one of *Operation or error will be non-nil. Any non-2xx
+// status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at
+// all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified
+// to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *DisksBulkInsertCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	if err := gensupport.DecodeResponse(target, res); err != nil {
+		return nil, err
+	}
+	return ret, nil
+	// {
+	//   "description": "Bulk create a set of disks.",
+	//   "flatPath": "projects/{project}/zones/{zone}/disks/bulkInsert",
+	//   "httpMethod": "POST",
+	//   "id": "compute.disks.bulkInsert",
+	//   "parameterOrder": [
+	//     "project",
+	//     "zone"
+	//   ],
+	//   "parameters": {
+	//     "project": {
+	//       "description": "Project ID for this request.",
+	//       "location": "path",
+	//       "pattern": "(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "requestId": {
+	//       "description": "An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported ( 00000000-0000-0000-0000-000000000000).",
+	//       "location": "query",
+	//       "type": "string"
+	//     },
+	//     "zone": {
+	//       "description": "The name of the zone for this request.",
+	//       "location": "path",
+	//       "pattern": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?",
+	//       "required": true,
+	//       "type": "string"
+	//     }
+	//   },
+	//   "path": "projects/{project}/zones/{zone}/disks/bulkInsert",
+	//   "request": {
+	//     "$ref": "BulkInsertDiskResource"
+	//   },
+	//   "response": {
+	//     "$ref": "Operation"
+	//   },
+	//   "scopes": [
+	//     "https://www.googleapis.com/auth/cloud-platform",
+	//     "https://www.googleapis.com/auth/compute"
+	//   ]
+	// }
+
+}
+
 // method id "compute.disks.createSnapshot":
 
 type DisksCreateSnapshotCall struct {
@@ -71450,6 +72445,553 @@ func (c *DisksSetLabelsCall) Do(opts ...googleapi.CallOption) (*Operation, error
 	//   "path": "projects/{project}/zones/{zone}/disks/{resource}/setLabels",
 	//   "request": {
 	//     "$ref": "ZoneSetLabelsRequest"
+	//   },
+	//   "response": {
+	//     "$ref": "Operation"
+	//   },
+	//   "scopes": [
+	//     "https://www.googleapis.com/auth/cloud-platform",
+	//     "https://www.googleapis.com/auth/compute"
+	//   ]
+	// }
+
+}
+
+// method id "compute.disks.startAsyncReplication":
+
+type DisksStartAsyncReplicationCall struct {
+	s                                 *Service
+	project                           string
+	zone                              string
+	disk                              string
+	disksstartasyncreplicationrequest *DisksStartAsyncReplicationRequest
+	urlParams_                        gensupport.URLParams
+	ctx_                              context.Context
+	header_                           http.Header
+}
+
+// StartAsyncReplication: Starts asynchronous replication. Must be
+// invoked on the primary disk.
+//
+// - disk: The name of the persistent disk.
+// - project: Project ID for this request.
+// - zone: The name of the zone for this request.
+func (r *DisksService) StartAsyncReplication(project string, zone string, disk string, disksstartasyncreplicationrequest *DisksStartAsyncReplicationRequest) *DisksStartAsyncReplicationCall {
+	c := &DisksStartAsyncReplicationCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.zone = zone
+	c.disk = disk
+	c.disksstartasyncreplicationrequest = disksstartasyncreplicationrequest
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional
+// request ID to identify requests. Specify a unique request ID so that
+// if you must retry your request, the server will know to ignore the
+// request if it has already been completed. For example, consider a
+// situation where you make an initial request and the request times
+// out. If you make the request again with the same request ID, the
+// server can check if original operation with the same request ID was
+// received, and if so, will ignore the second request. This prevents
+// clients from accidentally creating duplicate commitments. The request
+// ID must be a valid UUID with the exception that zero UUID is not
+// supported ( 00000000-0000-0000-0000-000000000000).
+func (c *DisksStartAsyncReplicationCall) RequestId(requestId string) *DisksStartAsyncReplicationCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse
+// for more information.
+func (c *DisksStartAsyncReplicationCall) Fields(s ...googleapi.Field) *DisksStartAsyncReplicationCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method. Any
+// pending HTTP request will be aborted if the provided context is
+// canceled.
+func (c *DisksStartAsyncReplicationCall) Context(ctx context.Context) *DisksStartAsyncReplicationCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns an http.Header that can be modified by the caller to
+// add HTTP headers to the request.
+func (c *DisksStartAsyncReplicationCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *DisksStartAsyncReplicationCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := make(http.Header)
+	reqHeaders.Set("x-goog-api-client", "gl-go/"+gensupport.GoVersion()+" gdcl/"+internal.Version)
+	for k, v := range c.header_ {
+		reqHeaders[k] = v
+	}
+	reqHeaders.Set("User-Agent", c.s.userAgent())
+	var body io.Reader = nil
+	body, err := googleapi.WithoutDataWrapper.JSONReader(c.disksstartasyncreplicationrequest)
+	if err != nil {
+		return nil, err
+	}
+	reqHeaders.Set("Content-Type", "application/json")
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/zones/{zone}/disks/{disk}/startAsyncReplication")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project": c.project,
+		"zone":    c.zone,
+		"disk":    c.disk,
+	})
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.disks.startAsyncReplication" call.
+// Exactly one of *Operation or error will be non-nil. Any non-2xx
+// status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at
+// all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified
+// to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *DisksStartAsyncReplicationCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	if err := gensupport.DecodeResponse(target, res); err != nil {
+		return nil, err
+	}
+	return ret, nil
+	// {
+	//   "description": "Starts asynchronous replication. Must be invoked on the primary disk.",
+	//   "flatPath": "projects/{project}/zones/{zone}/disks/{disk}/startAsyncReplication",
+	//   "httpMethod": "POST",
+	//   "id": "compute.disks.startAsyncReplication",
+	//   "parameterOrder": [
+	//     "project",
+	//     "zone",
+	//     "disk"
+	//   ],
+	//   "parameters": {
+	//     "disk": {
+	//       "description": "The name of the persistent disk.",
+	//       "location": "path",
+	//       "pattern": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "project": {
+	//       "description": "Project ID for this request.",
+	//       "location": "path",
+	//       "pattern": "(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "requestId": {
+	//       "description": "An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported ( 00000000-0000-0000-0000-000000000000).",
+	//       "location": "query",
+	//       "type": "string"
+	//     },
+	//     "zone": {
+	//       "description": "The name of the zone for this request.",
+	//       "location": "path",
+	//       "pattern": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?",
+	//       "required": true,
+	//       "type": "string"
+	//     }
+	//   },
+	//   "path": "projects/{project}/zones/{zone}/disks/{disk}/startAsyncReplication",
+	//   "request": {
+	//     "$ref": "DisksStartAsyncReplicationRequest"
+	//   },
+	//   "response": {
+	//     "$ref": "Operation"
+	//   },
+	//   "scopes": [
+	//     "https://www.googleapis.com/auth/cloud-platform",
+	//     "https://www.googleapis.com/auth/compute"
+	//   ]
+	// }
+
+}
+
+// method id "compute.disks.stopAsyncReplication":
+
+type DisksStopAsyncReplicationCall struct {
+	s          *Service
+	project    string
+	zone       string
+	disk       string
+	urlParams_ gensupport.URLParams
+	ctx_       context.Context
+	header_    http.Header
+}
+
+// StopAsyncReplication: Stops asynchronous replication. Can be invoked
+// either on the primary or on the secondary disk.
+//
+// - disk: The name of the persistent disk.
+// - project: Project ID for this request.
+// - zone: The name of the zone for this request.
+func (r *DisksService) StopAsyncReplication(project string, zone string, disk string) *DisksStopAsyncReplicationCall {
+	c := &DisksStopAsyncReplicationCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.zone = zone
+	c.disk = disk
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional
+// request ID to identify requests. Specify a unique request ID so that
+// if you must retry your request, the server will know to ignore the
+// request if it has already been completed. For example, consider a
+// situation where you make an initial request and the request times
+// out. If you make the request again with the same request ID, the
+// server can check if original operation with the same request ID was
+// received, and if so, will ignore the second request. This prevents
+// clients from accidentally creating duplicate commitments. The request
+// ID must be a valid UUID with the exception that zero UUID is not
+// supported ( 00000000-0000-0000-0000-000000000000).
+func (c *DisksStopAsyncReplicationCall) RequestId(requestId string) *DisksStopAsyncReplicationCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse
+// for more information.
+func (c *DisksStopAsyncReplicationCall) Fields(s ...googleapi.Field) *DisksStopAsyncReplicationCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method. Any
+// pending HTTP request will be aborted if the provided context is
+// canceled.
+func (c *DisksStopAsyncReplicationCall) Context(ctx context.Context) *DisksStopAsyncReplicationCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns an http.Header that can be modified by the caller to
+// add HTTP headers to the request.
+func (c *DisksStopAsyncReplicationCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *DisksStopAsyncReplicationCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := make(http.Header)
+	reqHeaders.Set("x-goog-api-client", "gl-go/"+gensupport.GoVersion()+" gdcl/"+internal.Version)
+	for k, v := range c.header_ {
+		reqHeaders[k] = v
+	}
+	reqHeaders.Set("User-Agent", c.s.userAgent())
+	var body io.Reader = nil
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/zones/{zone}/disks/{disk}/stopAsyncReplication")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project": c.project,
+		"zone":    c.zone,
+		"disk":    c.disk,
+	})
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.disks.stopAsyncReplication" call.
+// Exactly one of *Operation or error will be non-nil. Any non-2xx
+// status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at
+// all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified
+// to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *DisksStopAsyncReplicationCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	if err := gensupport.DecodeResponse(target, res); err != nil {
+		return nil, err
+	}
+	return ret, nil
+	// {
+	//   "description": "Stops asynchronous replication. Can be invoked either on the primary or on the secondary disk.",
+	//   "flatPath": "projects/{project}/zones/{zone}/disks/{disk}/stopAsyncReplication",
+	//   "httpMethod": "POST",
+	//   "id": "compute.disks.stopAsyncReplication",
+	//   "parameterOrder": [
+	//     "project",
+	//     "zone",
+	//     "disk"
+	//   ],
+	//   "parameters": {
+	//     "disk": {
+	//       "description": "The name of the persistent disk.",
+	//       "location": "path",
+	//       "pattern": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "project": {
+	//       "description": "Project ID for this request.",
+	//       "location": "path",
+	//       "pattern": "(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "requestId": {
+	//       "description": "An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported ( 00000000-0000-0000-0000-000000000000).",
+	//       "location": "query",
+	//       "type": "string"
+	//     },
+	//     "zone": {
+	//       "description": "The name of the zone for this request.",
+	//       "location": "path",
+	//       "pattern": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?",
+	//       "required": true,
+	//       "type": "string"
+	//     }
+	//   },
+	//   "path": "projects/{project}/zones/{zone}/disks/{disk}/stopAsyncReplication",
+	//   "response": {
+	//     "$ref": "Operation"
+	//   },
+	//   "scopes": [
+	//     "https://www.googleapis.com/auth/cloud-platform",
+	//     "https://www.googleapis.com/auth/compute"
+	//   ]
+	// }
+
+}
+
+// method id "compute.disks.stopGroupAsyncReplication":
+
+type DisksStopGroupAsyncReplicationCall struct {
+	s                                      *Service
+	project                                string
+	zone                                   string
+	disksstopgroupasyncreplicationresource *DisksStopGroupAsyncReplicationResource
+	urlParams_                             gensupport.URLParams
+	ctx_                                   context.Context
+	header_                                http.Header
+}
+
+// StopGroupAsyncReplication: Stops asynchronous replication for a
+// consistency group of disks. Can be invoked either in the primary or
+// secondary scope.
+//
+//   - project: Project ID for this request.
+//   - zone: The name of the zone for this request. This must be the zone
+//     of the primary or secondary disks in the consistency group.
+func (r *DisksService) StopGroupAsyncReplication(project string, zone string, disksstopgroupasyncreplicationresource *DisksStopGroupAsyncReplicationResource) *DisksStopGroupAsyncReplicationCall {
+	c := &DisksStopGroupAsyncReplicationCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.zone = zone
+	c.disksstopgroupasyncreplicationresource = disksstopgroupasyncreplicationresource
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional
+// request ID to identify requests. Specify a unique request ID so that
+// if you must retry your request, the server will know to ignore the
+// request if it has already been completed. For example, consider a
+// situation where you make an initial request and the request times
+// out. If you make the request again with the same request ID, the
+// server can check if original operation with the same request ID was
+// received, and if so, will ignore the second request. This prevents
+// clients from accidentally creating duplicate commitments. The request
+// ID must be a valid UUID with the exception that zero UUID is not
+// supported ( 00000000-0000-0000-0000-000000000000).
+func (c *DisksStopGroupAsyncReplicationCall) RequestId(requestId string) *DisksStopGroupAsyncReplicationCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse
+// for more information.
+func (c *DisksStopGroupAsyncReplicationCall) Fields(s ...googleapi.Field) *DisksStopGroupAsyncReplicationCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method. Any
+// pending HTTP request will be aborted if the provided context is
+// canceled.
+func (c *DisksStopGroupAsyncReplicationCall) Context(ctx context.Context) *DisksStopGroupAsyncReplicationCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns an http.Header that can be modified by the caller to
+// add HTTP headers to the request.
+func (c *DisksStopGroupAsyncReplicationCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *DisksStopGroupAsyncReplicationCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := make(http.Header)
+	reqHeaders.Set("x-goog-api-client", "gl-go/"+gensupport.GoVersion()+" gdcl/"+internal.Version)
+	for k, v := range c.header_ {
+		reqHeaders[k] = v
+	}
+	reqHeaders.Set("User-Agent", c.s.userAgent())
+	var body io.Reader = nil
+	body, err := googleapi.WithoutDataWrapper.JSONReader(c.disksstopgroupasyncreplicationresource)
+	if err != nil {
+		return nil, err
+	}
+	reqHeaders.Set("Content-Type", "application/json")
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/zones/{zone}/disks/stopGroupAsyncReplication")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project": c.project,
+		"zone":    c.zone,
+	})
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.disks.stopGroupAsyncReplication" call.
+// Exactly one of *Operation or error will be non-nil. Any non-2xx
+// status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at
+// all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified
+// to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *DisksStopGroupAsyncReplicationCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	if err := gensupport.DecodeResponse(target, res); err != nil {
+		return nil, err
+	}
+	return ret, nil
+	// {
+	//   "description": "Stops asynchronous replication for a consistency group of disks. Can be invoked either in the primary or secondary scope.",
+	//   "flatPath": "projects/{project}/zones/{zone}/disks/stopGroupAsyncReplication",
+	//   "httpMethod": "POST",
+	//   "id": "compute.disks.stopGroupAsyncReplication",
+	//   "parameterOrder": [
+	//     "project",
+	//     "zone"
+	//   ],
+	//   "parameters": {
+	//     "project": {
+	//       "description": "Project ID for this request.",
+	//       "location": "path",
+	//       "pattern": "(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "requestId": {
+	//       "description": "An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported ( 00000000-0000-0000-0000-000000000000).",
+	//       "location": "query",
+	//       "type": "string"
+	//     },
+	//     "zone": {
+	//       "description": "The name of the zone for this request. This must be the zone of the primary or secondary disks in the consistency group.",
+	//       "location": "path",
+	//       "pattern": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?",
+	//       "required": true,
+	//       "type": "string"
+	//     }
+	//   },
+	//   "path": "projects/{project}/zones/{zone}/disks/stopGroupAsyncReplication",
+	//   "request": {
+	//     "$ref": "DisksStopGroupAsyncReplicationResource"
 	//   },
 	//   "response": {
 	//     "$ref": "Operation"
@@ -133241,7 +134783,9 @@ type ProjectsMoveInstanceCall struct {
 // method might cause unexpected behavior. For more information, see the
 // known issue
 // (/compute/docs/troubleshooting/known-issues#moving_vms_or_disks_using_
-// the_moveinstance_api_or_the_causes_unexpected_behavior).
+// the_moveinstance_api_or_the_causes_unexpected_behavior). [Deprecated]
+// This method is deprecated. See moving instance across zones
+// (/compute/docs/instances/moving-instance-across-zones) instead.
 //
 // - project: Project ID for this request.
 func (r *ProjectsService) MoveInstance(project string, instancemoverequest *InstanceMoveRequest) *ProjectsMoveInstanceCall {
@@ -133358,7 +134902,8 @@ func (c *ProjectsMoveInstanceCall) Do(opts ...googleapi.CallOption) (*Operation,
 	}
 	return ret, nil
 	// {
-	//   "description": "Moves an instance and its attached persistent disks from one zone to another. *Note*: Moving VMs or disks by using this method might cause unexpected behavior. For more information, see the [known issue](/compute/docs/troubleshooting/known-issues#moving_vms_or_disks_using_the_moveinstance_api_or_the_causes_unexpected_behavior).",
+	//   "deprecated": true,
+	//   "description": "Moves an instance and its attached persistent disks from one zone to another. *Note*: Moving VMs or disks by using this method might cause unexpected behavior. For more information, see the [known issue](/compute/docs/troubleshooting/known-issues#moving_vms_or_disks_using_the_moveinstance_api_or_the_causes_unexpected_behavior). [Deprecated] This method is deprecated. See [moving instance across zones](/compute/docs/instances/moving-instance-across-zones) instead.",
 	//   "flatPath": "projects/{project}/moveInstance",
 	//   "httpMethod": "POST",
 	//   "id": "compute.projects.moveInstance",
@@ -140894,6 +142439,182 @@ func (c *RegionDisksAddResourcePoliciesCall) Do(opts ...googleapi.CallOption) (*
 
 }
 
+// method id "compute.regionDisks.bulkInsert":
+
+type RegionDisksBulkInsertCall struct {
+	s                      *Service
+	project                string
+	region                 string
+	bulkinsertdiskresource *BulkInsertDiskResource
+	urlParams_             gensupport.URLParams
+	ctx_                   context.Context
+	header_                http.Header
+}
+
+// BulkInsert: Bulk create a set of disks.
+//
+// - project: Project ID for this request.
+// - region: The name of the region for this request.
+func (r *RegionDisksService) BulkInsert(project string, region string, bulkinsertdiskresource *BulkInsertDiskResource) *RegionDisksBulkInsertCall {
+	c := &RegionDisksBulkInsertCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.bulkinsertdiskresource = bulkinsertdiskresource
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional
+// request ID to identify requests. Specify a unique request ID so that
+// if you must retry your request, the server will know to ignore the
+// request if it has already been completed. For example, consider a
+// situation where you make an initial request and the request times
+// out. If you make the request again with the same request ID, the
+// server can check if original operation with the same request ID was
+// received, and if so, will ignore the second request. This prevents
+// clients from accidentally creating duplicate commitments. The request
+// ID must be a valid UUID with the exception that zero UUID is not
+// supported ( 00000000-0000-0000-0000-000000000000).
+func (c *RegionDisksBulkInsertCall) RequestId(requestId string) *RegionDisksBulkInsertCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse
+// for more information.
+func (c *RegionDisksBulkInsertCall) Fields(s ...googleapi.Field) *RegionDisksBulkInsertCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method. Any
+// pending HTTP request will be aborted if the provided context is
+// canceled.
+func (c *RegionDisksBulkInsertCall) Context(ctx context.Context) *RegionDisksBulkInsertCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns an http.Header that can be modified by the caller to
+// add HTTP headers to the request.
+func (c *RegionDisksBulkInsertCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionDisksBulkInsertCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := make(http.Header)
+	reqHeaders.Set("x-goog-api-client", "gl-go/"+gensupport.GoVersion()+" gdcl/"+internal.Version)
+	for k, v := range c.header_ {
+		reqHeaders[k] = v
+	}
+	reqHeaders.Set("User-Agent", c.s.userAgent())
+	var body io.Reader = nil
+	body, err := googleapi.WithoutDataWrapper.JSONReader(c.bulkinsertdiskresource)
+	if err != nil {
+		return nil, err
+	}
+	reqHeaders.Set("Content-Type", "application/json")
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/disks/bulkInsert")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project": c.project,
+		"region":  c.region,
+	})
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionDisks.bulkInsert" call.
+// Exactly one of *Operation or error will be non-nil. Any non-2xx
+// status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at
+// all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified
+// to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *RegionDisksBulkInsertCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	if err := gensupport.DecodeResponse(target, res); err != nil {
+		return nil, err
+	}
+	return ret, nil
+	// {
+	//   "description": "Bulk create a set of disks.",
+	//   "flatPath": "projects/{project}/regions/{region}/disks/bulkInsert",
+	//   "httpMethod": "POST",
+	//   "id": "compute.regionDisks.bulkInsert",
+	//   "parameterOrder": [
+	//     "project",
+	//     "region"
+	//   ],
+	//   "parameters": {
+	//     "project": {
+	//       "description": "Project ID for this request.",
+	//       "location": "path",
+	//       "pattern": "(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "region": {
+	//       "description": "The name of the region for this request.",
+	//       "location": "path",
+	//       "pattern": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "requestId": {
+	//       "description": "An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported ( 00000000-0000-0000-0000-000000000000).",
+	//       "location": "query",
+	//       "type": "string"
+	//     }
+	//   },
+	//   "path": "projects/{project}/regions/{region}/disks/bulkInsert",
+	//   "request": {
+	//     "$ref": "BulkInsertDiskResource"
+	//   },
+	//   "response": {
+	//     "$ref": "Operation"
+	//   },
+	//   "scopes": [
+	//     "https://www.googleapis.com/auth/cloud-platform",
+	//     "https://www.googleapis.com/auth/compute"
+	//   ]
+	// }
+
+}
+
 // method id "compute.regionDisks.createSnapshot":
 
 type RegionDisksCreateSnapshotCall struct {
@@ -142825,6 +144546,553 @@ func (c *RegionDisksSetLabelsCall) Do(opts ...googleapi.CallOption) (*Operation,
 	//   "path": "projects/{project}/regions/{region}/disks/{resource}/setLabels",
 	//   "request": {
 	//     "$ref": "RegionSetLabelsRequest"
+	//   },
+	//   "response": {
+	//     "$ref": "Operation"
+	//   },
+	//   "scopes": [
+	//     "https://www.googleapis.com/auth/cloud-platform",
+	//     "https://www.googleapis.com/auth/compute"
+	//   ]
+	// }
+
+}
+
+// method id "compute.regionDisks.startAsyncReplication":
+
+type RegionDisksStartAsyncReplicationCall struct {
+	s                                       *Service
+	project                                 string
+	region                                  string
+	disk                                    string
+	regiondisksstartasyncreplicationrequest *RegionDisksStartAsyncReplicationRequest
+	urlParams_                              gensupport.URLParams
+	ctx_                                    context.Context
+	header_                                 http.Header
+}
+
+// StartAsyncReplication: Starts asynchronous replication. Must be
+// invoked on the primary disk.
+//
+// - disk: The name of the persistent disk.
+// - project: Project ID for this request.
+// - region: The name of the region for this request.
+func (r *RegionDisksService) StartAsyncReplication(project string, region string, disk string, regiondisksstartasyncreplicationrequest *RegionDisksStartAsyncReplicationRequest) *RegionDisksStartAsyncReplicationCall {
+	c := &RegionDisksStartAsyncReplicationCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.disk = disk
+	c.regiondisksstartasyncreplicationrequest = regiondisksstartasyncreplicationrequest
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional
+// request ID to identify requests. Specify a unique request ID so that
+// if you must retry your request, the server will know to ignore the
+// request if it has already been completed. For example, consider a
+// situation where you make an initial request and the request times
+// out. If you make the request again with the same request ID, the
+// server can check if original operation with the same request ID was
+// received, and if so, will ignore the second request. This prevents
+// clients from accidentally creating duplicate commitments. The request
+// ID must be a valid UUID with the exception that zero UUID is not
+// supported ( 00000000-0000-0000-0000-000000000000).
+func (c *RegionDisksStartAsyncReplicationCall) RequestId(requestId string) *RegionDisksStartAsyncReplicationCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse
+// for more information.
+func (c *RegionDisksStartAsyncReplicationCall) Fields(s ...googleapi.Field) *RegionDisksStartAsyncReplicationCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method. Any
+// pending HTTP request will be aborted if the provided context is
+// canceled.
+func (c *RegionDisksStartAsyncReplicationCall) Context(ctx context.Context) *RegionDisksStartAsyncReplicationCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns an http.Header that can be modified by the caller to
+// add HTTP headers to the request.
+func (c *RegionDisksStartAsyncReplicationCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionDisksStartAsyncReplicationCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := make(http.Header)
+	reqHeaders.Set("x-goog-api-client", "gl-go/"+gensupport.GoVersion()+" gdcl/"+internal.Version)
+	for k, v := range c.header_ {
+		reqHeaders[k] = v
+	}
+	reqHeaders.Set("User-Agent", c.s.userAgent())
+	var body io.Reader = nil
+	body, err := googleapi.WithoutDataWrapper.JSONReader(c.regiondisksstartasyncreplicationrequest)
+	if err != nil {
+		return nil, err
+	}
+	reqHeaders.Set("Content-Type", "application/json")
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/disks/{disk}/startAsyncReplication")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project": c.project,
+		"region":  c.region,
+		"disk":    c.disk,
+	})
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionDisks.startAsyncReplication" call.
+// Exactly one of *Operation or error will be non-nil. Any non-2xx
+// status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at
+// all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified
+// to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *RegionDisksStartAsyncReplicationCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	if err := gensupport.DecodeResponse(target, res); err != nil {
+		return nil, err
+	}
+	return ret, nil
+	// {
+	//   "description": "Starts asynchronous replication. Must be invoked on the primary disk.",
+	//   "flatPath": "projects/{project}/regions/{region}/disks/{disk}/startAsyncReplication",
+	//   "httpMethod": "POST",
+	//   "id": "compute.regionDisks.startAsyncReplication",
+	//   "parameterOrder": [
+	//     "project",
+	//     "region",
+	//     "disk"
+	//   ],
+	//   "parameters": {
+	//     "disk": {
+	//       "description": "The name of the persistent disk.",
+	//       "location": "path",
+	//       "pattern": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "project": {
+	//       "description": "Project ID for this request.",
+	//       "location": "path",
+	//       "pattern": "(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "region": {
+	//       "description": "The name of the region for this request.",
+	//       "location": "path",
+	//       "pattern": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "requestId": {
+	//       "description": "An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported ( 00000000-0000-0000-0000-000000000000).",
+	//       "location": "query",
+	//       "type": "string"
+	//     }
+	//   },
+	//   "path": "projects/{project}/regions/{region}/disks/{disk}/startAsyncReplication",
+	//   "request": {
+	//     "$ref": "RegionDisksStartAsyncReplicationRequest"
+	//   },
+	//   "response": {
+	//     "$ref": "Operation"
+	//   },
+	//   "scopes": [
+	//     "https://www.googleapis.com/auth/cloud-platform",
+	//     "https://www.googleapis.com/auth/compute"
+	//   ]
+	// }
+
+}
+
+// method id "compute.regionDisks.stopAsyncReplication":
+
+type RegionDisksStopAsyncReplicationCall struct {
+	s          *Service
+	project    string
+	region     string
+	disk       string
+	urlParams_ gensupport.URLParams
+	ctx_       context.Context
+	header_    http.Header
+}
+
+// StopAsyncReplication: Stops asynchronous replication. Can be invoked
+// either on the primary or on the secondary disk.
+//
+// - disk: The name of the persistent disk.
+// - project: Project ID for this request.
+// - region: The name of the region for this request.
+func (r *RegionDisksService) StopAsyncReplication(project string, region string, disk string) *RegionDisksStopAsyncReplicationCall {
+	c := &RegionDisksStopAsyncReplicationCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.disk = disk
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional
+// request ID to identify requests. Specify a unique request ID so that
+// if you must retry your request, the server will know to ignore the
+// request if it has already been completed. For example, consider a
+// situation where you make an initial request and the request times
+// out. If you make the request again with the same request ID, the
+// server can check if original operation with the same request ID was
+// received, and if so, will ignore the second request. This prevents
+// clients from accidentally creating duplicate commitments. The request
+// ID must be a valid UUID with the exception that zero UUID is not
+// supported ( 00000000-0000-0000-0000-000000000000).
+func (c *RegionDisksStopAsyncReplicationCall) RequestId(requestId string) *RegionDisksStopAsyncReplicationCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse
+// for more information.
+func (c *RegionDisksStopAsyncReplicationCall) Fields(s ...googleapi.Field) *RegionDisksStopAsyncReplicationCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method. Any
+// pending HTTP request will be aborted if the provided context is
+// canceled.
+func (c *RegionDisksStopAsyncReplicationCall) Context(ctx context.Context) *RegionDisksStopAsyncReplicationCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns an http.Header that can be modified by the caller to
+// add HTTP headers to the request.
+func (c *RegionDisksStopAsyncReplicationCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionDisksStopAsyncReplicationCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := make(http.Header)
+	reqHeaders.Set("x-goog-api-client", "gl-go/"+gensupport.GoVersion()+" gdcl/"+internal.Version)
+	for k, v := range c.header_ {
+		reqHeaders[k] = v
+	}
+	reqHeaders.Set("User-Agent", c.s.userAgent())
+	var body io.Reader = nil
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/disks/{disk}/stopAsyncReplication")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project": c.project,
+		"region":  c.region,
+		"disk":    c.disk,
+	})
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionDisks.stopAsyncReplication" call.
+// Exactly one of *Operation or error will be non-nil. Any non-2xx
+// status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at
+// all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified
+// to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *RegionDisksStopAsyncReplicationCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	if err := gensupport.DecodeResponse(target, res); err != nil {
+		return nil, err
+	}
+	return ret, nil
+	// {
+	//   "description": "Stops asynchronous replication. Can be invoked either on the primary or on the secondary disk.",
+	//   "flatPath": "projects/{project}/regions/{region}/disks/{disk}/stopAsyncReplication",
+	//   "httpMethod": "POST",
+	//   "id": "compute.regionDisks.stopAsyncReplication",
+	//   "parameterOrder": [
+	//     "project",
+	//     "region",
+	//     "disk"
+	//   ],
+	//   "parameters": {
+	//     "disk": {
+	//       "description": "The name of the persistent disk.",
+	//       "location": "path",
+	//       "pattern": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "project": {
+	//       "description": "Project ID for this request.",
+	//       "location": "path",
+	//       "pattern": "(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "region": {
+	//       "description": "The name of the region for this request.",
+	//       "location": "path",
+	//       "pattern": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "requestId": {
+	//       "description": "An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported ( 00000000-0000-0000-0000-000000000000).",
+	//       "location": "query",
+	//       "type": "string"
+	//     }
+	//   },
+	//   "path": "projects/{project}/regions/{region}/disks/{disk}/stopAsyncReplication",
+	//   "response": {
+	//     "$ref": "Operation"
+	//   },
+	//   "scopes": [
+	//     "https://www.googleapis.com/auth/cloud-platform",
+	//     "https://www.googleapis.com/auth/compute"
+	//   ]
+	// }
+
+}
+
+// method id "compute.regionDisks.stopGroupAsyncReplication":
+
+type RegionDisksStopGroupAsyncReplicationCall struct {
+	s                                      *Service
+	project                                string
+	region                                 string
+	disksstopgroupasyncreplicationresource *DisksStopGroupAsyncReplicationResource
+	urlParams_                             gensupport.URLParams
+	ctx_                                   context.Context
+	header_                                http.Header
+}
+
+// StopGroupAsyncReplication: Stops asynchronous replication for a
+// consistency group of disks. Can be invoked either in the primary or
+// secondary scope.
+//
+//   - project: Project ID for this request.
+//   - region: The name of the region for this request. This must be the
+//     region of the primary or secondary disks in the consistency group.
+func (r *RegionDisksService) StopGroupAsyncReplication(project string, region string, disksstopgroupasyncreplicationresource *DisksStopGroupAsyncReplicationResource) *RegionDisksStopGroupAsyncReplicationCall {
+	c := &RegionDisksStopGroupAsyncReplicationCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.disksstopgroupasyncreplicationresource = disksstopgroupasyncreplicationresource
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional
+// request ID to identify requests. Specify a unique request ID so that
+// if you must retry your request, the server will know to ignore the
+// request if it has already been completed. For example, consider a
+// situation where you make an initial request and the request times
+// out. If you make the request again with the same request ID, the
+// server can check if original operation with the same request ID was
+// received, and if so, will ignore the second request. This prevents
+// clients from accidentally creating duplicate commitments. The request
+// ID must be a valid UUID with the exception that zero UUID is not
+// supported ( 00000000-0000-0000-0000-000000000000).
+func (c *RegionDisksStopGroupAsyncReplicationCall) RequestId(requestId string) *RegionDisksStopGroupAsyncReplicationCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse
+// for more information.
+func (c *RegionDisksStopGroupAsyncReplicationCall) Fields(s ...googleapi.Field) *RegionDisksStopGroupAsyncReplicationCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method. Any
+// pending HTTP request will be aborted if the provided context is
+// canceled.
+func (c *RegionDisksStopGroupAsyncReplicationCall) Context(ctx context.Context) *RegionDisksStopGroupAsyncReplicationCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns an http.Header that can be modified by the caller to
+// add HTTP headers to the request.
+func (c *RegionDisksStopGroupAsyncReplicationCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionDisksStopGroupAsyncReplicationCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := make(http.Header)
+	reqHeaders.Set("x-goog-api-client", "gl-go/"+gensupport.GoVersion()+" gdcl/"+internal.Version)
+	for k, v := range c.header_ {
+		reqHeaders[k] = v
+	}
+	reqHeaders.Set("User-Agent", c.s.userAgent())
+	var body io.Reader = nil
+	body, err := googleapi.WithoutDataWrapper.JSONReader(c.disksstopgroupasyncreplicationresource)
+	if err != nil {
+		return nil, err
+	}
+	reqHeaders.Set("Content-Type", "application/json")
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/disks/stopGroupAsyncReplication")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project": c.project,
+		"region":  c.region,
+	})
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionDisks.stopGroupAsyncReplication" call.
+// Exactly one of *Operation or error will be non-nil. Any non-2xx
+// status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at
+// all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified
+// to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *RegionDisksStopGroupAsyncReplicationCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	if err := gensupport.DecodeResponse(target, res); err != nil {
+		return nil, err
+	}
+	return ret, nil
+	// {
+	//   "description": "Stops asynchronous replication for a consistency group of disks. Can be invoked either in the primary or secondary scope.",
+	//   "flatPath": "projects/{project}/regions/{region}/disks/stopGroupAsyncReplication",
+	//   "httpMethod": "POST",
+	//   "id": "compute.regionDisks.stopGroupAsyncReplication",
+	//   "parameterOrder": [
+	//     "project",
+	//     "region"
+	//   ],
+	//   "parameters": {
+	//     "project": {
+	//       "description": "Project ID for this request.",
+	//       "location": "path",
+	//       "pattern": "(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "region": {
+	//       "description": "The name of the region for this request. This must be the region of the primary or secondary disks in the consistency group.",
+	//       "location": "path",
+	//       "pattern": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "requestId": {
+	//       "description": "An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported ( 00000000-0000-0000-0000-000000000000).",
+	//       "location": "query",
+	//       "type": "string"
+	//     }
+	//   },
+	//   "path": "projects/{project}/regions/{region}/disks/stopGroupAsyncReplication",
+	//   "request": {
+	//     "$ref": "DisksStopGroupAsyncReplicationResource"
 	//   },
 	//   "response": {
 	//     "$ref": "Operation"
@@ -157889,7 +160157,7 @@ type RegionSecurityPoliciesPatchCall struct {
 }
 
 // Patch: Patches the specified policy with the data included in the
-// request. To clear fields in the rule, leave the fields empty and
+// request. To clear fields in the policy, leave the fields empty and
 // specify them in the updateMask. This cannot be used to be update the
 // rules in the policy. Please use the per rule methods like addRule,
 // patchRule, and removeRule instead.
@@ -158015,7 +160283,7 @@ func (c *RegionSecurityPoliciesPatchCall) Do(opts ...googleapi.CallOption) (*Ope
 	}
 	return ret, nil
 	// {
-	//   "description": "Patches the specified policy with the data included in the request. To clear fields in the rule, leave the fields empty and specify them in the updateMask. This cannot be used to be update the rules in the policy. Please use the per rule methods like addRule, patchRule, and removeRule instead.",
+	//   "description": "Patches the specified policy with the data included in the request. To clear fields in the policy, leave the fields empty and specify them in the updateMask. This cannot be used to be update the rules in the policy. Please use the per rule methods like addRule, patchRule, and removeRule instead.",
 	//   "flatPath": "projects/{project}/regions/{region}/securityPolicies/{securityPolicy}",
 	//   "httpMethod": "PATCH",
 	//   "id": "compute.regionSecurityPolicies.patch",
@@ -168514,6 +170782,207 @@ func (c *ResourcePoliciesListCall) Pages(ctx context.Context, f func(*ResourcePo
 	}
 }
 
+// method id "compute.resourcePolicies.patch":
+
+type ResourcePoliciesPatchCall struct {
+	s              *Service
+	project        string
+	region         string
+	resourcePolicy string
+	resourcepolicy *ResourcePolicy
+	urlParams_     gensupport.URLParams
+	ctx_           context.Context
+	header_        http.Header
+}
+
+// Patch: Modify the specified resource policy.
+//
+// - project: Project ID for this request.
+// - region: Name of the region for this request.
+// - resourcePolicy: Id of the resource policy to patch.
+func (r *ResourcePoliciesService) Patch(project string, region string, resourcePolicy string, resourcepolicy *ResourcePolicy) *ResourcePoliciesPatchCall {
+	c := &ResourcePoliciesPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.resourcePolicy = resourcePolicy
+	c.resourcepolicy = resourcepolicy
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional
+// request ID to identify requests. Specify a unique request ID so that
+// if you must retry your request, the server will know to ignore the
+// request if it has already been completed. For example, consider a
+// situation where you make an initial request and the request times
+// out. If you make the request again with the same request ID, the
+// server can check if original operation with the same request ID was
+// received, and if so, will ignore the second request. This prevents
+// clients from accidentally creating duplicate commitments. The request
+// ID must be a valid UUID with the exception that zero UUID is not
+// supported ( 00000000-0000-0000-0000-000000000000).
+func (c *ResourcePoliciesPatchCall) RequestId(requestId string) *ResourcePoliciesPatchCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// UpdateMask sets the optional parameter "updateMask": update_mask
+// indicates fields to be updated as part of this request.
+func (c *ResourcePoliciesPatchCall) UpdateMask(updateMask string) *ResourcePoliciesPatchCall {
+	c.urlParams_.Set("updateMask", updateMask)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse
+// for more information.
+func (c *ResourcePoliciesPatchCall) Fields(s ...googleapi.Field) *ResourcePoliciesPatchCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method. Any
+// pending HTTP request will be aborted if the provided context is
+// canceled.
+func (c *ResourcePoliciesPatchCall) Context(ctx context.Context) *ResourcePoliciesPatchCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns an http.Header that can be modified by the caller to
+// add HTTP headers to the request.
+func (c *ResourcePoliciesPatchCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ResourcePoliciesPatchCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := make(http.Header)
+	reqHeaders.Set("x-goog-api-client", "gl-go/"+gensupport.GoVersion()+" gdcl/"+internal.Version)
+	for k, v := range c.header_ {
+		reqHeaders[k] = v
+	}
+	reqHeaders.Set("User-Agent", c.s.userAgent())
+	var body io.Reader = nil
+	body, err := googleapi.WithoutDataWrapper.JSONReader(c.resourcepolicy)
+	if err != nil {
+		return nil, err
+	}
+	reqHeaders.Set("Content-Type", "application/json")
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/resourcePolicies/{resourcePolicy}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("PATCH", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":        c.project,
+		"region":         c.region,
+		"resourcePolicy": c.resourcePolicy,
+	})
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.resourcePolicies.patch" call.
+// Exactly one of *Operation or error will be non-nil. Any non-2xx
+// status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at
+// all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified
+// to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ResourcePoliciesPatchCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	if err := gensupport.DecodeResponse(target, res); err != nil {
+		return nil, err
+	}
+	return ret, nil
+	// {
+	//   "description": "Modify the specified resource policy.",
+	//   "flatPath": "projects/{project}/regions/{region}/resourcePolicies/{resourcePolicy}",
+	//   "httpMethod": "PATCH",
+	//   "id": "compute.resourcePolicies.patch",
+	//   "parameterOrder": [
+	//     "project",
+	//     "region",
+	//     "resourcePolicy"
+	//   ],
+	//   "parameters": {
+	//     "project": {
+	//       "description": "Project ID for this request.",
+	//       "location": "path",
+	//       "pattern": "(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "region": {
+	//       "description": "Name of the region for this request.",
+	//       "location": "path",
+	//       "pattern": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "requestId": {
+	//       "description": "An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported ( 00000000-0000-0000-0000-000000000000).",
+	//       "location": "query",
+	//       "type": "string"
+	//     },
+	//     "resourcePolicy": {
+	//       "description": "Id of the resource policy to patch.",
+	//       "location": "path",
+	//       "pattern": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "updateMask": {
+	//       "description": "update_mask indicates fields to be updated as part of this request.",
+	//       "format": "google-fieldmask",
+	//       "location": "query",
+	//       "type": "string"
+	//     }
+	//   },
+	//   "path": "projects/{project}/regions/{region}/resourcePolicies/{resourcePolicy}",
+	//   "request": {
+	//     "$ref": "ResourcePolicy"
+	//   },
+	//   "response": {
+	//     "$ref": "Operation"
+	//   },
+	//   "scopes": [
+	//     "https://www.googleapis.com/auth/cloud-platform",
+	//     "https://www.googleapis.com/auth/compute"
+	//   ]
+	// }
+
+}
+
 // method id "compute.resourcePolicies.setIamPolicy":
 
 type ResourcePoliciesSetIamPolicyCall struct {
@@ -173480,7 +175949,7 @@ type SecurityPoliciesPatchCall struct {
 }
 
 // Patch: Patches the specified policy with the data included in the
-// request. To clear fields in the rule, leave the fields empty and
+// request. To clear fields in the policy, leave the fields empty and
 // specify them in the updateMask. This cannot be used to be update the
 // rules in the policy. Please use the per rule methods like addRule,
 // patchRule, and removeRule instead.
@@ -173603,7 +176072,7 @@ func (c *SecurityPoliciesPatchCall) Do(opts ...googleapi.CallOption) (*Operation
 	}
 	return ret, nil
 	// {
-	//   "description": "Patches the specified policy with the data included in the request. To clear fields in the rule, leave the fields empty and specify them in the updateMask. This cannot be used to be update the rules in the policy. Please use the per rule methods like addRule, patchRule, and removeRule instead.",
+	//   "description": "Patches the specified policy with the data included in the request. To clear fields in the policy, leave the fields empty and specify them in the updateMask. This cannot be used to be update the rules in the policy. Please use the per rule methods like addRule, patchRule, and removeRule instead.",
 	//   "flatPath": "projects/{project}/global/securityPolicies/{securityPolicy}",
 	//   "httpMethod": "PATCH",
 	//   "id": "compute.securityPolicies.patch",
@@ -173659,7 +176128,9 @@ type SecurityPoliciesPatchRuleCall struct {
 	header_            http.Header
 }
 
-// PatchRule: Patches a rule at the specified priority.
+// PatchRule: Patches a rule at the specified priority. To clear fields
+// in the rule, leave the fields empty and specify them in the
+// updateMask.
 //
 // - project: Project ID for this request.
 // - securityPolicy: Name of the security policy to update.
@@ -173777,7 +176248,7 @@ func (c *SecurityPoliciesPatchRuleCall) Do(opts ...googleapi.CallOption) (*Opera
 	}
 	return ret, nil
 	// {
-	//   "description": "Patches a rule at the specified priority.",
+	//   "description": "Patches a rule at the specified priority. To clear fields in the rule, leave the fields empty and specify them in the updateMask.",
 	//   "flatPath": "projects/{project}/global/securityPolicies/{securityPolicy}/patchRule",
 	//   "httpMethod": "POST",
 	//   "id": "compute.securityPolicies.patchRule",
