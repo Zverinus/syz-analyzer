@@ -8,6 +8,17 @@
 //
 // For product documentation, see: https://cloud.google.com/compute/
 //
+// # Library status
+//
+// These client libraries are officially supported by Google. However, this
+// library is considered complete and is in maintenance mode. This means
+// that we will address critical bugs and security issues but will not add
+// any new features.
+//
+// When possible, we recommend using our newer
+// [Cloud Client Libraries for Go](https://pkg.go.dev/cloud.google.com/go)
+// that are still actively being worked and iterated on.
+//
 // # Creating a client
 //
 // Usage example:
@@ -17,28 +28,31 @@
 //	ctx := context.Background()
 //	computeService, err := compute.NewService(ctx)
 //
-// In this example, Google Application Default Credentials are used for authentication.
-//
-// For information on how to create and obtain Application Default Credentials, see https://developers.google.com/identity/protocols/application-default-credentials.
+// In this example, Google Application Default Credentials are used for
+// authentication. For information on how to create and obtain Application
+// Default Credentials, see https://developers.google.com/identity/protocols/application-default-credentials.
 //
 // # Other authentication options
 //
-// By default, all available scopes (see "Constants") are used to authenticate. To restrict scopes, use option.WithScopes:
+// By default, all available scopes (see "Constants") are used to authenticate.
+// To restrict scopes, use [google.golang.org/api/option.WithScopes]:
 //
 //	computeService, err := compute.NewService(ctx, option.WithScopes(compute.DevstorageReadWriteScope))
 //
-// To use an API key for authentication (note: some APIs do not support API keys), use option.WithAPIKey:
+// To use an API key for authentication (note: some APIs do not support API
+// keys), use [google.golang.org/api/option.WithAPIKey]:
 //
 //	computeService, err := compute.NewService(ctx, option.WithAPIKey("AIza..."))
 //
-// To use an OAuth token (e.g., a user token obtained via a three-legged OAuth flow), use option.WithTokenSource:
+// To use an OAuth token (e.g., a user token obtained via a three-legged OAuth
+// flow, use [google.golang.org/api/option.WithTokenSource]:
 //
 //	config := &oauth2.Config{...}
 //	// ...
 //	token, err := config.Exchange(ctx, ...)
 //	computeService, err := compute.NewService(ctx, option.WithTokenSource(config.TokenSource(ctx, token)))
 //
-// See https://godoc.org/google.golang.org/api/option/ for details on options.
+// See [google.golang.org/api/option.ClientOption] for details on options.
 package compute // import "google.golang.org/api/compute/v1"
 
 import (
@@ -2044,6 +2058,10 @@ type AccessConfig struct {
 	// default PTR record will be createc for first IP in associated
 	// external IPv6 range.
 	PublicPtrDomainName string `json:"publicPtrDomainName,omitempty"`
+
+	// SecurityPolicy: [Output Only] The resource URL for the security
+	// policy associated with this access config.
+	SecurityPolicy string `json:"securityPolicy,omitempty"`
 
 	// SetPublicPtr: Specifies whether a public DNS 'PTR' record should be
 	// created to map the external IP address of the instance to a DNS
@@ -4785,7 +4803,7 @@ type AutoscalingPolicyScalingSchedule struct {
 
 	// TimeZone: The time zone to use when interpreting the schedule. The
 	// value of this field must be a time zone name from the tz database:
-	// http://en.wikipedia.org/wiki/Tz_database. This field is assigned a
+	// https://en.wikipedia.org/wiki/Tz_database. This field is assigned a
 	// default value of “UTC” if left empty.
 	TimeZone string `json:"timeZone,omitempty"`
 
@@ -7660,6 +7678,57 @@ func (s *BulkInsertInstanceResourcePerInstanceProperties) MarshalJSON() ([]byte,
 	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
 }
 
+type BulkInsertOperationStatus struct {
+	// CreatedVmCount: [Output Only] Count of VMs successfully created so
+	// far.
+	CreatedVmCount int64 `json:"createdVmCount,omitempty"`
+
+	// DeletedVmCount: [Output Only] Count of VMs that got deleted during
+	// rollback.
+	DeletedVmCount int64 `json:"deletedVmCount,omitempty"`
+
+	// FailedToCreateVmCount: [Output Only] Count of VMs that started
+	// creating but encountered an error.
+	FailedToCreateVmCount int64 `json:"failedToCreateVmCount,omitempty"`
+
+	// Status: [Output Only] Creation status of BulkInsert operation -
+	// information if the flow is rolling forward or rolling back.
+	//
+	// Possible values:
+	//   "CREATING" - Rolling forward - creating VMs.
+	//   "DONE" - Done
+	//   "ROLLING_BACK" - Rolling back - cleaning up after an error.
+	//   "STATUS_UNSPECIFIED"
+	Status string `json:"status,omitempty"`
+
+	// TargetVmCount: [Output Only] Count of VMs originally planned to be
+	// created.
+	TargetVmCount int64 `json:"targetVmCount,omitempty"`
+
+	// ForceSendFields is a list of field names (e.g. "CreatedVmCount") to
+	// unconditionally include in API requests. By default, fields with
+	// empty or default values are omitted from API requests. However, any
+	// non-pointer, non-interface field appearing in ForceSendFields will be
+	// sent to the server regardless of whether the field is empty or not.
+	// This may be used to include empty fields in Patch requests.
+	ForceSendFields []string `json:"-"`
+
+	// NullFields is a list of field names (e.g. "CreatedVmCount") to
+	// include in API requests with the JSON null value. By default, fields
+	// with empty values are omitted from API requests. However, any field
+	// with an empty value appearing in NullFields will be sent to the
+	// server as null. It is an error if a field in this list has a
+	// non-empty value. This may be used to include null fields in Patch
+	// requests.
+	NullFields []string `json:"-"`
+}
+
+func (s *BulkInsertOperationStatus) MarshalJSON() ([]byte, error) {
+	type NoMethod BulkInsertOperationStatus
+	raw := NoMethod(*s)
+	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
+}
+
 type CacheInvalidationRule struct {
 	// Host: If set, this invalidation rule will only apply to requests with
 	// a Host header matching host.
@@ -7935,6 +8004,7 @@ type Commitment struct {
 	//   "COMPUTE_OPTIMIZED"
 	//   "COMPUTE_OPTIMIZED_C2D"
 	//   "COMPUTE_OPTIMIZED_C3"
+	//   "COMPUTE_OPTIMIZED_C3D"
 	//   "COMPUTE_OPTIMIZED_H3"
 	//   "GENERAL_PURPOSE"
 	//   "GENERAL_PURPOSE_E2"
@@ -9147,7 +9217,7 @@ type Disk struct {
 	// sourceSnapshot, or sourceDisk parameter, or specify it alone to
 	// create an empty persistent disk. If you specify this field along with
 	// a source, the value of sizeGb must not be less than the size of the
-	// source. Acceptable values are 1 to 65536, inclusive.
+	// source. Acceptable values are greater than 0.
 	SizeGb int64 `json:"sizeGb,omitempty,string"`
 
 	// SourceConsistencyGroupPolicy: [Output Only] URL of the
@@ -16851,10 +16921,9 @@ type HttpRouteAction struct {
 	// retry_policy is ignored by clients that are configured with a
 	// fault_injection_policy if: 1. The traffic is generated by fault
 	// injection AND 2. The fault injection is not a delay fault injection.
-	// Fault injection is not supported with the global external HTTP(S)
-	// load balancer (classic). To see which load balancers support fault
-	// injection, see Load balancing: Routing and traffic management
-	// features.
+	// Fault injection is not supported with the classic Application Load
+	// Balancer . To see which load balancers support fault injection, see
+	// Load balancing: Routing and traffic management features.
 	FaultInjectionPolicy *HttpFaultInjection `json:"faultInjectionPolicy,omitempty"`
 
 	// MaxStreamDuration: Specifies the maximum duration (timeout) for
@@ -16893,9 +16962,9 @@ type HttpRouteAction struct {
 
 	// UrlRewrite: The spec to modify the URL of the request, before
 	// forwarding the request to the matched service. urlRewrite is the only
-	// action supported in UrlMaps for external HTTP(S) load balancers. Not
-	// supported when the URL map is bound to a target gRPC proxy that has
-	// the validateForProxyless field set to true.
+	// action supported in UrlMaps for classic Application Load Balancers.
+	// Not supported when the URL map is bound to a target gRPC proxy that
+	// has the validateForProxyless field set to true.
 	UrlRewrite *UrlRewrite `json:"urlRewrite,omitempty"`
 
 	// WeightedBackendServices: A list of weighted backend services to send
@@ -16982,8 +17051,8 @@ type HttpRouteRule struct {
 	// service must not be set. Conversely if service is set, routeAction
 	// cannot contain any weightedBackendServices. Only one of urlRedirect,
 	// service or routeAction.weightedBackendService must be set. URL maps
-	// for Classic external HTTP(S) load balancers only support the
-	// urlRewrite action within a route rule's routeAction.
+	// for classic Application Load Balancers only support the urlRewrite
+	// action within a route rule's routeAction.
 	RouteAction *HttpRouteAction `json:"routeAction,omitempty"`
 
 	// Service: The full or partial URL of the backend service resource to
@@ -22799,6 +22868,35 @@ func (s *InstancesAddResourcePoliciesRequest) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
 }
 
+type InstancesBulkInsertOperationMetadata struct {
+	// PerLocationStatus: Status information per location (location name is
+	// key). Example key: zones/us-central1-a
+	PerLocationStatus map[string]BulkInsertOperationStatus `json:"perLocationStatus,omitempty"`
+
+	// ForceSendFields is a list of field names (e.g. "PerLocationStatus")
+	// to unconditionally include in API requests. By default, fields with
+	// empty or default values are omitted from API requests. However, any
+	// non-pointer, non-interface field appearing in ForceSendFields will be
+	// sent to the server regardless of whether the field is empty or not.
+	// This may be used to include empty fields in Patch requests.
+	ForceSendFields []string `json:"-"`
+
+	// NullFields is a list of field names (e.g. "PerLocationStatus") to
+	// include in API requests with the JSON null value. By default, fields
+	// with empty values are omitted from API requests. However, any field
+	// with an empty value appearing in NullFields will be sent to the
+	// server as null. It is an error if a field in this list has a
+	// non-empty value. This may be used to include null fields in Patch
+	// requests.
+	NullFields []string `json:"-"`
+}
+
+func (s *InstancesBulkInsertOperationMetadata) MarshalJSON() ([]byte, error) {
+	type NoMethod InstancesBulkInsertOperationMetadata
+	raw := NoMethod(*s)
+	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
+}
+
 type InstancesGetEffectiveFirewallsResponse struct {
 	// FirewallPolicys: Effective firewalls from firewall policies.
 	FirewallPolicys []*InstancesGetEffectiveFirewallsResponseEffectiveFirewallPolicy `json:"firewallPolicys,omitempty"`
@@ -23227,6 +23325,42 @@ type InstancesSetNameRequest struct {
 
 func (s *InstancesSetNameRequest) MarshalJSON() ([]byte, error) {
 	type NoMethod InstancesSetNameRequest
+	raw := NoMethod(*s)
+	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
+}
+
+type InstancesSetSecurityPolicyRequest struct {
+	// NetworkInterfaces: The network interfaces that the security policy
+	// will be applied to. Network interfaces use the nicN naming format.
+	// You can only set a security policy for network interfaces with an
+	// access config.
+	NetworkInterfaces []string `json:"networkInterfaces,omitempty"`
+
+	// SecurityPolicy: A full or partial URL to a security policy to add to
+	// this instance. If this field is set to an empty string it will remove
+	// the associated security policy.
+	SecurityPolicy string `json:"securityPolicy,omitempty"`
+
+	// ForceSendFields is a list of field names (e.g. "NetworkInterfaces")
+	// to unconditionally include in API requests. By default, fields with
+	// empty or default values are omitted from API requests. However, any
+	// non-pointer, non-interface field appearing in ForceSendFields will be
+	// sent to the server regardless of whether the field is empty or not.
+	// This may be used to include empty fields in Patch requests.
+	ForceSendFields []string `json:"-"`
+
+	// NullFields is a list of field names (e.g. "NetworkInterfaces") to
+	// include in API requests with the JSON null value. By default, fields
+	// with empty values are omitted from API requests. However, any field
+	// with an empty value appearing in NullFields will be sent to the
+	// server as null. It is an error if a field in this list has a
+	// non-empty value. This may be used to include null fields in Patch
+	// requests.
+	NullFields []string `json:"-"`
+}
+
+func (s *InstancesSetSecurityPolicyRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod InstancesSetSecurityPolicyRequest
 	raw := NoMethod(*s)
 	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
 }
@@ -23738,8 +23872,8 @@ type InterconnectAttachment struct {
 
 	// PairingKey: [Output only for type PARTNER. Input only for
 	// PARTNER_PROVIDER. Not present for DEDICATED]. The opaque identifier
-	// of an PARTNER attachment used to initiate provisioning with a
-	// selected partner. Of the form "XXXXX/region/domain"
+	// of a PARTNER attachment used to initiate provisioning with a selected
+	// partner. Of the form "XXXXX/region/domain"
 	PairingKey string `json:"pairingKey,omitempty"`
 
 	// PartnerAsn: Optional BGP ASN for the router supplied by a Layer 3
@@ -23749,8 +23883,8 @@ type InterconnectAttachment struct {
 	PartnerAsn int64 `json:"partnerAsn,omitempty,string"`
 
 	// PartnerMetadata: Informational metadata about Partner attachments
-	// from Partners to display to customers. Output only for for PARTNER
-	// type, mutable for PARTNER_PROVIDER, not available for DEDICATED.
+	// from Partners to display to customers. Output only for PARTNER type,
+	// mutable for PARTNER_PROVIDER, not available for DEDICATED.
 	PartnerMetadata *InterconnectAttachmentPartnerMetadata `json:"partnerMetadata,omitempty"`
 
 	// PrivateInterconnectInfo: [Output Only] Information specific to an
@@ -29908,9 +30042,8 @@ func (s *NetworkEndpoint) MarshalJSON() ([]byte, error) {
 // NetworkEndpointGroup: Represents a collection of network endpoints. A
 // network endpoint group (NEG) defines how a set of endpoints should be
 // reached, whether they are reachable, and where they are located. For
-// more information about using NEGs, see Setting up external HTTP(S)
-// Load Balancing with internet NEGs, Setting up zonal NEGs, or Setting
-// up external HTTP(S) Load Balancing with serverless NEGs.
+// more information about using NEGs for different use cases, see
+// Network endpoint groups overview.
 type NetworkEndpointGroup struct {
 	// Annotations: Metadata defined as annotations on the network endpoint
 	// group.
@@ -34636,6 +34769,8 @@ type Operation struct {
 	// This value is in RFC3339 text format.
 	InsertTime string `json:"insertTime,omitempty"`
 
+	InstancesBulkInsertOperationMetadata *InstancesBulkInsertOperationMetadata `json:"instancesBulkInsertOperationMetadata,omitempty"`
+
 	// Kind: [Output Only] Type of the resource. Always `compute#operation`
 	// for Operation resources.
 	Kind string `json:"kind,omitempty"`
@@ -36590,8 +36725,8 @@ type PathMatcher struct {
 	// defaultService must not be set. Conversely if defaultService is set,
 	// defaultRouteAction cannot contain any weightedBackendServices. Only
 	// one of defaultRouteAction or defaultUrlRedirect must be set. URL maps
-	// for Classic external HTTP(S) load balancers only support the
-	// urlRewrite action within a path matcher's defaultRouteAction.
+	// for classic Application Load Balancers only support the urlRewrite
+	// action within a path matcher's defaultRouteAction.
 	DefaultRouteAction *HttpRouteAction `json:"defaultRouteAction,omitempty"`
 
 	// DefaultService: The full or partial URL to the BackendService
@@ -36694,9 +36829,9 @@ type PathRule struct {
 	// backend. If routeAction specifies any weightedBackendServices,
 	// service must not be set. Conversely if service is set, routeAction
 	// cannot contain any weightedBackendServices. Only one of routeAction
-	// or urlRedirect must be set. URL maps for Classic external HTTP(S)
-	// load balancers only support the urlRewrite action within a path
-	// rule's routeAction.
+	// or urlRedirect must be set. URL maps for classic Application Load
+	// Balancers only support the urlRewrite action within a path rule's
+	// routeAction.
 	RouteAction *HttpRouteAction `json:"routeAction,omitempty"`
 
 	// Service: The full or partial URL of the backend service resource to
@@ -36817,7 +36952,7 @@ func (s *PerInstanceConfig) MarshalJSON() ([]byte, error) {
 // both. To learn which resources support conditions in their IAM
 // policies, see the IAM documentation
 // (https://cloud.google.com/iam/help/conditions/resource-policies).
-// **JSON example:** { "bindings": [ { "role":
+// **JSON example:** ``` { "bindings": [ { "role":
 // "roles/resourcemanager.organizationAdmin", "members": [
 // "user:mike@example.com", "group:admins@example.com",
 // "domain:google.com",
@@ -36826,17 +36961,17 @@ func (s *PerInstanceConfig) MarshalJSON() ([]byte, error) {
 // "user:eve@example.com" ], "condition": { "title": "expirable access",
 // "description": "Does not grant access after Sep 2020", "expression":
 // "request.time < timestamp('2020-10-01T00:00:00.000Z')", } } ],
-// "etag": "BwWWja0YfJA=", "version": 3 } **YAML example:** bindings: -
-// members: - user:mike@example.com - group:admins@example.com -
-// domain:google.com -
+// "etag": "BwWWja0YfJA=", "version": 3 } ``` **YAML example:** ```
+// bindings: - members: - user:mike@example.com -
+// group:admins@example.com - domain:google.com -
 // serviceAccount:my-project-id@appspot.gserviceaccount.com role:
 // roles/resourcemanager.organizationAdmin - members: -
 // user:eve@example.com role: roles/resourcemanager.organizationViewer
 // condition: title: expirable access description: Does not grant access
 // after Sep 2020 expression: request.time <
 // timestamp('2020-10-01T00:00:00.000Z') etag: BwWWja0YfJA= version: 3
-// For a description of IAM and its features, see the IAM documentation
-// (https://cloud.google.com/iam/docs/).
+// ``` For a description of IAM and its features, see the IAM
+// documentation (https://cloud.google.com/iam/docs/).
 type Policy struct {
 	// AuditConfigs: Specifies cloud audit logging configuration for this
 	// policy.
@@ -43036,7 +43171,10 @@ type Route struct {
 	Description string `json:"description,omitempty"`
 
 	// DestRange: The destination range of outgoing packets that this route
-	// applies to. Both IPv4 and IPv6 are supported.
+	// applies to. Both IPv4 and IPv6 are supported. Must specify an IPv4
+	// range (e.g. 192.0.2.0/24) or an IPv6 range in RFC 4291 format (e.g.
+	// 2001:db8::/32). IPv6 range will be displayed using RFC 5952
+	// compressed format.
 	DestRange string `json:"destRange,omitempty"`
 
 	// Id: [Output Only] The unique identifier for the resource. This
@@ -43085,7 +43223,12 @@ type Route struct {
 	NextHopInstance string `json:"nextHopInstance,omitempty"`
 
 	// NextHopIp: The network IP address of an instance that should handle
-	// matching packets. Only IPv4 is supported.
+	// matching packets. Both IPv6 address and IPv4 addresses are supported.
+	// Must specify an IPv4 address in dot-decimal notation (e.g.
+	// 192.0.2.99) or an IPv6 address in RFC 4291 format (e.g.
+	// 2001:db8::2d9:51:0:0 or 2001:db8:0:0:2d9:51:0:0). IPv6 addresses will
+	// be displayed using RFC 5952 compressed format (e.g.
+	// 2001:db8::2d9:51:0:0). Should never be an IPv4-mapped IPv6 address.
 	NextHopIp string `json:"nextHopIp,omitempty"`
 
 	// NextHopNetwork: The URL of the local network if it should handle
@@ -43571,9 +43714,12 @@ type Router struct {
 	// identifier is defined by the server.
 	Id uint64 `json:"id,omitempty,string"`
 
-	// Interfaces: Router interfaces. Each interface requires either one
-	// linked resource, (for example, linkedVpnTunnel), or IP address and IP
-	// address range (for example, ipRange), or both.
+	// Interfaces: Router interfaces. To create a BGP peer that uses a
+	// router interface, the interface must have one of the following fields
+	// specified: - linkedVpnTunnel - linkedInterconnectAttachment -
+	// subnetwork You can create a router interface without any of these
+	// fields specified. However, you cannot create a BGP peer that uses
+	// that interface.
 	Interfaces []*RouterInterface `json:"interfaces,omitempty"`
 
 	// Kind: [Output Only] Type of resource. Always compute#router for
@@ -44179,13 +44325,13 @@ type RouterInterface struct {
 	// LinkedInterconnectAttachment: URI of the linked Interconnect
 	// attachment. It must be in the same region as the router. Each
 	// interface can have one linked resource, which can be a VPN tunnel, an
-	// Interconnect attachment, or a virtual machine instance.
+	// Interconnect attachment, or a subnetwork.
 	LinkedInterconnectAttachment string `json:"linkedInterconnectAttachment,omitempty"`
 
 	// LinkedVpnTunnel: URI of the linked VPN tunnel, which must be in the
 	// same region as the router. Each interface can have one linked
 	// resource, which can be a VPN tunnel, an Interconnect attachment, or a
-	// virtual machine instance.
+	// subnetwork.
 	LinkedVpnTunnel string `json:"linkedVpnTunnel,omitempty"`
 
 	// ManagementType: [Output Only] The resource that configures and
@@ -44467,7 +44613,7 @@ type RouterMd5AuthenticationKey struct {
 	Key string `json:"key,omitempty"`
 
 	// Name: Name used to identify the key. Must be unique within a router.
-	// Must be referenced by at least one bgpPeer. Must comply with RFC1035.
+	// Must be referenced by exactly one bgpPeer. Must comply with RFC1035.
 	Name string `json:"name,omitempty"`
 
 	// ForceSendFields is a list of field names (e.g. "Key") to
@@ -44501,8 +44647,8 @@ func (s *RouterMd5AuthenticationKey) MarshalJSON() ([]byte, error) {
 // no external IPs are provided.
 type RouterNat struct {
 	// AutoNetworkTier: The network tier to use when automatically reserving
-	// IP addresses. Must be one of: PREMIUM, STANDARD. If not specified,
-	// PREMIUM tier will be used.
+	// NAT IP addresses. Must be one of: PREMIUM, STANDARD. If not
+	// specified, then the current project-level default tier is used.
 	//
 	// Possible values:
 	//   "FIXED_STANDARD" - Public internet quality with fixed bandwidth.
@@ -46359,6 +46505,15 @@ type SecurityPolicy struct {
 	//   "CLOUD_ARMOR_NETWORK"
 	Type string `json:"type,omitempty"`
 
+	// UserDefinedFields: Definitions of user-defined fields for
+	// CLOUD_ARMOR_NETWORK policies. A user-defined field consists of up to
+	// 4 bytes extracted from a fixed offset in the packet, relative to the
+	// IPv4, IPv6, TCP, or UDP header, with an optional mask to select
+	// certain bits. Rules may then specify matching values for these
+	// fields. Example: userDefinedFields: - name: "ipv4_fragment_offset"
+	// base: IPV4 offset: 6 size: 2 mask: "0x1fff"
+	UserDefinedFields []*SecurityPolicyUserDefinedField `json:"userDefinedFields,omitempty"`
+
 	// ServerResponse contains the HTTP response code and headers from the
 	// server.
 	googleapi.ServerResponse `json:"-"`
@@ -46910,6 +47065,31 @@ type SecurityPolicyRule struct {
 	// If it evaluates to true, the corresponding 'action' is enforced.
 	Match *SecurityPolicyRuleMatcher `json:"match,omitempty"`
 
+	// NetworkMatch: A match condition that incoming packets are evaluated
+	// against for CLOUD_ARMOR_NETWORK security policies. If it matches, the
+	// corresponding 'action' is enforced. The match criteria for a rule
+	// consists of built-in match fields (like 'srcIpRanges') and
+	// potentially multiple user-defined match fields ('userDefinedFields').
+	// Field values may be extracted directly from the packet or derived
+	// from it (e.g. 'srcRegionCodes'). Some fields may not be present in
+	// every packet (e.g. 'srcPorts'). A user-defined field is only present
+	// if the base header is found in the packet and the entire field is in
+	// bounds. Each match field may specify which values can match it,
+	// listing one or more ranges, prefixes, or exact values that are
+	// considered a match for the field. A field value must be present in
+	// order to match a specified match field. If no match values are
+	// specified for a match field, then any field value is considered to
+	// match it, and it's not required to be present. For strings specifying
+	// '*' is also equivalent to match all. For a packet to match a rule,
+	// all specified match fields must match the corresponding field values
+	// derived from the packet. Example: networkMatch: srcIpRanges: -
+	// "192.0.2.0/24" - "198.51.100.0/24" userDefinedFields: - name:
+	// "ipv4_fragment_offset" values: - "1-0x1fff" The above match condition
+	// matches packets with a source IP in 192.0.2.0/24 or 198.51.100.0/24
+	// and a user-defined field named "ipv4_fragment_offset" with a value
+	// between 1 and 0x1fff inclusive.
+	NetworkMatch *SecurityPolicyRuleNetworkMatcher `json:"networkMatch,omitempty"`
+
 	// PreconfiguredWafConfig: Preconfigured WAF configuration to be applied
 	// for the rule. If the rule does not evaluate preconfigured WAF rules,
 	// i.e., if evaluatePreconfiguredWaf() is not used, this field will have
@@ -47097,6 +47277,99 @@ type SecurityPolicyRuleMatcherConfig struct {
 
 func (s *SecurityPolicyRuleMatcherConfig) MarshalJSON() ([]byte, error) {
 	type NoMethod SecurityPolicyRuleMatcherConfig
+	raw := NoMethod(*s)
+	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
+}
+
+// SecurityPolicyRuleNetworkMatcher: Represents a match condition that
+// incoming network traffic is evaluated against.
+type SecurityPolicyRuleNetworkMatcher struct {
+	// DestIpRanges: Destination IPv4/IPv6 addresses or CIDR prefixes, in
+	// standard text format.
+	DestIpRanges []string `json:"destIpRanges,omitempty"`
+
+	// DestPorts: Destination port numbers for TCP/UDP/SCTP. Each element
+	// can be a 16-bit unsigned decimal number (e.g. "80") or range (e.g.
+	// "0-1023").
+	DestPorts []string `json:"destPorts,omitempty"`
+
+	// IpProtocols: IPv4 protocol / IPv6 next header (after extension
+	// headers). Each element can be an 8-bit unsigned decimal number (e.g.
+	// "6"), range (e.g. "253-254"), or one of the following protocol names:
+	// "tcp", "udp", "icmp", "esp", "ah", "ipip", or "sctp".
+	IpProtocols []string `json:"ipProtocols,omitempty"`
+
+	// SrcAsns: BGP Autonomous System Number associated with the source IP
+	// address.
+	SrcAsns []int64 `json:"srcAsns,omitempty"`
+
+	// SrcIpRanges: Source IPv4/IPv6 addresses or CIDR prefixes, in standard
+	// text format.
+	SrcIpRanges []string `json:"srcIpRanges,omitempty"`
+
+	// SrcPorts: Source port numbers for TCP/UDP/SCTP. Each element can be a
+	// 16-bit unsigned decimal number (e.g. "80") or range (e.g. "0-1023").
+	SrcPorts []string `json:"srcPorts,omitempty"`
+
+	// SrcRegionCodes: Two-letter ISO 3166-1 alpha-2 country code associated
+	// with the source IP address.
+	SrcRegionCodes []string `json:"srcRegionCodes,omitempty"`
+
+	// UserDefinedFields: User-defined fields. Each element names a defined
+	// field and lists the matching values for that field.
+	UserDefinedFields []*SecurityPolicyRuleNetworkMatcherUserDefinedFieldMatch `json:"userDefinedFields,omitempty"`
+
+	// ForceSendFields is a list of field names (e.g. "DestIpRanges") to
+	// unconditionally include in API requests. By default, fields with
+	// empty or default values are omitted from API requests. However, any
+	// non-pointer, non-interface field appearing in ForceSendFields will be
+	// sent to the server regardless of whether the field is empty or not.
+	// This may be used to include empty fields in Patch requests.
+	ForceSendFields []string `json:"-"`
+
+	// NullFields is a list of field names (e.g. "DestIpRanges") to include
+	// in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. However, any field with
+	// an empty value appearing in NullFields will be sent to the server as
+	// null. It is an error if a field in this list has a non-empty value.
+	// This may be used to include null fields in Patch requests.
+	NullFields []string `json:"-"`
+}
+
+func (s *SecurityPolicyRuleNetworkMatcher) MarshalJSON() ([]byte, error) {
+	type NoMethod SecurityPolicyRuleNetworkMatcher
+	raw := NoMethod(*s)
+	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
+}
+
+type SecurityPolicyRuleNetworkMatcherUserDefinedFieldMatch struct {
+	// Name: Name of the user-defined field, as given in the definition.
+	Name string `json:"name,omitempty"`
+
+	// Values: Matching values of the field. Each element can be a 32-bit
+	// unsigned decimal or hexadecimal (starting with "0x") number (e.g.
+	// "64") or range (e.g. "0x400-0x7ff").
+	Values []string `json:"values,omitempty"`
+
+	// ForceSendFields is a list of field names (e.g. "Name") to
+	// unconditionally include in API requests. By default, fields with
+	// empty or default values are omitted from API requests. However, any
+	// non-pointer, non-interface field appearing in ForceSendFields will be
+	// sent to the server regardless of whether the field is empty or not.
+	// This may be used to include empty fields in Patch requests.
+	ForceSendFields []string `json:"-"`
+
+	// NullFields is a list of field names (e.g. "Name") to include in API
+	// requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. However, any field with an
+	// empty value appearing in NullFields will be sent to the server as
+	// null. It is an error if a field in this list has a non-empty value.
+	// This may be used to include null fields in Patch requests.
+	NullFields []string `json:"-"`
+}
+
+func (s *SecurityPolicyRuleNetworkMatcherUserDefinedFieldMatch) MarshalJSON() ([]byte, error) {
+	type NoMethod SecurityPolicyRuleNetworkMatcherUserDefinedFieldMatch
 	raw := NoMethod(*s)
 	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
 }
@@ -47457,6 +47730,62 @@ type SecurityPolicyRuleRedirectOptions struct {
 
 func (s *SecurityPolicyRuleRedirectOptions) MarshalJSON() ([]byte, error) {
 	type NoMethod SecurityPolicyRuleRedirectOptions
+	raw := NoMethod(*s)
+	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
+}
+
+type SecurityPolicyUserDefinedField struct {
+	// Base: The base relative to which 'offset' is measured. Possible
+	// values are: - IPV4: Points to the beginning of the IPv4 header. -
+	// IPV6: Points to the beginning of the IPv6 header. - TCP: Points to
+	// the beginning of the TCP header, skipping over any IPv4 options or
+	// IPv6 extension headers. Not present for non-first fragments. - UDP:
+	// Points to the beginning of the UDP header, skipping over any IPv4
+	// options or IPv6 extension headers. Not present for non-first
+	// fragments. required
+	//
+	// Possible values:
+	//   "IPV4"
+	//   "IPV6"
+	//   "TCP"
+	//   "UDP"
+	Base string `json:"base,omitempty"`
+
+	// Mask: If specified, apply this mask (bitwise AND) to the field to
+	// ignore bits before matching. Encoded as a hexadecimal number
+	// (starting with "0x"). The last byte of the field (in network byte
+	// order) corresponds to the least significant byte of the mask.
+	Mask string `json:"mask,omitempty"`
+
+	// Name: The name of this field. Must be unique within the policy.
+	Name string `json:"name,omitempty"`
+
+	// Offset: Offset of the first byte of the field (in network byte order)
+	// relative to 'base'.
+	Offset int64 `json:"offset,omitempty"`
+
+	// Size: Size of the field in bytes. Valid values: 1-4.
+	Size int64 `json:"size,omitempty"`
+
+	// ForceSendFields is a list of field names (e.g. "Base") to
+	// unconditionally include in API requests. By default, fields with
+	// empty or default values are omitted from API requests. However, any
+	// non-pointer, non-interface field appearing in ForceSendFields will be
+	// sent to the server regardless of whether the field is empty or not.
+	// This may be used to include empty fields in Patch requests.
+	ForceSendFields []string `json:"-"`
+
+	// NullFields is a list of field names (e.g. "Base") to include in API
+	// requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. However, any field with an
+	// empty value appearing in NullFields will be sent to the server as
+	// null. It is an error if a field in this list has a non-empty value.
+	// This may be used to include null fields in Patch requests.
+	NullFields []string `json:"-"`
+}
+
+func (s *SecurityPolicyUserDefinedField) MarshalJSON() ([]byte, error) {
+	type NoMethod SecurityPolicyUserDefinedField
 	raw := NoMethod(*s)
 	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
 }
@@ -49313,16 +49642,19 @@ func (s *SourceInstanceProperties) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
 }
 
-// SslCertificate: Represents an SSL Certificate resource. Google
-// Compute Engine has two SSL Certificate resources: * Global
+// SslCertificate: Represents an SSL certificate resource. Google
+// Compute Engine has two SSL certificate resources: * Global
 // (/compute/docs/reference/rest/v1/sslCertificates) * Regional
-// (/compute/docs/reference/rest/v1/regionSslCertificates) The
-// sslCertificates are used by: - external HTTPS load balancers - SSL
-// proxy load balancers The regionSslCertificates are used by internal
-// HTTPS load balancers. Optionally, certificate file contents that you
-// upload can contain a set of up to five PEM-encoded certificates. The
-// API call creates an object (sslCertificate) that holds this data. You
-// can use SSL keys and certificates to secure connections to a load
+// (/compute/docs/reference/rest/v1/regionSslCertificates) The global
+// SSL certificates (sslCertificates) are used by: - Global external
+// Application Load Balancers - Classic Application Load Balancers -
+// Proxy Network Load Balancers (with target SSL proxies) The regional
+// SSL certificates (regionSslCertificates) are used by: - Regional
+// external Application Load Balancers - Regional internal Application
+// Load Balancers Optionally, certificate file contents that you upload
+// can contain a set of up to five PEM-encoded certificates. The API
+// call creates an object (sslCertificate) that holds this data. You can
+// use SSL keys and certificates to secure connections to a load
 // balancer. For more information, read Creating and using SSL
 // certificates, SSL certificates quotas and limits, and Troubleshooting
 // SSL certificates.
@@ -51212,6 +51544,8 @@ type Subnetwork struct {
 	// purpose field is set to REGIONAL_MANAGED_PROXY.
 	//
 	// Possible values:
+	//   "GLOBAL_MANAGED_PROXY" - Subnet reserved for Global Envoy-based
+	// Load Balancing.
 	//   "INTERNAL_HTTPS_LOAD_BALANCER" - Subnet reserved for Internal
 	// HTTP(S) Load Balancing.
 	//   "PRIVATE" - Regular user created or automatically created subnet.
@@ -51219,8 +51553,8 @@ type Subnetwork struct {
 	// subnet.
 	//   "PRIVATE_SERVICE_CONNECT" - Subnetworks created for Private Service
 	// Connect in the producer network.
-	//   "REGIONAL_MANAGED_PROXY" - Subnetwork used for Regional
-	// Internal/External HTTP(S) Load Balancing.
+	//   "REGIONAL_MANAGED_PROXY" - Subnetwork used for Regional Envoy-based
+	// Load Balancing.
 	Purpose string `json:"purpose,omitempty"`
 
 	// Region: URL of the region where the Subnetwork resides. This field
@@ -52680,11 +53014,14 @@ func (s *TargetHttpProxiesScopedListWarningData) MarshalJSON() ([]byte, error) {
 // (/compute/docs/reference/rest/v1/targetHttpProxies) * Regional
 // (/compute/docs/reference/rest/v1/regionTargetHttpProxies) A target
 // HTTP proxy is a component of GCP HTTP load balancers. *
-// targetHttpProxies are used by external HTTP load balancers and
-// Traffic Director. * regionTargetHttpProxies are used by internal HTTP
-// load balancers. Forwarding rules reference a target HTTP proxy, and
-// the target proxy then references a URL map. For more information,
-// read Using Target Proxies and Forwarding rule concepts.
+// targetHttpProxies are used by global external Application Load
+// Balancers, classic Application Load Balancers, cross-region internal
+// Application Load Balancers, and Traffic Director. *
+// regionTargetHttpProxies are used by regional internal Application
+// Load Balancers and regional external Application Load Balancers.
+// Forwarding rules reference a target HTTP proxy, and the target proxy
+// then references a URL map. For more information, read Using Target
+// Proxies and Forwarding rule concepts.
 type TargetHttpProxy struct {
 	// CreationTimestamp: [Output Only] Creation timestamp in RFC3339 text
 	// format.
@@ -52706,10 +53043,10 @@ type TargetHttpProxy struct {
 	// HttpKeepAliveTimeoutSec: Specifies how long to keep a connection
 	// open, after completing a response, while there is no matching traffic
 	// (in seconds). If an HTTP keep-alive is not specified, a default value
-	// (610 seconds) will be used. For Global external HTTP(S) load
-	// balancer, the minimum allowed value is 5 seconds and the maximum
-	// allowed value is 1200 seconds. For Global external HTTP(S) load
-	// balancer (classic), this option is not available publicly.
+	// (610 seconds) will be used. For global external Application Load
+	// Balancers, the minimum allowed value is 5 seconds and the maximum
+	// allowed value is 1200 seconds. For classic Application Load
+	// Balancers, this option is not supported.
 	HttpKeepAliveTimeoutSec int64 `json:"httpKeepAliveTimeoutSec,omitempty"`
 
 	// Id: [Output Only] The unique identifier for the resource. This
@@ -53301,8 +53638,11 @@ func (s *TargetHttpsProxiesSetSslCertificatesRequest) MarshalJSON() ([]byte, err
 // (/compute/docs/reference/rest/v1/targetHttpsProxies) * Regional
 // (/compute/docs/reference/rest/v1/regionTargetHttpsProxies) A target
 // HTTPS proxy is a component of GCP HTTPS load balancers. *
-// targetHttpsProxies are used by external HTTPS load balancers. *
-// regionTargetHttpsProxies are used by internal HTTPS load balancers.
+// targetHttpProxies are used by global external Application Load
+// Balancers, classic Application Load Balancers, cross-region internal
+// Application Load Balancers, and Traffic Director. *
+// regionTargetHttpProxies are used by regional internal Application
+// Load Balancers and regional external Application Load Balancers.
 // Forwarding rules reference a target HTTPS proxy, and the target proxy
 // then references a URL map. For more information, read Using Target
 // Proxies and Forwarding rule concepts.
@@ -53345,10 +53685,10 @@ type TargetHttpsProxy struct {
 	// HttpKeepAliveTimeoutSec: Specifies how long to keep a connection
 	// open, after completing a response, while there is no matching traffic
 	// (in seconds). If an HTTP keep-alive is not specified, a default value
-	// (610 seconds) will be used. For Global external HTTP(S) load
-	// balancer, the minimum allowed value is 5 seconds and the maximum
-	// allowed value is 1200 seconds. For Global external HTTP(S) load
-	// balancer (classic), this option is not available publicly.
+	// (610 seconds) will be used. For global external Application Load
+	// Balancers, the minimum allowed value is 5 seconds and the maximum
+	// allowed value is 1200 seconds. For classic Application Load
+	// Balancers, this option is not supported.
 	HttpKeepAliveTimeoutSec int64 `json:"httpKeepAliveTimeoutSec,omitempty"`
 
 	// Id: [Output Only] The unique identifier for the resource. This
@@ -53905,6 +54245,10 @@ type TargetInstance struct {
 	// traffic. If not specified, the traffic will be forwarded to the
 	// network that the default network interface belongs to.
 	Network string `json:"network,omitempty"`
+
+	// SecurityPolicy: [Output Only] The resource URL for the security
+	// policy associated with this target instance.
+	SecurityPolicy string `json:"securityPolicy,omitempty"`
 
 	// SelfLink: [Output Only] Server-defined URL for the resource.
 	SelfLink string `json:"selfLink,omitempty"`
@@ -54573,6 +54917,10 @@ type TargetPool struct {
 	// Region: [Output Only] URL of the region where the target pool
 	// resides.
 	Region string `json:"region,omitempty"`
+
+	// SecurityPolicy: [Output Only] The resource URL for the security
+	// policy associated with this target pool.
+	SecurityPolicy string `json:"securityPolicy,omitempty"`
 
 	// SelfLink: [Output Only] Server-defined URL for the resource.
 	SelfLink string `json:"selfLink,omitempty"`
@@ -57322,19 +57670,21 @@ func (s *Uint128) MarshalJSON() ([]byte, error) {
 // resources: * Global (/compute/docs/reference/rest/v1/urlMaps) *
 // Regional (/compute/docs/reference/rest/v1/regionUrlMaps) A URL map
 // resource is a component of certain types of cloud load balancers and
-// Traffic Director: * urlMaps are used by external HTTP(S) load
-// balancers and Traffic Director. * regionUrlMaps are used by internal
-// HTTP(S) load balancers. For a list of supported URL map features by
-// the load balancer type, see the Load balancing features: Routing and
-// traffic management table. For a list of supported URL map features
-// for Traffic Director, see the Traffic Director features: Routing and
-// traffic management table. This resource defines mappings from
-// hostnames and URL paths to either a backend service or a backend
-// bucket. To use the global urlMaps resource, the backend service must
-// have a loadBalancingScheme of either EXTERNAL or
-// INTERNAL_SELF_MANAGED. To use the regionUrlMaps resource, the backend
-// service must have a loadBalancingScheme of INTERNAL_MANAGED. For more
-// information, read URL Map Concepts.
+// Traffic Director: * urlMaps are used by global external Application
+// Load Balancers, classic Application Load Balancers, and cross-region
+// internal Application Load Balancers. * regionUrlMaps are used by
+// internal Application Load Balancers, regional external Application
+// Load Balancers and regional internal Application Load Balancers. For
+// a list of supported URL map features by the load balancer type, see
+// the Load balancing features: Routing and traffic management table.
+// For a list of supported URL map features for Traffic Director, see
+// the Traffic Director features: Routing and traffic management table.
+// This resource defines mappings from hostnames and URL paths to either
+// a backend service or a backend bucket. To use the global urlMaps
+// resource, the backend service must have a loadBalancingScheme of
+// either EXTERNAL or INTERNAL_SELF_MANAGED. To use the regionUrlMaps
+// resource, the backend service must have a loadBalancingScheme of
+// INTERNAL_MANAGED. For more information, read URL Map Concepts.
 type UrlMap struct {
 	// CreationTimestamp: [Output Only] Creation timestamp in RFC3339 text
 	// format.
@@ -57347,8 +57697,8 @@ type UrlMap struct {
 	// any weightedBackendServices, defaultService must not be set.
 	// Conversely if defaultService is set, defaultRouteAction cannot
 	// contain any weightedBackendServices. Only one of defaultRouteAction
-	// or defaultUrlRedirect must be set. URL maps for Classic external
-	// HTTP(S) load balancers only support the urlRewrite action within
+	// or defaultUrlRedirect must be set. URL maps for classic Application
+	// Load Balancers only support the urlRewrite action within
 	// defaultRouteAction. defaultRouteAction has no effect when the URL map
 	// is bound to a target gRPC proxy that has the validateForProxyless
 	// field set to true.
@@ -58181,27 +58531,27 @@ func (s *UrlMapsScopedListWarningData) MarshalJSON() ([]byte, error) {
 
 type UrlMapsValidateRequest struct {
 	// LoadBalancingSchemes: Specifies the load balancer type(s) this
-	// validation request is for. Use EXTERNAL_MANAGED for HTTP/HTTPS
-	// External Global Load Balancer with Advanced Traffic Management. Use
-	// EXTERNAL for Classic HTTP/HTTPS External Global Load Balancer. Other
-	// load balancer types are not supported. For more information, refer to
-	// Choosing a load balancer. If unspecified, the load balancing scheme
-	// will be inferred from the backend service resources this URL map
-	// references. If that can not be inferred (for example, this URL map
-	// only references backend buckets, or this Url map is for rewrites and
-	// redirects only and doesn't reference any backends), EXTERNAL will be
-	// used as the default type. If specified, the scheme(s) must not
-	// conflict with the load balancing scheme of the backend service
-	// resources this Url map references.
+	// validation request is for. Use EXTERNAL_MANAGED for global external
+	// Application Load Balancers and regional external Application Load
+	// Balancers. Use EXTERNAL for classic Application Load Balancers. Use
+	// INTERNAL_MANAGED for internal Application Load Balancers. For more
+	// information, refer to Choosing a load balancer. If unspecified, the
+	// load balancing scheme will be inferred from the backend service
+	// resources this URL map references. If that can not be inferred (for
+	// example, this URL map only references backend buckets, or this Url
+	// map is for rewrites and redirects only and doesn't reference any
+	// backends), EXTERNAL will be used as the default type. If specified,
+	// the scheme(s) must not conflict with the load balancing scheme of the
+	// backend service resources this Url map references.
 	//
 	// Possible values:
-	//   "EXTERNAL" - Signifies that this will be used for Classic L7
-	// External Load Balancing.
+	//   "EXTERNAL" - Signifies that this will be used for classic
+	// Application Load Balancers.
 	//   "EXTERNAL_MANAGED" - Signifies that this will be used for
-	// Envoy-based L7 External Load Balancing.
+	// Envoy-based global external Application Load Balancers.
 	//   "LOAD_BALANCING_SCHEME_UNSPECIFIED" - If unspecified, the
 	// validation will try to infer the scheme from the backend service
-	// resources this Url map references. If the inferrence is not possible,
+	// resources this Url map references. If the inference is not possible,
 	// EXTERNAL will be used as the default type.
 	LoadBalancingSchemes []string `json:"loadBalancingSchemes,omitempty"`
 
@@ -58362,6 +58712,8 @@ type UsableSubnetwork struct {
 	// purpose field is set to REGIONAL_MANAGED_PROXY.
 	//
 	// Possible values:
+	//   "GLOBAL_MANAGED_PROXY" - Subnet reserved for Global Envoy-based
+	// Load Balancing.
 	//   "INTERNAL_HTTPS_LOAD_BALANCER" - Subnet reserved for Internal
 	// HTTP(S) Load Balancing.
 	//   "PRIVATE" - Regular user created or automatically created subnet.
@@ -58369,8 +58721,8 @@ type UsableSubnetwork struct {
 	// subnet.
 	//   "PRIVATE_SERVICE_CONNECT" - Subnetworks created for Private Service
 	// Connect in the producer network.
-	//   "REGIONAL_MANAGED_PROXY" - Subnetwork used for Regional
-	// Internal/External HTTP(S) Load Balancing.
+	//   "REGIONAL_MANAGED_PROXY" - Subnetwork used for Regional Envoy-based
+	// Load Balancing.
 	Purpose string `json:"purpose,omitempty"`
 
 	// Role: The role of subnetwork. Currently, this field is only used when
@@ -60014,13 +60366,13 @@ type VpnTunnel struct {
 	// redundancy type.
 	PeerExternalGatewayInterface int64 `json:"peerExternalGatewayInterface,omitempty"`
 
-	// PeerGcpGateway: URL of the peer side HA GCP VPN gateway to which this
-	// VPN tunnel is connected. Provided by the client when the VPN tunnel
-	// is created. This field can be used when creating highly available VPN
+	// PeerGcpGateway: URL of the peer side HA VPN gateway to which this VPN
+	// tunnel is connected. Provided by the client when the VPN tunnel is
+	// created. This field can be used when creating highly available VPN
 	// from VPC network to VPC network, the field is exclusive with the
 	// field peerExternalGateway. If provided, the VPN tunnel will
-	// automatically use the same vpnGatewayInterface ID in the peer GCP VPN
-	// gateway.
+	// automatically use the same vpnGatewayInterface ID in the peer Google
+	// Cloud VPN gateway.
 	PeerGcpGateway string `json:"peerGcpGateway,omitempty"`
 
 	// PeerIp: IP address of the peer VPN gateway. Only IPv4 is supported.
@@ -106947,6 +107299,196 @@ func (c *InstancesSetSchedulingCall) Do(opts ...googleapi.CallOption) (*Operatio
 
 }
 
+// method id "compute.instances.setSecurityPolicy":
+
+type InstancesSetSecurityPolicyCall struct {
+	s                                 *Service
+	project                           string
+	zone                              string
+	instance                          string
+	instancessetsecuritypolicyrequest *InstancesSetSecurityPolicyRequest
+	urlParams_                        gensupport.URLParams
+	ctx_                              context.Context
+	header_                           http.Header
+}
+
+// SetSecurityPolicy: Sets the Google Cloud Armor security policy for
+// the specified instance. For more information, see Google Cloud Armor
+// Overview
+//
+//   - instance: Name of the Instance resource to which the security
+//     policy should be set. The name should conform to RFC1035.
+//   - project: Project ID for this request.
+//   - zone: Name of the zone scoping this request.
+func (r *InstancesService) SetSecurityPolicy(project string, zone string, instance string, instancessetsecuritypolicyrequest *InstancesSetSecurityPolicyRequest) *InstancesSetSecurityPolicyCall {
+	c := &InstancesSetSecurityPolicyCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.zone = zone
+	c.instance = instance
+	c.instancessetsecuritypolicyrequest = instancessetsecuritypolicyrequest
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional
+// request ID to identify requests. Specify a unique request ID so that
+// if you must retry your request, the server will know to ignore the
+// request if it has already been completed. For example, consider a
+// situation where you make an initial request and the request times
+// out. If you make the request again with the same request ID, the
+// server can check if original operation with the same request ID was
+// received, and if so, will ignore the second request. This prevents
+// clients from accidentally creating duplicate commitments. The request
+// ID must be a valid UUID with the exception that zero UUID is not
+// supported ( 00000000-0000-0000-0000-000000000000).
+func (c *InstancesSetSecurityPolicyCall) RequestId(requestId string) *InstancesSetSecurityPolicyCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse
+// for more information.
+func (c *InstancesSetSecurityPolicyCall) Fields(s ...googleapi.Field) *InstancesSetSecurityPolicyCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method. Any
+// pending HTTP request will be aborted if the provided context is
+// canceled.
+func (c *InstancesSetSecurityPolicyCall) Context(ctx context.Context) *InstancesSetSecurityPolicyCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns an http.Header that can be modified by the caller to
+// add HTTP headers to the request.
+func (c *InstancesSetSecurityPolicyCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *InstancesSetSecurityPolicyCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := make(http.Header)
+	reqHeaders.Set("x-goog-api-client", "gl-go/"+gensupport.GoVersion()+" gdcl/"+internal.Version)
+	for k, v := range c.header_ {
+		reqHeaders[k] = v
+	}
+	reqHeaders.Set("User-Agent", c.s.userAgent())
+	var body io.Reader = nil
+	body, err := googleapi.WithoutDataWrapper.JSONReader(c.instancessetsecuritypolicyrequest)
+	if err != nil {
+		return nil, err
+	}
+	reqHeaders.Set("Content-Type", "application/json")
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/zones/{zone}/instances/{instance}/setSecurityPolicy")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":  c.project,
+		"zone":     c.zone,
+		"instance": c.instance,
+	})
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.instances.setSecurityPolicy" call.
+// Exactly one of *Operation or error will be non-nil. Any non-2xx
+// status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at
+// all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified
+// to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *InstancesSetSecurityPolicyCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	if err := gensupport.DecodeResponse(target, res); err != nil {
+		return nil, err
+	}
+	return ret, nil
+	// {
+	//   "description": "Sets the Google Cloud Armor security policy for the specified instance. For more information, see Google Cloud Armor Overview",
+	//   "flatPath": "projects/{project}/zones/{zone}/instances/{instance}/setSecurityPolicy",
+	//   "httpMethod": "POST",
+	//   "id": "compute.instances.setSecurityPolicy",
+	//   "parameterOrder": [
+	//     "project",
+	//     "zone",
+	//     "instance"
+	//   ],
+	//   "parameters": {
+	//     "instance": {
+	//       "description": "Name of the Instance resource to which the security policy should be set. The name should conform to RFC1035.",
+	//       "location": "path",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "project": {
+	//       "description": "Project ID for this request.",
+	//       "location": "path",
+	//       "pattern": "(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "requestId": {
+	//       "description": "An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported ( 00000000-0000-0000-0000-000000000000).",
+	//       "location": "query",
+	//       "type": "string"
+	//     },
+	//     "zone": {
+	//       "description": "Name of the zone scoping this request.",
+	//       "location": "path",
+	//       "pattern": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?",
+	//       "required": true,
+	//       "type": "string"
+	//     }
+	//   },
+	//   "path": "projects/{project}/zones/{zone}/instances/{instance}/setSecurityPolicy",
+	//   "request": {
+	//     "$ref": "InstancesSetSecurityPolicyRequest"
+	//   },
+	//   "response": {
+	//     "$ref": "Operation"
+	//   },
+	//   "scopes": [
+	//     "https://www.googleapis.com/auth/cloud-platform",
+	//     "https://www.googleapis.com/auth/compute"
+	//   ]
+	// }
+
+}
+
 // method id "compute.instances.setServiceAccount":
 
 type InstancesSetServiceAccountCall struct {
@@ -140785,6 +141327,196 @@ func (c *RegionBackendServicesSetIamPolicyCall) Do(opts ...googleapi.CallOption)
 	//   },
 	//   "response": {
 	//     "$ref": "Policy"
+	//   },
+	//   "scopes": [
+	//     "https://www.googleapis.com/auth/cloud-platform",
+	//     "https://www.googleapis.com/auth/compute"
+	//   ]
+	// }
+
+}
+
+// method id "compute.regionBackendServices.setSecurityPolicy":
+
+type RegionBackendServicesSetSecurityPolicyCall struct {
+	s                       *Service
+	project                 string
+	region                  string
+	backendService          string
+	securitypolicyreference *SecurityPolicyReference
+	urlParams_              gensupport.URLParams
+	ctx_                    context.Context
+	header_                 http.Header
+}
+
+// SetSecurityPolicy: Sets the Google Cloud Armor security policy for
+// the specified backend service. For more information, see Google Cloud
+// Armor Overview
+//
+//   - backendService: Name of the BackendService resource to which the
+//     security policy should be set. The name should conform to RFC1035.
+//   - project: Project ID for this request.
+//   - region: Name of the region scoping this request.
+func (r *RegionBackendServicesService) SetSecurityPolicy(project string, region string, backendService string, securitypolicyreference *SecurityPolicyReference) *RegionBackendServicesSetSecurityPolicyCall {
+	c := &RegionBackendServicesSetSecurityPolicyCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.backendService = backendService
+	c.securitypolicyreference = securitypolicyreference
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional
+// request ID to identify requests. Specify a unique request ID so that
+// if you must retry your request, the server will know to ignore the
+// request if it has already been completed. For example, consider a
+// situation where you make an initial request and the request times
+// out. If you make the request again with the same request ID, the
+// server can check if original operation with the same request ID was
+// received, and if so, will ignore the second request. This prevents
+// clients from accidentally creating duplicate commitments. The request
+// ID must be a valid UUID with the exception that zero UUID is not
+// supported ( 00000000-0000-0000-0000-000000000000).
+func (c *RegionBackendServicesSetSecurityPolicyCall) RequestId(requestId string) *RegionBackendServicesSetSecurityPolicyCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse
+// for more information.
+func (c *RegionBackendServicesSetSecurityPolicyCall) Fields(s ...googleapi.Field) *RegionBackendServicesSetSecurityPolicyCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method. Any
+// pending HTTP request will be aborted if the provided context is
+// canceled.
+func (c *RegionBackendServicesSetSecurityPolicyCall) Context(ctx context.Context) *RegionBackendServicesSetSecurityPolicyCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns an http.Header that can be modified by the caller to
+// add HTTP headers to the request.
+func (c *RegionBackendServicesSetSecurityPolicyCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendServicesSetSecurityPolicyCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := make(http.Header)
+	reqHeaders.Set("x-goog-api-client", "gl-go/"+gensupport.GoVersion()+" gdcl/"+internal.Version)
+	for k, v := range c.header_ {
+		reqHeaders[k] = v
+	}
+	reqHeaders.Set("User-Agent", c.s.userAgent())
+	var body io.Reader = nil
+	body, err := googleapi.WithoutDataWrapper.JSONReader(c.securitypolicyreference)
+	if err != nil {
+		return nil, err
+	}
+	reqHeaders.Set("Content-Type", "application/json")
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendServices/{backendService}/setSecurityPolicy")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":        c.project,
+		"region":         c.region,
+		"backendService": c.backendService,
+	})
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendServices.setSecurityPolicy" call.
+// Exactly one of *Operation or error will be non-nil. Any non-2xx
+// status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at
+// all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified
+// to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *RegionBackendServicesSetSecurityPolicyCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	if err := gensupport.DecodeResponse(target, res); err != nil {
+		return nil, err
+	}
+	return ret, nil
+	// {
+	//   "description": "Sets the Google Cloud Armor security policy for the specified backend service. For more information, see Google Cloud Armor Overview",
+	//   "flatPath": "projects/{project}/regions/{region}/backendServices/{backendService}/setSecurityPolicy",
+	//   "httpMethod": "POST",
+	//   "id": "compute.regionBackendServices.setSecurityPolicy",
+	//   "parameterOrder": [
+	//     "project",
+	//     "region",
+	//     "backendService"
+	//   ],
+	//   "parameters": {
+	//     "backendService": {
+	//       "description": "Name of the BackendService resource to which the security policy should be set. The name should conform to RFC1035.",
+	//       "location": "path",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "project": {
+	//       "description": "Project ID for this request.",
+	//       "location": "path",
+	//       "pattern": "(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "region": {
+	//       "description": "Name of the region scoping this request.",
+	//       "location": "path",
+	//       "pattern": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "requestId": {
+	//       "description": "An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported ( 00000000-0000-0000-0000-000000000000).",
+	//       "location": "query",
+	//       "type": "string"
+	//     }
+	//   },
+	//   "path": "projects/{project}/regions/{region}/backendServices/{backendService}/setSecurityPolicy",
+	//   "request": {
+	//     "$ref": "SecurityPolicyReference"
+	//   },
+	//   "response": {
+	//     "$ref": "Operation"
 	//   },
 	//   "scopes": [
 	//     "https://www.googleapis.com/auth/cloud-platform",
@@ -191117,6 +191849,196 @@ func (c *TargetInstancesListCall) Pages(ctx context.Context, f func(*TargetInsta
 	}
 }
 
+// method id "compute.targetInstances.setSecurityPolicy":
+
+type TargetInstancesSetSecurityPolicyCall struct {
+	s                       *Service
+	project                 string
+	zone                    string
+	targetInstance          string
+	securitypolicyreference *SecurityPolicyReference
+	urlParams_              gensupport.URLParams
+	ctx_                    context.Context
+	header_                 http.Header
+}
+
+// SetSecurityPolicy: Sets the Google Cloud Armor security policy for
+// the specified target instance. For more information, see Google Cloud
+// Armor Overview
+//
+//   - project: Project ID for this request.
+//   - targetInstance: Name of the TargetInstance resource to which the
+//     security policy should be set. The name should conform to RFC1035.
+//   - zone: Name of the zone scoping this request.
+func (r *TargetInstancesService) SetSecurityPolicy(project string, zone string, targetInstance string, securitypolicyreference *SecurityPolicyReference) *TargetInstancesSetSecurityPolicyCall {
+	c := &TargetInstancesSetSecurityPolicyCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.zone = zone
+	c.targetInstance = targetInstance
+	c.securitypolicyreference = securitypolicyreference
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional
+// request ID to identify requests. Specify a unique request ID so that
+// if you must retry your request, the server will know to ignore the
+// request if it has already been completed. For example, consider a
+// situation where you make an initial request and the request times
+// out. If you make the request again with the same request ID, the
+// server can check if original operation with the same request ID was
+// received, and if so, will ignore the second request. This prevents
+// clients from accidentally creating duplicate commitments. The request
+// ID must be a valid UUID with the exception that zero UUID is not
+// supported ( 00000000-0000-0000-0000-000000000000).
+func (c *TargetInstancesSetSecurityPolicyCall) RequestId(requestId string) *TargetInstancesSetSecurityPolicyCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse
+// for more information.
+func (c *TargetInstancesSetSecurityPolicyCall) Fields(s ...googleapi.Field) *TargetInstancesSetSecurityPolicyCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method. Any
+// pending HTTP request will be aborted if the provided context is
+// canceled.
+func (c *TargetInstancesSetSecurityPolicyCall) Context(ctx context.Context) *TargetInstancesSetSecurityPolicyCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns an http.Header that can be modified by the caller to
+// add HTTP headers to the request.
+func (c *TargetInstancesSetSecurityPolicyCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *TargetInstancesSetSecurityPolicyCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := make(http.Header)
+	reqHeaders.Set("x-goog-api-client", "gl-go/"+gensupport.GoVersion()+" gdcl/"+internal.Version)
+	for k, v := range c.header_ {
+		reqHeaders[k] = v
+	}
+	reqHeaders.Set("User-Agent", c.s.userAgent())
+	var body io.Reader = nil
+	body, err := googleapi.WithoutDataWrapper.JSONReader(c.securitypolicyreference)
+	if err != nil {
+		return nil, err
+	}
+	reqHeaders.Set("Content-Type", "application/json")
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/zones/{zone}/targetInstances/{targetInstance}/setSecurityPolicy")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":        c.project,
+		"zone":           c.zone,
+		"targetInstance": c.targetInstance,
+	})
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.targetInstances.setSecurityPolicy" call.
+// Exactly one of *Operation or error will be non-nil. Any non-2xx
+// status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at
+// all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified
+// to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *TargetInstancesSetSecurityPolicyCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	if err := gensupport.DecodeResponse(target, res); err != nil {
+		return nil, err
+	}
+	return ret, nil
+	// {
+	//   "description": "Sets the Google Cloud Armor security policy for the specified target instance. For more information, see Google Cloud Armor Overview",
+	//   "flatPath": "projects/{project}/zones/{zone}/targetInstances/{targetInstance}/setSecurityPolicy",
+	//   "httpMethod": "POST",
+	//   "id": "compute.targetInstances.setSecurityPolicy",
+	//   "parameterOrder": [
+	//     "project",
+	//     "zone",
+	//     "targetInstance"
+	//   ],
+	//   "parameters": {
+	//     "project": {
+	//       "description": "Project ID for this request.",
+	//       "location": "path",
+	//       "pattern": "(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "requestId": {
+	//       "description": "An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported ( 00000000-0000-0000-0000-000000000000).",
+	//       "location": "query",
+	//       "type": "string"
+	//     },
+	//     "targetInstance": {
+	//       "description": "Name of the TargetInstance resource to which the security policy should be set. The name should conform to RFC1035.",
+	//       "location": "path",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "zone": {
+	//       "description": "Name of the zone scoping this request.",
+	//       "location": "path",
+	//       "pattern": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?",
+	//       "required": true,
+	//       "type": "string"
+	//     }
+	//   },
+	//   "path": "projects/{project}/zones/{zone}/targetInstances/{targetInstance}/setSecurityPolicy",
+	//   "request": {
+	//     "$ref": "SecurityPolicyReference"
+	//   },
+	//   "response": {
+	//     "$ref": "Operation"
+	//   },
+	//   "scopes": [
+	//     "https://www.googleapis.com/auth/cloud-platform",
+	//     "https://www.googleapis.com/auth/compute"
+	//   ]
+	// }
+
+}
+
 // method id "compute.targetPools.addHealthCheck":
 
 type TargetPoolsAddHealthCheckCall struct {
@@ -193346,6 +194268,196 @@ func (c *TargetPoolsSetBackupCall) Do(opts ...googleapi.CallOption) (*Operation,
 	//   "path": "projects/{project}/regions/{region}/targetPools/{targetPool}/setBackup",
 	//   "request": {
 	//     "$ref": "TargetReference"
+	//   },
+	//   "response": {
+	//     "$ref": "Operation"
+	//   },
+	//   "scopes": [
+	//     "https://www.googleapis.com/auth/cloud-platform",
+	//     "https://www.googleapis.com/auth/compute"
+	//   ]
+	// }
+
+}
+
+// method id "compute.targetPools.setSecurityPolicy":
+
+type TargetPoolsSetSecurityPolicyCall struct {
+	s                       *Service
+	project                 string
+	region                  string
+	targetPool              string
+	securitypolicyreference *SecurityPolicyReference
+	urlParams_              gensupport.URLParams
+	ctx_                    context.Context
+	header_                 http.Header
+}
+
+// SetSecurityPolicy: Sets the Google Cloud Armor security policy for
+// the specified target pool. For more information, see Google Cloud
+// Armor Overview
+//
+//   - project: Project ID for this request.
+//   - region: Name of the region scoping this request.
+//   - targetPool: Name of the TargetPool resource to which the security
+//     policy should be set. The name should conform to RFC1035.
+func (r *TargetPoolsService) SetSecurityPolicy(project string, region string, targetPool string, securitypolicyreference *SecurityPolicyReference) *TargetPoolsSetSecurityPolicyCall {
+	c := &TargetPoolsSetSecurityPolicyCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.targetPool = targetPool
+	c.securitypolicyreference = securitypolicyreference
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional
+// request ID to identify requests. Specify a unique request ID so that
+// if you must retry your request, the server will know to ignore the
+// request if it has already been completed. For example, consider a
+// situation where you make an initial request and the request times
+// out. If you make the request again with the same request ID, the
+// server can check if original operation with the same request ID was
+// received, and if so, will ignore the second request. This prevents
+// clients from accidentally creating duplicate commitments. The request
+// ID must be a valid UUID with the exception that zero UUID is not
+// supported ( 00000000-0000-0000-0000-000000000000).
+func (c *TargetPoolsSetSecurityPolicyCall) RequestId(requestId string) *TargetPoolsSetSecurityPolicyCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse
+// for more information.
+func (c *TargetPoolsSetSecurityPolicyCall) Fields(s ...googleapi.Field) *TargetPoolsSetSecurityPolicyCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method. Any
+// pending HTTP request will be aborted if the provided context is
+// canceled.
+func (c *TargetPoolsSetSecurityPolicyCall) Context(ctx context.Context) *TargetPoolsSetSecurityPolicyCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns an http.Header that can be modified by the caller to
+// add HTTP headers to the request.
+func (c *TargetPoolsSetSecurityPolicyCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *TargetPoolsSetSecurityPolicyCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := make(http.Header)
+	reqHeaders.Set("x-goog-api-client", "gl-go/"+gensupport.GoVersion()+" gdcl/"+internal.Version)
+	for k, v := range c.header_ {
+		reqHeaders[k] = v
+	}
+	reqHeaders.Set("User-Agent", c.s.userAgent())
+	var body io.Reader = nil
+	body, err := googleapi.WithoutDataWrapper.JSONReader(c.securitypolicyreference)
+	if err != nil {
+		return nil, err
+	}
+	reqHeaders.Set("Content-Type", "application/json")
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/targetPools/{targetPool}/setSecurityPolicy")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":    c.project,
+		"region":     c.region,
+		"targetPool": c.targetPool,
+	})
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.targetPools.setSecurityPolicy" call.
+// Exactly one of *Operation or error will be non-nil. Any non-2xx
+// status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at
+// all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified
+// to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *TargetPoolsSetSecurityPolicyCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	if err := gensupport.DecodeResponse(target, res); err != nil {
+		return nil, err
+	}
+	return ret, nil
+	// {
+	//   "description": "Sets the Google Cloud Armor security policy for the specified target pool. For more information, see Google Cloud Armor Overview",
+	//   "flatPath": "projects/{project}/regions/{region}/targetPools/{targetPool}/setSecurityPolicy",
+	//   "httpMethod": "POST",
+	//   "id": "compute.targetPools.setSecurityPolicy",
+	//   "parameterOrder": [
+	//     "project",
+	//     "region",
+	//     "targetPool"
+	//   ],
+	//   "parameters": {
+	//     "project": {
+	//       "description": "Project ID for this request.",
+	//       "location": "path",
+	//       "pattern": "(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "region": {
+	//       "description": "Name of the region scoping this request.",
+	//       "location": "path",
+	//       "pattern": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?",
+	//       "required": true,
+	//       "type": "string"
+	//     },
+	//     "requestId": {
+	//       "description": "An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported ( 00000000-0000-0000-0000-000000000000).",
+	//       "location": "query",
+	//       "type": "string"
+	//     },
+	//     "targetPool": {
+	//       "description": "Name of the TargetPool resource to which the security policy should be set. The name should conform to RFC1035.",
+	//       "location": "path",
+	//       "required": true,
+	//       "type": "string"
+	//     }
+	//   },
+	//   "path": "projects/{project}/regions/{region}/targetPools/{targetPool}/setSecurityPolicy",
+	//   "request": {
+	//     "$ref": "SecurityPolicyReference"
 	//   },
 	//   "response": {
 	//     "$ref": "Operation"
