@@ -13366,14 +13366,19 @@ type ForwardingRule struct {
 	//   "UDP"
 	IPProtocol string `json:"IPProtocol,omitempty"`
 
-	// AllPorts: This field can only be used: - If IPProtocol is one of TCP,
-	// UDP, or SCTP. - By internal TCP/UDP load balancers, backend
-	// service-based network load balancers, and internal and external
-	// protocol forwarding. Set this field to true to allow packets
+	// AllPorts: The ports, portRange, and allPorts fields are mutually
+	// exclusive. Only packets addressed to ports in the specified range
+	// will be forwarded to the backends configured with this forwarding
+	// rule. The allPorts field has the following limitations: - It requires
+	// that the forwarding rule IPProtocol be TCP, UDP, SCTP, or L3_DEFAULT.
+	// - It's applicable only to the following products: internal
+	// passthrough Network Load Balancers, backend service-based external
+	// passthrough Network Load Balancers, and internal and external
+	// protocol forwarding. - Set this field to true to allow packets
 	// addressed to any port or packets lacking destination port information
 	// (for example, UDP fragments after the first fragment) to be forwarded
-	// to the backends configured with this forwarding rule. The ports,
-	// port_range, and allPorts fields are mutually exclusive.
+	// to the backends configured with this forwarding rule. The L3_DEFAULT
+	// protocol requires allPorts be set to true.
 	AllPorts bool `json:"allPorts,omitempty"`
 
 	// AllowGlobalAccess: This field is used along with the backend_service
@@ -13540,37 +13545,39 @@ type ForwardingRule struct {
 	// is not mutable.
 	NoAutomateDnsZone bool `json:"noAutomateDnsZone,omitempty"`
 
-	// PortRange: This field can only be used: - If IPProtocol is one of
-	// TCP, UDP, or SCTP. - By backend service-based network load balancers,
-	// target pool-based network load balancers, internal proxy load
-	// balancers, external proxy load balancers, Traffic Director, external
-	// protocol forwarding, and Classic VPN. Some products have restrictions
-	// on what ports can be used. See port specifications for details. Only
-	// packets addressed to ports in the specified range will be forwarded
-	// to the backends configured with this forwarding rule. The ports,
-	// port_range, and allPorts fields are mutually exclusive. For external
-	// forwarding rules, two or more forwarding rules cannot use the same
-	// [IPAddress, IPProtocol] pair, and cannot have overlapping portRanges.
-	// For internal forwarding rules within the same VPC network, two or
+	// PortRange: The ports, portRange, and allPorts fields are mutually
+	// exclusive. Only packets addressed to ports in the specified range
+	// will be forwarded to the backends configured with this forwarding
+	// rule. The portRange field has the following limitations: - It
+	// requires that the forwarding rule IPProtocol be TCP, UDP, or SCTP,
+	// and - It's applicable only to the following products: external
+	// passthrough Network Load Balancers, internal and external proxy
+	// Network Load Balancers, internal and external Application Load
+	// Balancers, external protocol forwarding, and Classic VPN. - Some
+	// products have restrictions on what ports can be used. See port
+	// specifications for details. For external forwarding rules, two or
 	// more forwarding rules cannot use the same [IPAddress, IPProtocol]
-	// pair, and cannot have overlapping portRanges. @pattern:
-	// \\d+(?:-\\d+)?
+	// pair, and cannot have overlapping portRanges. For internal forwarding
+	// rules within the same VPC network, two or more forwarding rules
+	// cannot use the same [IPAddress, IPProtocol] pair, and cannot have
+	// overlapping portRanges. @pattern: \\d+(?:-\\d+)?
 	PortRange string `json:"portRange,omitempty"`
 
-	// Ports: This field can only be used: - If IPProtocol is one of TCP,
-	// UDP, or SCTP. - By internal TCP/UDP load balancers, backend
-	// service-based network load balancers, and internal protocol
-	// forwarding. You can specify a list of up to five ports by number,
-	// separated by commas. The ports can be contiguous or discontiguous.
-	// Only packets addressed to these ports will be forwarded to the
-	// backends configured with this forwarding rule. For external
-	// forwarding rules, two or more forwarding rules cannot use the same
-	// [IPAddress, IPProtocol] pair, and cannot share any values defined in
-	// ports. For internal forwarding rules within the same VPC network, two
-	// or more forwarding rules cannot use the same [IPAddress, IPProtocol]
-	// pair, and cannot share any values defined in ports. The ports,
-	// port_range, and allPorts fields are mutually exclusive. @pattern:
-	// \\d+(?:-\\d+)?
+	// Ports: The ports, portRange, and allPorts fields are mutually
+	// exclusive. Only packets addressed to ports in the specified range
+	// will be forwarded to the backends configured with this forwarding
+	// rule. The ports field has the following limitations: - It requires
+	// that the forwarding rule IPProtocol be TCP, UDP, or SCTP, and - It's
+	// applicable only to the following products: internal passthrough
+	// Network Load Balancers, backend service-based external passthrough
+	// Network Load Balancers, and internal protocol forwarding. - You can
+	// specify a list of up to five ports by number, separated by commas.
+	// The ports can be contiguous or discontiguous. For external forwarding
+	// rules, two or more forwarding rules cannot use the same [IPAddress,
+	// IPProtocol] pair if they share at least one port number. For internal
+	// forwarding rules within the same VPC network, two or more forwarding
+	// rules cannot use the same [IPAddress, IPProtocol] pair if they share
+	// at least one port number. @pattern: \\d+(?:-\\d+)?
 	Ports []string `json:"ports,omitempty"`
 
 	// PscConnectionId: [Output Only] The PSC connection id of the PSC
@@ -43855,6 +43862,8 @@ type ResourceStatus struct {
 	// is running.
 	PhysicalHost string `json:"physicalHost,omitempty"`
 
+	UpcomingMaintenance *UpcomingMaintenance `json:"upcomingMaintenance,omitempty"`
+
 	// ForceSendFields is a list of field names (e.g. "PhysicalHost") to
 	// unconditionally include in API requests. By default, fields with
 	// empty or default values are omitted from API requests. However, any
@@ -45501,6 +45510,14 @@ type RouterNat struct {
 	// connections. Defaults to 30s if not set.
 	TcpTransitoryIdleTimeoutSec int64 `json:"tcpTransitoryIdleTimeoutSec,omitempty"`
 
+	// Type: Indicates whether this NAT is used for public or private IP
+	// translation. If unspecified, it defaults to PUBLIC.
+	//
+	// Possible values:
+	//   "PRIVATE" - NAT used for private IP translation.
+	//   "PUBLIC" - NAT used for public IP translation. This is the default.
+	Type string `json:"type,omitempty"`
+
 	// UdpIdleTimeoutSec: Timeout (in seconds) for UDP connections. Defaults
 	// to 30s if not set.
 	UdpIdleTimeoutSec int64 `json:"udpIdleTimeoutSec,omitempty"`
@@ -45625,11 +45642,22 @@ type RouterNatRuleAction struct {
 	// addresses assigned to the project. This field is used for public NAT.
 	SourceNatActiveIps []string `json:"sourceNatActiveIps,omitempty"`
 
+	// SourceNatActiveRanges: A list of URLs of the subnetworks used as
+	// source ranges for this NAT Rule. These subnetworks must have purpose
+	// set to PRIVATE_NAT. This field is used for private NAT.
+	SourceNatActiveRanges []string `json:"sourceNatActiveRanges,omitempty"`
+
 	// SourceNatDrainIps: A list of URLs of the IP resources to be drained.
 	// These IPs must be valid static external IPs that have been assigned
 	// to the NAT. These IPs should be used for updating/patching a NAT rule
 	// only. This field is used for public NAT.
 	SourceNatDrainIps []string `json:"sourceNatDrainIps,omitempty"`
+
+	// SourceNatDrainRanges: A list of URLs of subnetworks representing
+	// source ranges to be drained. This is only supported on patch/update,
+	// and these subnetworks must have previously been used as active ranges
+	// in this NAT Rule. This field is used for private NAT.
+	SourceNatDrainRanges []string `json:"sourceNatDrainRanges,omitempty"`
 
 	// ForceSendFields is a list of field names (e.g. "SourceNatActiveIps")
 	// to unconditionally include in API requests. By default, fields with
@@ -47411,12 +47439,17 @@ type SecurityPolicyAdvancedOptionsConfig struct {
 	// Possible values:
 	//   "DISABLED"
 	//   "STANDARD"
+	//   "STANDARD_WITH_GRAPHQL"
 	JsonParsing string `json:"jsonParsing,omitempty"`
 
 	// Possible values:
 	//   "NORMAL"
 	//   "VERBOSE"
 	LogLevel string `json:"logLevel,omitempty"`
+
+	// UserIpRequestHeaders: An optional list of case-insensitive request
+	// header names to use for resolving the callers client IP address.
+	UserIpRequestHeaders []string `json:"userIpRequestHeaders,omitempty"`
 
 	// ForceSendFields is a list of field names (e.g. "JsonCustomConfig") to
 	// unconditionally include in API requests. By default, fields with
@@ -49850,6 +49883,12 @@ type Snapshot struct {
 	// DownloadBytes: [Output Only] Number of bytes downloaded to restore a
 	// snapshot to a disk.
 	DownloadBytes int64 `json:"downloadBytes,omitempty,string"`
+
+	// GuestOsFeatures: [Output Only] A list of features to enable on the
+	// guest operating system. Applicable only for bootable images. Read
+	// Enabling guest operating system features to see a list of available
+	// options.
+	GuestOsFeatures []*GuestOsFeature `json:"guestOsFeatures,omitempty"`
 
 	// Id: [Output Only] The unique identifier for the resource. This
 	// identifier is defined by the server.
@@ -52431,6 +52470,8 @@ type Subnetwork struct {
 	//   "INTERNAL_HTTPS_LOAD_BALANCER" - Subnet reserved for Internal
 	// HTTP(S) Load Balancing.
 	//   "PRIVATE" - Regular user created or automatically created subnet.
+	//   "PRIVATE_NAT" - Subnetwork used as source range for Private NAT
+	// Gateways.
 	//   "PRIVATE_RFC_1918" - Regular user created or automatically created
 	// subnet.
 	//   "PRIVATE_SERVICE_CONNECT" - Subnetworks created for Private Service
@@ -58548,6 +58589,63 @@ func (s *Uint128) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
 }
 
+// UpcomingMaintenance: Upcoming Maintenance notification information.
+type UpcomingMaintenance struct {
+	// CanReschedule: Indicates if the maintenance can be customer
+	// triggered.
+	CanReschedule bool `json:"canReschedule,omitempty"`
+
+	// LatestWindowStartTime: The latest time for the planned maintenance
+	// window to start. This timestamp value is in RFC3339 text format.
+	LatestWindowStartTime string `json:"latestWindowStartTime,omitempty"`
+
+	// Possible values:
+	//   "ONGOING" - There is ongoing maintenance on this VM.
+	//   "PENDING" - There is pending maintenance.
+	//   "UNKNOWN" - Unknown maintenance status. Do not use this value.
+	MaintenanceStatus string `json:"maintenanceStatus,omitempty"`
+
+	// Type: Defines the type of maintenance.
+	//
+	// Possible values:
+	//   "SCHEDULED" - Scheduled maintenance (e.g. maintenance after uptime
+	// guarantee is complete).
+	//   "UNKNOWN_TYPE" - No type specified. Do not use this value.
+	//   "UNSCHEDULED" - Unscheduled maintenance (e.g. emergency maintenance
+	// during uptime guarantee).
+	Type string `json:"type,omitempty"`
+
+	// WindowEndTime: The time by which the maintenance disruption will be
+	// completed. This timestamp value is in RFC3339 text format.
+	WindowEndTime string `json:"windowEndTime,omitempty"`
+
+	// WindowStartTime: The current start time of the maintenance window.
+	// This timestamp value is in RFC3339 text format.
+	WindowStartTime string `json:"windowStartTime,omitempty"`
+
+	// ForceSendFields is a list of field names (e.g. "CanReschedule") to
+	// unconditionally include in API requests. By default, fields with
+	// empty or default values are omitted from API requests. However, any
+	// non-pointer, non-interface field appearing in ForceSendFields will be
+	// sent to the server regardless of whether the field is empty or not.
+	// This may be used to include empty fields in Patch requests.
+	ForceSendFields []string `json:"-"`
+
+	// NullFields is a list of field names (e.g. "CanReschedule") to include
+	// in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. However, any field with
+	// an empty value appearing in NullFields will be sent to the server as
+	// null. It is an error if a field in this list has a non-empty value.
+	// This may be used to include null fields in Patch requests.
+	NullFields []string `json:"-"`
+}
+
+func (s *UpcomingMaintenance) MarshalJSON() ([]byte, error) {
+	type NoMethod UpcomingMaintenance
+	raw := NoMethod(*s)
+	return gensupport.MarshalJSON(raw, s.ForceSendFields, s.NullFields)
+}
+
 // UrlMap: Represents a URL Map resource. Compute Engine has two URL Map
 // resources: * Global (/compute/docs/reference/rest/v1/urlMaps) *
 // Regional (/compute/docs/reference/rest/v1/regionUrlMaps) A URL map
@@ -59599,6 +59697,8 @@ type UsableSubnetwork struct {
 	//   "INTERNAL_HTTPS_LOAD_BALANCER" - Subnet reserved for Internal
 	// HTTP(S) Load Balancing.
 	//   "PRIVATE" - Regular user created or automatically created subnet.
+	//   "PRIVATE_NAT" - Subnetwork used as source range for Private NAT
+	// Gateways.
 	//   "PRIVATE_RFC_1918" - Regular user created or automatically created
 	// subnet.
 	//   "PRIVATE_SERVICE_CONNECT" - Subnetworks created for Private Service
