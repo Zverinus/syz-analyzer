@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"github.com/google/syzkaller/pkg/log"
@@ -9,6 +10,7 @@ import (
 	"github.com/google/syzkaller/pkg/tool"
 	"github.com/google/syzkaller/prog"
 	_ "github.com/google/syzkaller/sys"
+	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
 	"github.com/google/syzkaller/vm"
 	"io"
 	"os"
@@ -26,12 +28,13 @@ type Analyzer struct {
 	pools       map[int]*PoolInfo
 	server      *RPCServer
 	programs    []*prog.Prog
-	port        int
+	addr        string
 	runnerBin   string
 	executorBin string
 	vmStopChan  chan bool
 	statistics  *Statistics
 	wgFinish    sync.WaitGroup
+	tasksQueue  *TasksQueue
 }
 
 func main() {
@@ -43,7 +46,7 @@ func start() {
 	flag.Var(&configs, "configs", "list of configuration files for kernels divided by comma")
 	flagDebug := flag.Bool("debug", false, "print debug info from virtual machines")
 	flagStats := flag.String("stats", "", "where stats will be written after execution, default stdout")
-	flagRepeats := flag.Int("repeat", 1000, "how many times will we run each reproducer")
+	flagRepeats := flag.Int("repeat", 1000, "how many times reproducers will be run on each virtual machine")
 	flag.Parse()
 
 	if len(configs) == 0 {
@@ -58,7 +61,6 @@ func start() {
 	}
 
 	pools := make(map[int]*PoolInfo)
-	analyzer := &Analyzer{}
 	for idx, config := range configs {
 		var err error
 		pool := &PoolInfo{}
@@ -72,56 +74,46 @@ func start() {
 		}
 		pools[idx] = pool
 	}
-	analyzer.pools = pools
-	log.Logf(0, "pools size: %d\n", len(pools))
 
-	analyzer.wgFinish.Add(1)
+	config := pools[0].config
 
-	config := analyzer.pools[0].config
+	addr := config.RPC
 
-	analyzer.programs = loadPrograms(config.Target, flag.Args())
-
-	server, err := createRPCServer(config.RPC, analyzer)
-
-	if err != nil {
-		log.Fatalf("%v", err)
-	}
-	analyzer.server = server
-
-	analyzer.initializeTasks(*flagRepeats)
+	programs := loadPrograms(config.Target, flag.Args())
 
 	exe := config.SysTarget.ExeExtension
 	runnerBin := filepath.Join(config.Syzkaller, "bin", config.Target.OS+"_"+config.Target.Arch, "syz-runner"+exe)
 	if !osutil.IsExist(runnerBin) {
 		log.Fatalf("bad syzkaller config: can't find %v", runnerBin)
 	}
-	analyzer.runnerBin = runnerBin
 
 	executorBin := config.ExecutorBin
 	if !osutil.IsExist(runnerBin) {
 		log.Fatalf("bad syzkaller config: can't find %v", executorBin)
 	}
-	analyzer.executorBin = executorBin
 
-	var sw io.Writer
-	if *flagStats == "" {
-		sw = os.Stdout
-	} else {
-		currentDir, err := filepath.Abs(filepath.Dir(os.Args[0]))
-		if err != nil {
-			log.Fatalf("failed to create stats file: %v", err)
-		}
-		file := filepath.Join(currentDir, *flagStats)
-		sw, err = os.Create(file)
-		if err != nil {
-			log.Fatalf("failed to create stats file: %v", err)
-		}
+	analyzer := &Analyzer{
+		pools:       pools,
+		programs:    programs,
+		addr:        addr,
+		runnerBin:   runnerBin,
+		executorBin: executorBin,
+		tasksQueue:  &TasksQueue{queue: make(map[int][]int)},
 	}
-	analyzer.statistics = initStatistics(len(pools), sw)
-	analyzer.onInterruptListener()
+
+	analyzer.initializeTasks(*flagRepeats)
+
+	server, err := createRPCServer(analyzer)
+	if err != nil {
+		log.Fatalf("%v", err)
+	}
+	analyzer.server = server
+
+	analyzer.initializeStatistics(flagStats)
 
 	analyzer.initializeInstances()
 
+	analyzer.wgFinish.Add(1)
 	analyzer.wgFinish.Wait()
 
 	analyzer.statistics.printStatistics()
@@ -137,6 +129,25 @@ func (analyzer *Analyzer) onInterruptListener() {
 
 		analyzer.statistics.printStatistics()
 	}()
+}
+
+func (analyzer *Analyzer) initializeStatistics(flagStats *string) {
+	var sw io.Writer
+	if *flagStats == "" {
+		sw = os.Stdout
+	} else {
+		currentDir, err := filepath.Abs(filepath.Dir(os.Args[0]))
+		if err != nil {
+			log.Fatalf("failed to create stats file: %v", err)
+		}
+		file := filepath.Join(currentDir, *flagStats)
+		sw, err = os.Create(file)
+		if err != nil {
+			log.Fatalf("failed to create stats file: %v", err)
+		}
+	}
+	analyzer.statistics = initStatistics(len(analyzer.pools), sw)
+	analyzer.onInterruptListener()
 }
 
 func (analyzer *Analyzer) initializeInstances() {
@@ -188,8 +199,8 @@ func (analyzer *Analyzer) initializeTasks(repeat int) {
 
 func (analyzer *Analyzer) addTasks(vmID int, programs []*prog.Prog, repeat int) {
 	for i := 0; i < repeat; i++ {
-		for programID, _ := range programs {
-			analyzer.server.tasksQueue.push(vmID, programID)
+		for programID := range programs {
+			analyzer.tasksQueue.push(vmID, programID)
 		}
 	}
 }
@@ -207,4 +218,26 @@ func loadPrograms(target *prog.Target, files []string) []*prog.Prog {
 	}
 	log.Logf(0, "number of loaded programs: %d", len(progs))
 	return progs
+}
+
+func (analyzer *Analyzer) addProgramResult(args *syz_analyzer.ProgramArgs) {
+	if args.TaskID != -1 {
+		analyzer.statistics.addResult(args)
+	}
+}
+
+func (analyzer *Analyzer) getNextProgram(vmID int) (int64, []byte, error) {
+	if analyzer.tasksQueue.isEmpty(vmID) {
+		if analyzer.tasksQueue.isFinished() {
+			defer analyzer.wgFinish.Done()
+		}
+		err := errors.New("there are no more tasks for this vm")
+		return -1, nil, err
+	}
+	nextProgramID, err := analyzer.tasksQueue.getAndPop(vmID)
+	if err != nil {
+		return -1, nil, err
+	}
+	nextProgram := analyzer.programs[nextProgramID].Serialize()
+	return int64(nextProgramID), nextProgram, err
 }

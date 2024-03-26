@@ -72,7 +72,7 @@ func (stats *Statistics) printStatistics() {
 
 				fmt.Fprintf(stats.statsWrite, "		In pool %d: %d times\n", id, pool)
 			}
-			fmt.Fprintf(stats.statsWrite, "	Error: %s\n", output)
+			fmt.Fprintf(stats.statsWrite, "	Error: \n%s\n", output)
 		}
 	}
 	fmt.Fprintf(stats.statsWrite, "------------------------------------\n")

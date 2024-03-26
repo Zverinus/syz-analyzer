@@ -8,20 +8,16 @@ import (
 )
 
 type RPCServer struct {
-	analyzer   *Analyzer
-	port       int
-	tasksQueue *TasksQueue
-	mu         sync.Mutex
+	analyzer *Analyzer
+	port     int
+	mu       sync.Mutex
 }
 
-func createRPCServer(addr string, analyzer *Analyzer) (*RPCServer, error) {
-	tasksQueue := &TasksQueue{queue: make(map[int][]int)}
-
+func createRPCServer(analyzer *Analyzer) (*RPCServer, error) {
 	server := &RPCServer{
-		analyzer:   analyzer,
-		tasksQueue: tasksQueue,
+		analyzer: analyzer,
 	}
-	rpc, err := rpctype.NewRPCServer(addr, "Analyzer", server)
+	rpc, err := rpctype.NewRPCServer(analyzer.addr, "Analyzer", server)
 	if err != nil {
 		return nil, err
 	}
@@ -35,26 +31,16 @@ func (server *RPCServer) NextProgram(args *syz_analyzer.ProgramArgs, res *syz_an
 	server.mu.Lock()
 	defer server.mu.Unlock()
 
-	if args.TaskID != -1 {
-		server.analyzer.statistics.addResult(args)
-	}
+	server.analyzer.addProgramResult(args)
 
-	if server.tasksQueue.isEmpty(vmKey(args.Pool, args.VM)) {
-		if server.tasksQueue.isFinished() {
-			defer server.analyzer.wgFinish.Done()
-		}
-		return nil
-	}
-	nextProgramID, err := server.tasksQueue.getAndPop(vmKey(args.Pool, args.VM))
+	nextProgramID, nextProgram, err := server.analyzer.getNextProgram(vmKey(args.Pool, args.VM))
 
 	if err != nil {
 		return err
 	}
 
-	if nextProgramID < len(server.analyzer.programs) {
-		res.ID = int64(nextProgramID)
-		res.Prog = server.analyzer.programs[nextProgramID].Serialize()
-	}
+	res.ID = nextProgramID
+	res.Prog = nextProgram
 
 	return nil
 }
