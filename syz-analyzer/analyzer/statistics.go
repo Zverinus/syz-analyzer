@@ -52,13 +52,17 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 }
 
 func (stats *Statistics) printStatistics() {
+	total := 0
+	successful := 0
 	for taskId := range stats.total {
+		total += stats.total[taskId]
+		successful += stats.successful[taskId]
 		fmt.Fprintf(stats.statsWrite, "------------------------------------\n")
 		fmt.Fprintf(stats.statsWrite, "Statistics of task number %d\n", taskId)
 		fmt.Fprintf(stats.statsWrite, "Total runs: %d\n", stats.total[taskId])
 		fmt.Fprintf(stats.statsWrite, "Successful runs: %d\n", stats.successful[taskId])
 		fmt.Fprintf(stats.statsWrite, "Error runs: %d\n", stats.total[taskId]-stats.successful[taskId])
-		fmt.Fprintf(stats.statsWrite, "Percentage of successful runs: %f%%\n", float64(stats.successful[taskId]*100)/float64(stats.total[taskId]))
+		fmt.Fprintf(stats.statsWrite, "Percentage of successful runs: %.2f%%\n", float64(stats.successful[taskId]*100)/float64(stats.total[taskId]))
 		if stats.results[taskId] == nil {
 			continue
 		}
@@ -73,6 +77,30 @@ func (stats *Statistics) printStatistics() {
 				fmt.Fprintf(stats.statsWrite, "		In pool %d: %d times\n", id, pool)
 			}
 			fmt.Fprintf(stats.statsWrite, "	Error: \n%s\n", output)
+		}
+	}
+	fmt.Fprintf(stats.statsWrite, "------------------------------------\n")
+	fmt.Fprintf(stats.statsWrite, "Statistics summary\n")
+	fmt.Fprintf(stats.statsWrite, "Total runs: %d\n", total)
+	fmt.Fprintf(stats.statsWrite, "Successful runs: %d\n", successful)
+	fmt.Fprintf(stats.statsWrite, "Error runs: %d\n", total-successful)
+	fmt.Fprintf(stats.statsWrite, "Percentage of successful runs: %.2f%%\n", float64(successful*100)/float64(total))
+	if total == successful {
+		return
+	}
+	fmt.Fprintf(stats.statsWrite, "Errors while executing:\n")
+	for taskId, result := range stats.results {
+		fmt.Fprintf(stats.statsWrite, "	Errors for task number %d\n", taskId)
+		for output, res := range result {
+			fmt.Fprintf(stats.statsWrite, "		This error occurs: %d times\n", res.count)
+			for id, pool := range res.pool {
+				if pool == 0 {
+					continue
+				}
+
+				fmt.Fprintf(stats.statsWrite, "			In pool %d: %d times\n", id, pool)
+			}
+			fmt.Fprintf(stats.statsWrite, "		Error: \n%s\n", output)
 		}
 	}
 	fmt.Fprintf(stats.statsWrite, "------------------------------------\n")
