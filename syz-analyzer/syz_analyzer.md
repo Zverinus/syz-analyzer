@@ -17,6 +17,5 @@ Start `syz-analyzer` as:
 ```
 `syz-analyzer` also has some flags:
 * debug - print debug info from virtual machines (default: false).
-* repeat - determmines how many times eache reproducer will be run (default: 1000).
-
-The results will be printed to `stdout`.
+* repeat - determines how many times each reproducer will be run (default: 1000).
+* stats - where stats will be written after execution (default: `stdout`)
