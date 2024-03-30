@@ -3,7 +3,7 @@
 After cloning the repository (see how[here](/docs/linux/setup.md#go-and-syzkaller)), build the tool as:
 
 ```
-make syz-analyzer
+make syz-analyzer executor
 ```
 
 To start using the tool, separate configuration files need to be created for
@@ -16,6 +16,8 @@ Start `syz-analyzer` as:
 ./bin/linux_amd64/syz-analyze -configs=kernel0.cfg,kernel1.cfg repro0.syz repro1.syz
 ```
 `syz-analyzer` also has some flags:
+* configs - list of paths to virtual machines config files, can't be empty
 * debug - print debug info from virtual machines (default: false).
 * repeat - determines how many times reproducers will be run on each virtual machine(default: 1000).
 * stats - where stats will be written after execution (default: `stdout`).
+* data - load data from previous analysis. Path to json file (default: empty) 
