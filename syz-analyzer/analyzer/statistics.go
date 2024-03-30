@@ -9,20 +9,6 @@ import (
 	"sync"
 )
 
-//type Statistics struct {
-//	total      map[int64]int
-//	successful map[int64]int
-//	results    map[int64]map[string]*ExecResult
-//	programs   []string
-//	statsWrite io.Writer
-//	pools      int
-//}
-//
-//type ExecResult struct {
-//	pools []int
-//	count int
-//}
-
 type Statistics struct {
 	totalRuns      int
 	successfulRuns int
@@ -41,7 +27,6 @@ type Result struct {
 	errorRuns      int
 	errors         map[string]*ErrorInfo
 }
-
 type ErrorInfo struct {
 	error string
 	pools []int

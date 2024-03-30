@@ -38,10 +38,6 @@ type Analyzer struct {
 }
 
 func main() {
-	start()
-}
-
-func start() {
 	var configs tool.CfgsFlag
 	flag.Var(&configs, "configs", "list of configuration files for kernels divided by comma")
 	flagDebug := flag.Bool("debug", false, "print debug info from virtual machines")
