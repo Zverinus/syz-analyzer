@@ -1,30 +1,56 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/base64"
 	"fmt"
 	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
 	"io"
+	"sync"
 )
 
+//type Statistics struct {
+//	total      map[int64]int
+//	successful map[int64]int
+//	results    map[int64]map[string]*ExecResult
+//	programs   []string
+//	statsWrite io.Writer
+//	pools      int
+//}
+//
+//type ExecResult struct {
+//	pools []int
+//	count int
+//}
+
 type Statistics struct {
-	total      map[int64]int
-	successful map[int64]int
-	results    map[int64]map[string]*ExecResult
-	programs   []string
-	statsWrite io.Writer
-	pools      int
+	totalRuns      int
+	successfulRuns int
+	errorRuns      int
+	programs       []string
+	results        map[string]*Result
+	statsWrite     io.Writer
+	pools          int
+	mu             sync.Mutex
 }
 
-type ExecResult struct {
+type Result struct {
+	program        string
+	totalRuns      int
+	successfulRuns int
+	errorRuns      int
+	errors         map[string]*ErrorInfo
+}
+
+type ErrorInfo struct {
+	error string
 	pools []int
 	count int
 }
 
 func initStatistics(pools int, sw io.Writer, programs *[]string) *Statistics {
 	stats := &Statistics{
-		total:      make(map[int64]int),
-		successful: make(map[int64]int),
-		results:    make(map[int64]map[string]*ExecResult),
+		results:    make(map[string]*Result),
 		programs:   *programs,
 		statsWrite: sw,
 		pools:      pools,
@@ -34,71 +60,85 @@ func initStatistics(pools int, sw io.Writer, programs *[]string) *Statistics {
 }
 
 func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
-	stats.total[result.TaskID]++
+	stats.mu.Lock()
+	defer stats.mu.Unlock()
+
+	stats.totalRuns++
+
+	program := stats.programs[result.TaskID]
+	programId := getHash(program)
+	if stats.results[programId] == nil {
+		stats.results[programId] = &Result{
+			program: program,
+		}
+	}
+
+	stats.results[programId].totalRuns++
+
 	if result.Error != nil {
 		output := string(result.Error[:])
-		if stats.results[result.TaskID] == nil {
-			stats.results[result.TaskID] = make(map[string]*ExecResult)
+		errorId := getHash(output)
+
+		if stats.results[programId].errors == nil {
+			stats.results[programId].errors = make(map[string]*ErrorInfo)
 		}
-		if stats.results[result.TaskID][output] == nil {
-			stats.results[result.TaskID][output] = &ExecResult{
+
+		if stats.results[programId].errors[errorId] == nil {
+			stats.results[programId].errors[errorId] = &ErrorInfo{
+				error: output,
 				pools: make([]int, stats.pools),
 			}
 		}
 
-		stats.results[result.TaskID][output].pools[result.Pool]++
-		stats.results[result.TaskID][output].count++
+		stats.errorRuns++
+		stats.results[programId].errorRuns++
+		stats.results[programId].errors[errorId].pools[result.Pool]++
+		stats.results[programId].errors[errorId].count++
 	} else {
-		stats.successful[result.TaskID]++
+		stats.successfulRuns++
+		stats.results[programId].successfulRuns++
 	}
 }
 
 func (stats *Statistics) printStatistics() {
-	total := 0
-	successful := 0
-	fmt.Fprintf(stats.statsWrite, "------------------------------------\n")
-	fmt.Fprintf(stats.statsWrite, "Code of each program (index -> code)")
-	for programId, program := range stats.programs {
-		fmt.Fprintf(stats.statsWrite, "%d -> \n%s\n", programId, program)
-	}
-	for taskId := range stats.total {
-		total += stats.total[taskId]
-		successful += stats.successful[taskId]
+	stats.mu.Lock()
+	defer stats.mu.Unlock()
+
+	for programId, result := range stats.results {
 		fmt.Fprintf(stats.statsWrite, "------------------------------------\n")
-		fmt.Fprintf(stats.statsWrite, "Statistics of task number %d\n", taskId)
-		fmt.Fprintf(stats.statsWrite, "Total runs: %d\n", stats.total[taskId])
-		fmt.Fprintf(stats.statsWrite, "Successful runs: %d\n", stats.successful[taskId])
-		fmt.Fprintf(stats.statsWrite, "Error runs: %d\n", stats.total[taskId]-stats.successful[taskId])
-		fmt.Fprintf(stats.statsWrite, "Percentage of successful runs: %.2f%%\n", float64(stats.successful[taskId]*100)/float64(stats.total[taskId]))
-		if stats.results[taskId] == nil {
+		fmt.Fprintf(stats.statsWrite, "Statistics of program: %s\n", programId)
+		fmt.Fprintf(stats.statsWrite, "Total runs: %d\n", result.totalRuns)
+		fmt.Fprintf(stats.statsWrite, "Successful runs: %d\n", result.successfulRuns)
+		fmt.Fprintf(stats.statsWrite, "Error runs: %d\n", result.errorRuns)
+		fmt.Fprintf(stats.statsWrite, "Percentage of successful runs: %.2f%%\n", float64(result.successfulRuns*100)/float64(result.totalRuns))
+		if stats.results[programId].errors == nil {
 			continue
 		}
 		fmt.Fprintf(stats.statsWrite, "Errors while executing:\n")
-		for output, res := range stats.results[taskId] {
-			fmt.Fprintf(stats.statsWrite, "	This error occurs: %d times\n", res.count)
-			for id, pool := range res.pools {
+		for _, info := range result.errors {
+			fmt.Fprintf(stats.statsWrite, "	This error occurs: %d times\n", info.count)
+			for id, pool := range info.pools {
 				if pool == 0 {
 					continue
 				}
-
 				fmt.Fprintf(stats.statsWrite, "		In pool %d: %d times\n", id, pool)
 			}
-			fmt.Fprintf(stats.statsWrite, "	Error: \n%s\n", output)
+			fmt.Fprintf(stats.statsWrite, "	Error: \n%s\n", info.error)
 		}
 	}
 	fmt.Fprintf(stats.statsWrite, "------------------------------------\n")
 	fmt.Fprintf(stats.statsWrite, "Statistics summary\n")
-	fmt.Fprintf(stats.statsWrite, "Total runs: %d\n", total)
-	fmt.Fprintf(stats.statsWrite, "Successful runs: %d\n", successful)
-	fmt.Fprintf(stats.statsWrite, "Error runs: %d\n", total-successful)
-	fmt.Fprintf(stats.statsWrite, "Percentage of successful runs: %.2f%%\n", float64(successful*100)/float64(total))
-	if total == successful {
+	fmt.Fprintf(stats.statsWrite, "Total runs: %d\n", stats.totalRuns)
+	fmt.Fprintf(stats.statsWrite, "Successful runs: %d\n", stats.successfulRuns)
+	fmt.Fprintf(stats.statsWrite, "Error runs: %d\n", stats.errorRuns)
+	fmt.Fprintf(stats.statsWrite, "Percentage of successful runs: %.2f%%\n", float64(stats.successfulRuns*100)/float64(stats.totalRuns))
+	if stats.errorRuns == 0 {
 		return
 	}
 	fmt.Fprintf(stats.statsWrite, "Errors while executing:\n")
-	for taskId, result := range stats.results {
-		fmt.Fprintf(stats.statsWrite, "	Errors for task number %d\n", taskId)
-		for output, res := range result {
+	for programId, result := range stats.results {
+		fmt.Fprintf(stats.statsWrite, "	Errors for program: %d\n", programId)
+		for _, res := range result.errors {
 			fmt.Fprintf(stats.statsWrite, "		This error occurs: %d times\n", res.count)
 			for id, pool := range res.pools {
 				if pool == 0 {
@@ -107,8 +147,15 @@ func (stats *Statistics) printStatistics() {
 
 				fmt.Fprintf(stats.statsWrite, "			In pool %d: %d times\n", id, pool)
 			}
-			fmt.Fprintf(stats.statsWrite, "		Error: \n%s\n", output)
+			fmt.Fprintf(stats.statsWrite, "		Error: \n%s\n", res.error)
 		}
 	}
 	fmt.Fprintf(stats.statsWrite, "------------------------------------\n")
+}
+
+func getHash(key string) string {
+	hasher := sha256.New()
+	hasher.Write([]byte(key))
+	hash := base64.URLEncoding.EncodeToString(hasher.Sum(nil))
+	return hash
 }

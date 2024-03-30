@@ -27,15 +27,23 @@ func (monitor *Monitor) initHandling() {
 	})
 }
 
-type StatsJSON struct {
-	Total      map[int64]int
-	Successful map[int64]int
-	Results    map[int64]map[string]*ExecResultJSON
-	Programs   []string
-	Pools      int
+type StatisticsJSON struct {
+	TotalRuns      int
+	SuccessfulRuns int
+	ErrorRuns      int
+	Results        map[string]*ResultJSON
 }
 
-type ExecResultJSON struct {
+type ResultJSON struct {
+	Program        string
+	TotalRuns      int
+	SuccessfulRuns int
+	ErrorRuns      int
+	Errors         map[string]*ErrorInfoJSON
+}
+
+type ErrorInfoJSON struct {
+	Error string
 	Pools []int
 	Count int
 }
@@ -43,26 +51,7 @@ type ExecResultJSON struct {
 func (monitor *Monitor) getStats() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
 		writer.Header().Set("Content-Type", "application/json")
-
-		stats := monitor.stats
-
-		data := &StatsJSON{
-			Total:      stats.total,
-			Successful: stats.successful,
-			Results:    make(map[int64]map[string]*ExecResultJSON),
-			Programs:   stats.programs,
-			Pools:      stats.pools,
-		}
-
-		for id, result := range stats.results {
-			data.Results[id] = make(map[string]*ExecResultJSON)
-			for output, execResult := range result {
-				data.Results[id][output] = &ExecResultJSON{
-					Pools: execResult.pools,
-					Count: execResult.count,
-				}
-			}
-		}
+		data := monitor.getData()
 
 		response, err := json.MarshalIndent(
 			data,
@@ -76,4 +65,37 @@ func (monitor *Monitor) getStats() http.Handler {
 
 		writer.Write(response)
 	})
+}
+
+func (monitor *Monitor) getData() interface{} {
+	stats := monitor.stats
+
+	stats.mu.Lock()
+	defer stats.mu.Unlock()
+
+	data := &StatisticsJSON{
+		TotalRuns:      stats.totalRuns,
+		SuccessfulRuns: stats.successfulRuns,
+		ErrorRuns:      stats.errorRuns,
+		Results:        make(map[string]*ResultJSON),
+	}
+
+	for programId, result := range stats.results {
+		data.Results[programId] = &ResultJSON{
+			Program:        result.program,
+			TotalRuns:      result.totalRuns,
+			SuccessfulRuns: result.successfulRuns,
+			ErrorRuns:      result.errorRuns,
+			Errors:         make(map[string]*ErrorInfoJSON),
+		}
+		for errorId, info := range result.errors {
+			data.Results[programId].Errors[errorId] = &ErrorInfoJSON{
+				Error: info.error,
+				Pools: info.pools,
+				Count: info.count,
+			}
+		}
+	}
+
+	return data
 }

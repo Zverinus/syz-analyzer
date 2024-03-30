@@ -153,7 +153,7 @@ func (analyzer *Analyzer) initializeStatistics(flagStats *string) {
 	}
 	rawPrograms := make([]string, 0)
 	for _, program := range analyzer.programs {
-		rawPrograms = append(rawPrograms, program.String())
+		rawPrograms = append(rawPrograms, string(program.Serialize()))
 	}
 	analyzer.statistics = initStatistics(len(analyzer.pools), sw, &rawPrograms)
 
