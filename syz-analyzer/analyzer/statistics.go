@@ -7,23 +7,25 @@ import (
 )
 
 type Statistics struct {
-	results    map[int64]map[string]*ExecResult
 	total      map[int64]int
 	successful map[int64]int
+	results    map[int64]map[string]*ExecResult
+	programs   []string
 	statsWrite io.Writer
 	pools      int
 }
 
 type ExecResult struct {
-	pool  []int
+	pools []int
 	count int
 }
 
-func initStatistics(pools int, sw io.Writer) *Statistics {
+func initStatistics(pools int, sw io.Writer, programs *[]string) *Statistics {
 	stats := &Statistics{
-		results:    make(map[int64]map[string]*ExecResult),
 		total:      make(map[int64]int),
 		successful: make(map[int64]int),
+		results:    make(map[int64]map[string]*ExecResult),
+		programs:   *programs,
 		statsWrite: sw,
 		pools:      pools,
 	}
@@ -40,11 +42,11 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 		}
 		if stats.results[result.TaskID][output] == nil {
 			stats.results[result.TaskID][output] = &ExecResult{
-				pool: make([]int, stats.pools),
+				pools: make([]int, stats.pools),
 			}
 		}
 
-		stats.results[result.TaskID][output].pool[result.Pool]++
+		stats.results[result.TaskID][output].pools[result.Pool]++
 		stats.results[result.TaskID][output].count++
 	} else {
 		stats.successful[result.TaskID]++
@@ -54,6 +56,11 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 func (stats *Statistics) printStatistics() {
 	total := 0
 	successful := 0
+	fmt.Fprintf(stats.statsWrite, "------------------------------------\n")
+	fmt.Fprintf(stats.statsWrite, "Code of each program (index -> code)")
+	for programId, program := range stats.programs {
+		fmt.Fprintf(stats.statsWrite, "%d -> \n%s\n", programId, program)
+	}
 	for taskId := range stats.total {
 		total += stats.total[taskId]
 		successful += stats.successful[taskId]
@@ -69,7 +76,7 @@ func (stats *Statistics) printStatistics() {
 		fmt.Fprintf(stats.statsWrite, "Errors while executing:\n")
 		for output, res := range stats.results[taskId] {
 			fmt.Fprintf(stats.statsWrite, "	This error occurs: %d times\n", res.count)
-			for id, pool := range res.pool {
+			for id, pool := range res.pools {
 				if pool == 0 {
 					continue
 				}
@@ -93,7 +100,7 @@ func (stats *Statistics) printStatistics() {
 		fmt.Fprintf(stats.statsWrite, "	Errors for task number %d\n", taskId)
 		for output, res := range result {
 			fmt.Fprintf(stats.statsWrite, "		This error occurs: %d times\n", res.count)
-			for id, pool := range res.pool {
+			for id, pool := range res.pools {
 				if pool == 0 {
 					continue
 				}

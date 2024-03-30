@@ -113,6 +113,11 @@ func start() {
 
 	analyzer.initializeInstances()
 
+	monitor := initMonitor(analyzer.statistics)
+
+	log.Logf(0, "Monitor the results at http://127.0.0.1:8080/")
+	go monitor.listenAndServe("127.0.0.1:8080")
+
 	analyzer.wgFinish.Add(1)
 	analyzer.wgFinish.Wait()
 
@@ -146,7 +151,12 @@ func (analyzer *Analyzer) initializeStatistics(flagStats *string) {
 			log.Fatalf("failed to create stats file: %v", err)
 		}
 	}
-	analyzer.statistics = initStatistics(len(analyzer.pools), sw)
+	rawPrograms := make([]string, 0)
+	for _, program := range analyzer.programs {
+		rawPrograms = append(rawPrograms, program.String())
+	}
+	analyzer.statistics = initStatistics(len(analyzer.pools), sw, &rawPrograms)
+
 	analyzer.onInterruptListener()
 }
 
