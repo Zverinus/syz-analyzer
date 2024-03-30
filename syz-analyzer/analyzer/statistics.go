@@ -3,9 +3,12 @@ package main
 import (
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
+	"github.com/google/syzkaller/pkg/log"
 	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
 	"io"
+	"os"
 	"sync"
 )
 
@@ -42,6 +45,54 @@ func initStatistics(pools int, sw io.Writer, programs *[]string) *Statistics {
 	}
 
 	return stats
+}
+
+func (stats *Statistics) loadDataFromJSON(path string) {
+	jsonFile, err := os.Open(path)
+	if err != nil {
+		log.Fatalf("bad path to json file: %v", err)
+	}
+	defer jsonFile.Close()
+
+	byteValue, _ := io.ReadAll(jsonFile)
+
+	var jsonStats StatisticsJSON
+
+	err = json.Unmarshal(byteValue, &jsonStats)
+	if err != nil {
+		log.Fatalf("can't read json file: %v", err)
+	}
+
+	stats.mu.Lock()
+	defer stats.mu.Unlock()
+
+	stats.totalRuns += jsonStats.TotalRuns
+	stats.successfulRuns += jsonStats.SuccessfulRuns
+	stats.errorRuns += jsonStats.ErrorRuns
+	for programId, result := range jsonStats.Results {
+		if stats.results[programId] == nil {
+			stats.results[programId] = &Result{
+				program: result.Program,
+			}
+		}
+
+		currentResult := stats.results[programId]
+		currentResult.totalRuns += result.TotalRuns
+		currentResult.successfulRuns += result.SuccessfulRuns
+		currentResult.errorRuns += result.ErrorRuns
+		for errorId, info := range result.Errors {
+			if currentResult.errors == nil {
+				currentResult.errors = make(map[string]*ErrorInfo)
+			}
+			if currentResult.errors[errorId] == nil {
+				currentResult.errors[errorId] = &ErrorInfo{
+					error: info.Error,
+				}
+			}
+			currentError := currentResult.errors[errorId]
+			currentError.count += info.Count
+		}
+	}
 }
 
 func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
@@ -122,7 +173,10 @@ func (stats *Statistics) printStatistics() {
 	}
 	fmt.Fprintf(stats.statsWrite, "Errors while executing:\n")
 	for programId, result := range stats.results {
-		fmt.Fprintf(stats.statsWrite, "	Errors for program: %d\n", programId)
+		if result.errors == nil {
+			continue
+		}
+		fmt.Fprintf(stats.statsWrite, "	Errors for program: %s\n", programId)
 		for _, res := range result.errors {
 			fmt.Fprintf(stats.statsWrite, "		This error occurs: %d times\n", res.count)
 			for id, pool := range res.pools {

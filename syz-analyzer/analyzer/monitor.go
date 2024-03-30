@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"github.com/google/syzkaller/pkg/log"
 	"net/http"
 )
 
@@ -16,6 +17,7 @@ func initMonitor(stats *Statistics) *Monitor {
 }
 
 func (monitor *Monitor) listenAndServe(addr string) error {
+	log.Logf(0, "Monitor the results at http://127.0.0.1:8080/")
 	return http.ListenAndServe(addr, nil)
 }
 

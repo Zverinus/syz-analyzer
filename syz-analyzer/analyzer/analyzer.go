@@ -41,8 +41,9 @@ func main() {
 	var configs tool.CfgsFlag
 	flag.Var(&configs, "configs", "list of configuration files for kernels divided by comma")
 	flagDebug := flag.Bool("debug", false, "print debug info from virtual machines")
-	flagStats := flag.String("stats", "", "where stats will be written after execution, default stdout")
+	flagStats := flag.String("stats", "", "where stats will be written after execution, default: stdout")
 	flagRepeats := flag.Int("repeat", 1000, "how many times reproducers will be run on each virtual machine")
+	flagData := flag.String("data", "", "path current data in json file, if exists")
 	flag.Parse()
 
 	if len(configs) == 0 {
@@ -107,11 +108,14 @@ func main() {
 
 	analyzer.initializeStatistics(flagStats)
 
+	if len(*flagData) != 0 {
+		go analyzer.statistics.loadDataFromJSON(*flagData)
+	}
+
 	analyzer.initializeInstances()
 
 	monitor := initMonitor(analyzer.statistics)
 
-	log.Logf(0, "Monitor the results at http://127.0.0.1:8080/")
 	go monitor.listenAndServe("127.0.0.1:8080")
 
 	analyzer.wgFinish.Add(1)
