@@ -6,21 +6,25 @@ import (
 	"net/http"
 )
 
+// Monitor provides json data of the syz-analyze results.
 type Monitor struct {
 	stats *Statistics
 }
 
+// initMonitor creates the Monitor instance with Statistics.
 func initMonitor(stats *Statistics) *Monitor {
 	monitor := &Monitor{stats: stats}
 	monitor.initHandling()
 	return monitor
 }
 
+// listenAndServe starts the server.
 func (monitor *Monitor) listenAndServe(addr string) error {
 	log.Logf(0, "Monitor the results at http://127.0.0.1:8080/")
 	return http.ListenAndServe(addr, nil)
 }
 
+// initHandling registers handles for the monitoring.
 func (monitor *Monitor) initHandling() {
 	http.Handle("/api/stats.json", monitor.getStats())
 
@@ -29,6 +33,7 @@ func (monitor *Monitor) initHandling() {
 	})
 }
 
+// StatisticsJSON provides information for the "/api/stats.json" render.
 type StatisticsJSON struct {
 	TotalRuns      int
 	SuccessfulRuns int
@@ -36,6 +41,7 @@ type StatisticsJSON struct {
 	Results        map[string]*ResultJSON
 }
 
+// ResultJSON provides information for the "/api/stats.json" render.
 type ResultJSON struct {
 	Program        string
 	TotalRuns      int
@@ -44,12 +50,14 @@ type ResultJSON struct {
 	Errors         map[string]*ErrorInfoJSON
 }
 
+// ErrorInfoJSON provides information for the "/api/stats.json" render.
 type ErrorInfoJSON struct {
 	Error string
 	Pools []int
 	Count int
 }
 
+// getStats provides general response for statistics.
 func (monitor *Monitor) getStats() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
 		writer.Header().Set("Content-Type", "application/json")
@@ -69,6 +77,7 @@ func (monitor *Monitor) getStats() http.Handler {
 	})
 }
 
+// getData converts current statistics to the StatisticsJSON object.
 func (monitor *Monitor) getData() interface{} {
 	stats := monitor.stats
 

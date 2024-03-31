@@ -98,7 +98,7 @@ func main() {
 		tasksQueue:  &TasksQueue{queue: make(map[int][]int)},
 	}
 
-	analyzer.initializeTasks(*flagRepeats)
+	analyzer.initialiseTasks(*flagRepeats)
 
 	server, err := createRPCServer(analyzer)
 	if err != nil {
@@ -106,13 +106,13 @@ func main() {
 	}
 	analyzer.server = server
 
-	analyzer.initializeStatistics(flagStats)
+	analyzer.initialiseStatistics(flagStats)
 
 	if len(*flagData) != 0 {
 		go analyzer.statistics.loadDataFromJSON(*flagData)
 	}
 
-	analyzer.initializeInstances()
+	analyzer.initialiseInstances()
 
 	monitor := initMonitor(analyzer.statistics)
 
@@ -124,6 +124,8 @@ func main() {
 	analyzer.statistics.printStatistics()
 }
 
+// onInterruptListener asks Statistics object to report
+// execution statistics when an os.Interrupt occurs and Exit().
 func (analyzer *Analyzer) onInterruptListener() {
 	signalChan := make(chan os.Signal, 1)
 	signal.Notify(signalChan, os.Interrupt)
@@ -136,7 +138,8 @@ func (analyzer *Analyzer) onInterruptListener() {
 	}()
 }
 
-func (analyzer *Analyzer) initializeStatistics(flagStats *string) {
+// initialiseStatistics creates Statistics object.
+func (analyzer *Analyzer) initialiseStatistics(flagStats *string) {
 	var sw io.Writer
 	if *flagStats == "" {
 		sw = os.Stdout
@@ -160,7 +163,8 @@ func (analyzer *Analyzer) initializeStatistics(flagStats *string) {
 	analyzer.onInterruptListener()
 }
 
-func (analyzer *Analyzer) initializeInstances() {
+// initialiseInstances initialises all virtual machines.
+func (analyzer *Analyzer) initialiseInstances() {
 	for poolID, pool := range analyzer.pools {
 		count := pool.pool.Count()
 		for vmID := 0; vmID < count; vmID++ {
@@ -171,6 +175,7 @@ func (analyzer *Analyzer) initializeInstances() {
 	}
 }
 
+// createInstance creates instances of each virtual machine.
 func (analyzer *Analyzer) createInstance(pool *PoolInfo, poolID, vmID int) {
 	instance, err := pool.pool.Create(vmID)
 	if err != nil {
@@ -198,7 +203,8 @@ func (analyzer *Analyzer) createInstance(pool *PoolInfo, poolID, vmID int) {
 	}
 }
 
-func (analyzer *Analyzer) initializeTasks(repeat int) {
+// initialiseTasks adds tasks for all virtual machines.
+func (analyzer *Analyzer) initialiseTasks(repeat int) {
 	for poolID, pool := range analyzer.pools {
 		count := pool.pool.Count()
 		for vmID := 0; vmID < count; vmID++ {
@@ -207,6 +213,7 @@ func (analyzer *Analyzer) initializeTasks(repeat int) {
 	}
 }
 
+// addTasks adds list of programs to the certain virtual machine.
 func (analyzer *Analyzer) addTasks(vmID int, programs []*prog.Prog, repeat int) {
 	for i := 0; i < repeat; i++ {
 		for programID := range programs {
@@ -215,6 +222,7 @@ func (analyzer *Analyzer) addTasks(vmID int, programs []*prog.Prog, repeat int) 
 	}
 }
 
+// loadPrograms loads syz-lang programs from list of files.
 func loadPrograms(target *prog.Target, files []string) []*prog.Prog {
 	var progs []*prog.Prog
 	for _, filePath := range files {
@@ -230,12 +238,14 @@ func loadPrograms(target *prog.Target, files []string) []*prog.Prog {
 	return progs
 }
 
+// addProgramResult gets result of program execution by virtual machine.
 func (analyzer *Analyzer) addProgramResult(args *syz_analyzer.ProgramArgs) {
 	if args.TaskID != -1 {
 		analyzer.statistics.addResult(args)
 	}
 }
 
+// getNextProgram returns next program for execution by virtual machine.
 func (analyzer *Analyzer) getNextProgram(vmID int) (int64, []byte, error) {
 	if analyzer.tasksQueue.isEmpty(vmID) {
 		if analyzer.tasksQueue.isFinished() {

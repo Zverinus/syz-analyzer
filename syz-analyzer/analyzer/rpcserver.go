@@ -7,12 +7,14 @@ import (
 	"sync"
 )
 
+// RPCServer realises logic of communication with virtual machines.
 type RPCServer struct {
 	analyzer *Analyzer
 	port     int
 	mu       sync.Mutex
 }
 
+// createRPCServer initialises RPC server.
 func createRPCServer(analyzer *Analyzer) (*RPCServer, error) {
 	server := &RPCServer{
 		analyzer: analyzer,
@@ -27,6 +29,7 @@ func createRPCServer(analyzer *Analyzer) (*RPCServer, error) {
 	return server, nil
 }
 
+// NextProgram gets result of previous execution and returns next program.
 func (server *RPCServer) NextProgram(args *syz_analyzer.ProgramArgs, res *syz_analyzer.ProgramResults) error {
 	server.mu.Lock()
 	defer server.mu.Unlock()
@@ -45,6 +48,7 @@ func (server *RPCServer) NextProgram(args *syz_analyzer.ProgramArgs, res *syz_an
 	return nil
 }
 
-func vmKey(poolID, vmID int) int {
-	return poolID*1000 + vmID
+// vmKey converts poolId and vmId to virtual machine key.
+func vmKey(poolId, vmId int) int {
+	return poolId*1000 + vmId
 }

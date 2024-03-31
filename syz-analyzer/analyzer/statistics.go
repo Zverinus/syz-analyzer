@@ -12,6 +12,7 @@ import (
 	"sync"
 )
 
+// Statistics realises logic of obtaining and storing data from executions.
 type Statistics struct {
 	totalRuns      int
 	successfulRuns int
@@ -47,6 +48,7 @@ func initStatistics(pools int, sw io.Writer, programs *[]string) *Statistics {
 	return stats
 }
 
+// loadDataFromJSON converts and adds json file to current statistics.
 func (stats *Statistics) loadDataFromJSON(path string) {
 	jsonFile, err := os.Open(path)
 	if err != nil {
@@ -95,6 +97,7 @@ func (stats *Statistics) loadDataFromJSON(path string) {
 	}
 }
 
+// addResult processes the  result of program execution.
 func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 	stats.mu.Lock()
 	defer stats.mu.Unlock()
@@ -136,6 +139,7 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 	}
 }
 
+// printStatistics prints analyse results to the io.Writer.
 func (stats *Statistics) printStatistics() {
 	stats.mu.Lock()
 	defer stats.mu.Unlock()
@@ -192,6 +196,7 @@ func (stats *Statistics) printStatistics() {
 	fmt.Fprintf(stats.statsWrite, "------------------------------------\n")
 }
 
+// getHash returns a sha256 hash of the string.
 func getHash(key string) string {
 	hasher := sha256.New()
 	hasher.Write([]byte(key))

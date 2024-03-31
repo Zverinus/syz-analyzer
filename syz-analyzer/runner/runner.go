@@ -12,6 +12,7 @@ import (
 	"runtime"
 )
 
+// Runner realises logic of program execution on a virtual machine.
 type Runner struct {
 	client *rpctype.RPCClient
 	target *prog.Target
@@ -60,6 +61,7 @@ func main() {
 	runner.Run(res.Prog, res.ID)
 }
 
+// Run returns results of task execution and gets next program.
 func (runner *Runner) Run(firstProgram []byte, taskID int64) {
 	rawProgram, id := firstProgram, taskID
 
