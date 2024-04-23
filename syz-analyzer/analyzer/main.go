@@ -95,7 +95,7 @@ func main() {
 
 	monitor := initMonitor(analyzer)
 
-	go monitor.listenAndServe("127.0.0.1:8080")
+	go monitor.listenAndServe("10.10.2.95:8080")
 
 	analyzer.wgFinish.Add(1)
 	analyzer.wgFinish.Wait()

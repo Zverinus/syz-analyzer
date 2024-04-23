@@ -27,8 +27,8 @@ func initMonitor(analyzer *Analyzer) *Monitor {
 
 // listenAndServe starts the server.
 func (monitor *Monitor) listenAndServe(addr string) error {
-	log.Logf(0, "Monitor the results at http://127.0.0.1:8080/")
-	return http.ListenAndServe(addr, nil)
+	log.Logf(0, "Monitor the results at http://%s", addr)
+	return http.ListenAndServe("10.10.2.95:8080", nil)
 }
 
 // initHandling registers handles for the monitoring.
