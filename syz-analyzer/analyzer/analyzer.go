@@ -125,10 +125,13 @@ func (analyzer *Analyzer) initialiseTasks(repeat int) {
 
 // addTasks adds list of programs to the certain virtual machine.
 func (analyzer *Analyzer) addTasks(vmID int, programs []*prog.Prog, repeat int) {
-	for i := 0; i < repeat; i++ {
-		for programID := range programs {
-			analyzer.tasksQueue.push(vmID, programID)
-		}
+	for id, program := range programs {
+		analyzer.tasksQueue.push(vmID, &Task{
+			program:    program,
+			id:         int64(id),
+			isInfinite: repeat < 1,
+			repeat:     repeat,
+		})
 	}
 }
 
@@ -142,16 +145,13 @@ func (analyzer *Analyzer) addProgramResult(args *syz_analyzer.ProgramArgs) {
 // getNextProgram returns next program for execution by virtual machine.
 func (analyzer *Analyzer) getNextProgram(vmID int) (int64, []byte, error) {
 	if analyzer.tasksQueue.isEmpty(vmID) {
-		if analyzer.tasksQueue.isFinished() {
-			defer analyzer.wgFinish.Done()
-		}
 		err := errors.New("there are no more tasks for this vm")
 		return -1, nil, err
 	}
-	nextProgramID, err := analyzer.tasksQueue.getAndPop(vmID)
+	task, err := analyzer.tasksQueue.getAndPop(vmID)
 	if err != nil {
 		return -1, nil, err
 	}
-	nextProgram := analyzer.programs[nextProgramID].Serialize()
-	return int64(nextProgramID), nextProgram, err
+	nextProgram := task.program.Serialize()
+	return task.id, nextProgram, err
 }

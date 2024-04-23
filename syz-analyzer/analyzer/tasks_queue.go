@@ -2,48 +2,56 @@ package main
 
 import (
 	"fmt"
+	"github.com/google/syzkaller/prog"
+	"log"
 )
+
+type Task struct {
+	program    *prog.Prog
+	id         int64
+	isInfinite bool
+	repeat     int
+}
 
 // TasksQueue realises a queue of tasks for each virtual machine.
 type TasksQueue struct {
-	queue map[int][]int
-	empty int
+	queue map[int][]*Task
 }
 
 // push adds task to execution queue of vm.
-func (tq *TasksQueue) push(vmID int, taskID int) {
+func (tq *TasksQueue) push(vmID int, task *Task) {
 	if tq.queue[vmID] == nil {
-		tq.queue[vmID] = make([]int, 0)
+		tq.queue[vmID] = make([]*Task, 0)
 	}
 
-	tq.queue[vmID] = append(tq.queue[vmID], taskID)
+	tq.queue[vmID] = append(tq.queue[vmID], task)
 }
 
 // getAndPop returns an id of task for execution by vm.
-func (tq *TasksQueue) getAndPop(vmID int) (int, error) {
+func (tq *TasksQueue) getAndPop(vmID int) (*Task, error) {
 	if tq.queue[vmID] == nil || len(tq.queue[vmID]) == 0 {
 		err := fmt.Errorf("tasks queue of vm %d is empty", vmID)
-		return -1, err
+		return nil, err
 	}
-	taskID := tq.queue[vmID][0]
+	task := tq.queue[vmID][0]
 	tq.queue[vmID] = tq.queue[vmID][1:]
 
-	return taskID, nil
+	if task.isInfinite {
+		tq.push(vmID, task)
+	} else if task.repeat > 0 {
+		task.repeat--
+		tq.push(vmID, task)
+	} else {
+		log.Printf("task %d is finished", task.id)
+	}
+
+	return task, nil
 }
 
 // isEmpty checks whether tasks of vm are done.
 func (tq *TasksQueue) isEmpty(vmID int) bool {
 	if tq.queue[vmID] == nil || len(tq.queue[vmID]) == 0 {
-		tq.empty++
 		return true
 	}
-	if len(tq.queue[vmID]) == 0 {
-		tq.empty++
-	}
 	return len(tq.queue[vmID]) == 0
-}
-
-// isFinished check whether all tasks are done.
-func (tq *TasksQueue) isFinished() bool {
-	return tq.empty == len(tq.queue)
 }

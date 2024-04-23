@@ -8,12 +8,16 @@ import (
 
 // Monitor provides json data of the syz-analyze results.
 type Monitor struct {
-	stats *Statistics
+	analyzer *Analyzer
+	stats    *Statistics
 }
 
 // initMonitor creates the Monitor instance with Statistics.
-func initMonitor(stats *Statistics) *Monitor {
-	monitor := &Monitor{stats: stats}
+func initMonitor(analyzer *Analyzer) *Monitor {
+	monitor := &Monitor{
+		stats:    analyzer.statistics,
+		analyzer: analyzer,
+	}
 	monitor.initHandling()
 	return monitor
 }

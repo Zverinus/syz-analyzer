@@ -58,6 +58,8 @@ func main() {
 		log.Fatalf("Can't get initial programm: %v", err)
 	}
 
+	log.Logf(0, "Got a program: %s", res.Prog)
+
 	runner.Run(res.Prog, res.ID)
 }
 
@@ -75,6 +77,8 @@ func (runner *Runner) Run(firstProgram []byte, taskID int64) {
 		if err != nil {
 			log.Fatalf("%v", err)
 		}
+
+		log.Logf(0, "Got a program: %s", program.String())
 
 		output, info, hanged, err := env.Exec(runner.opts, program)
 		if err != nil {

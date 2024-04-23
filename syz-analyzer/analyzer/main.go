@@ -18,7 +18,7 @@ func main() {
 	flag.Var(&configs, "configs", "list of configuration files for kernels divided by comma")
 	flagDebug := flag.Bool("debug", false, "print debug info from virtual machines")
 	flagStats := flag.String("stats", "", "where stats will be written after execution, default: stdout")
-	flagRepeats := flag.Int("repeat", 1000, "how many times reproducers will be run on each virtual machine")
+	flagRepeats := flag.Int("repeat", 0, "how many times reproducers will be run on each virtual machine (infinite if empty)")
 	flagData := flag.String("data", "", "path current data in json file, if exists")
 	flag.Parse()
 
@@ -71,7 +71,7 @@ func main() {
 		addr:        addr,
 		runnerBin:   runnerBin,
 		executorBin: executorBin,
-		tasksQueue:  &TasksQueue{queue: make(map[int][]int)},
+		tasksQueue:  &TasksQueue{queue: make(map[int][]*Task)},
 	}
 
 	analyzer.initialiseTasks(*flagRepeats)
@@ -90,7 +90,7 @@ func main() {
 
 	analyzer.initialiseInstances()
 
-	monitor := initMonitor(analyzer.statistics)
+	monitor := initMonitor(analyzer)
 
 	go monitor.listenAndServe("127.0.0.1:8080")
 
