@@ -1,8 +1,11 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"github.com/google/syzkaller/pkg/log"
+	"github.com/google/syzkaller/prog"
+	"io"
 	"net/http"
 )
 
@@ -31,9 +34,10 @@ func (monitor *Monitor) listenAndServe(addr string) error {
 // initHandling registers handles for the monitoring.
 func (monitor *Monitor) initHandling() {
 	http.Handle("/api/stats.json", monitor.getStats())
+	http.Handle("/api/add_reproducer", monitor.addReproducer())
 
 	http.HandleFunc("/", func(writer http.ResponseWriter, _ *http.Request) {
-		writer.Write([]byte("<a href='api/stats.json'>show stats</a>"))
+		writer.Write([]byte("<body> <a href='api/stats.json'>show stats</a> <form action=\"http://localhost:8080/api/add_reproducer\" method=\"post\" enctype=\"multipart/form-data\">\n\t<p><input type=\"file\" name=\"reproducer\">\n\t<p><button type=\"submit\">Submit reproducer</button>\n\t</form>  </body>"))
 	})
 }
 
@@ -59,6 +63,36 @@ type ErrorInfoJSON struct {
 	Error string
 	Pools []int
 	Count int
+}
+
+func (monitor *Monitor) addReproducer() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		request.ParseMultipartForm(10 << 20)
+
+		file, _, err := request.FormFile("reproducer")
+		defer file.Close()
+
+		if err != nil {
+			http.Error(writer, err.Error(), 500)
+			return
+		}
+
+		buf := bytes.NewBuffer(nil)
+		if _, err := io.Copy(buf, file); err != nil {
+			http.Error(writer, err.Error(), 500)
+			return
+		}
+		analyzer := monitor.analyzer
+
+		entries := analyzer.target.ParseLog(buf.Bytes())
+		programs := make([]*prog.Prog, 0)
+
+		for _, entry := range entries {
+			programs = append(programs, entry.P)
+		}
+
+		analyzer.addTasks(programs, INFINITY_FLAG)
+	})
 }
 
 // getStats provides general response for statistics.

@@ -13,12 +13,14 @@ import (
 	"path/filepath"
 )
 
+const INFINITY_FLAG = -1
+
 func main() {
 	var configs tool.CfgsFlag
 	flag.Var(&configs, "configs", "list of configuration files for kernels divided by comma")
 	flagDebug := flag.Bool("debug", false, "print debug info from virtual machines")
 	flagStats := flag.String("stats", "", "where stats will be written after execution, default: stdout")
-	flagRepeats := flag.Int("repeat", 0, "how many times reproducers will be run on each virtual machine (infinite if empty)")
+	flagRepeats := flag.Int("repeat", INFINITY_FLAG, "how many times reproducers will be run on each virtual machine (infinite if empty)")
 	flagData := flag.String("data", "", "path current data in json file, if exists")
 	flag.Parse()
 
@@ -68,6 +70,7 @@ func main() {
 	analyzer := &Analyzer{
 		pools:       pools,
 		programs:    programs,
+		target:      config.Target,
 		addr:        addr,
 		runnerBin:   runnerBin,
 		executorBin: executorBin,

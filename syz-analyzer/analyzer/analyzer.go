@@ -25,6 +25,7 @@ type Analyzer struct {
 	pools       map[int]*PoolInfo
 	server      *RPCServer
 	programs    []*prog.Prog
+	target      *prog.Target
 	addr        string
 	runnerBin   string
 	executorBin string
@@ -118,18 +119,33 @@ func (analyzer *Analyzer) initialiseTasks(repeat int) {
 	for poolID, pool := range analyzer.pools {
 		count := pool.pool.Count()
 		for vmID := 0; vmID < count; vmID++ {
-			analyzer.addTasks(vmKey(poolID, vmID), analyzer.programs, repeat)
+			analyzer.addTasksToVM(vmKey(poolID, vmID), analyzer.programs, repeat, 0)
+		}
+	}
+}
+
+func (analyzer *Analyzer) addTasks(programs []*prog.Prog, repeat int) {
+	offset := len(analyzer.programs)
+	for _, program := range programs {
+		analyzer.programs = append(analyzer.programs, program)
+		analyzer.statistics.programs = append(analyzer.statistics.programs, string(program.Serialize()))
+	}
+
+	for poolID, pool := range analyzer.pools {
+		count := pool.pool.Count()
+		for vmID := 0; vmID < count; vmID++ {
+			analyzer.addTasksToVM(vmKey(poolID, vmID), programs, repeat, offset)
 		}
 	}
 }
 
 // addTasks adds list of programs to the certain virtual machine.
-func (analyzer *Analyzer) addTasks(vmID int, programs []*prog.Prog, repeat int) {
+func (analyzer *Analyzer) addTasksToVM(vmID int, programs []*prog.Prog, repeat int, offset int) {
 	for id, program := range programs {
 		analyzer.tasksQueue.push(vmID, &Task{
 			program:    program,
-			id:         int64(id),
-			isInfinite: repeat < 1,
+			id:         int64(id + offset),
+			isInfinite: repeat == INFINITY_FLAG,
 			repeat:     repeat,
 		})
 	}
