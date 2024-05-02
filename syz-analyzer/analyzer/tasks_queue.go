@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"github.com/google/syzkaller/prog"
 	"log"
@@ -8,14 +9,15 @@ import (
 
 type Task struct {
 	program    *prog.Prog
-	id         int64
+	id         string
 	isInfinite bool
 	repeat     int
 }
 
 // TasksQueue realises a queue of tasks for each virtual machine.
 type TasksQueue struct {
-	queue map[int][]*Task
+	queue  map[int][]*Task
+	paused map[int]map[string]*Task
 }
 
 // push adds task to execution queue of vm.
@@ -25,6 +27,36 @@ func (tq *TasksQueue) push(vmID int, task *Task) {
 	}
 
 	tq.queue[vmID] = append(tq.queue[vmID], task)
+}
+
+// pushAll adds task to execution queue of every wm.
+func (tq *TasksQueue) pushAll(task *Task) {
+	for vmID := range tq.queue {
+		tq.push(vmID, task)
+	}
+}
+
+func (tq *TasksQueue) stop(taskID string) error {
+	isStopped := false
+	for vmID, queue := range tq.queue {
+		for index, queueTask := range queue {
+			if queueTask.id == taskID {
+				if index == 0 {
+					tq.queue[vmID] = queue[index+1:]
+				} else if index == len(queue)-1 {
+					tq.queue[vmID] = queue[:index]
+				} else {
+					tq.queue[vmID] = queue[:index]
+					tq.queue[vmID] = append(tq.queue[vmID], queue[index+1:]...)
+				}
+				isStopped = true
+			}
+		}
+	}
+	if !isStopped {
+		return errors.New("there is no such task in tasks queue")
+	}
+	return nil
 }
 
 // getAndPop returns an id of task for execution by vm.

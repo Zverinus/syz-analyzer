@@ -28,16 +28,17 @@ func initMonitor(analyzer *Analyzer) *Monitor {
 // listenAndServe starts the server.
 func (monitor *Monitor) listenAndServe(addr string) error {
 	log.Logf(0, "Monitor the results at http://%s", addr)
-	return http.ListenAndServe("10.10.2.95:8080", nil)
+	return http.ListenAndServe(addr, nil)
 }
 
 // initHandling registers handles for the monitoring.
 func (monitor *Monitor) initHandling() {
 	http.Handle("/api/stats.json", monitor.getStats())
-	http.Handle("/api/add_reproducer", monitor.addReproducer())
+	http.Handle("/api/add_task", monitor.addTask())
+	http.Handle("/api/stop_task", monitor.stopTask())
 
 	http.HandleFunc("/", func(writer http.ResponseWriter, _ *http.Request) {
-		writer.Write([]byte("<body> <a href='api/stats.json'>show stats</a> <form action=\"http://localhost:8080/api/add_reproducer\" method=\"post\" enctype=\"multipart/form-data\">\n\t<p><input type=\"file\" name=\"reproducer\">\n\t<p><button type=\"submit\">Submit reproducer</button>\n\t</form>  </body>"))
+		writer.Write([]byte("<body> <a href='api/stats.json'>show stats</a> <form action=\"/api/add_task\" method=\"post\" enctype=\"multipart/form-data\">\n\t<p><input type=\"file\" name=\"reproducer\">\n\t<p><button type=\"submit\">Submit reproducer</button>\n\t</form>  </body>"))
 	})
 }
 
@@ -65,17 +66,30 @@ type ErrorInfoJSON struct {
 	Count int
 }
 
-func (monitor *Monitor) addReproducer() http.Handler {
+func (monitor *Monitor) stopTask() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		id := request.FormValue("id")
+		analyzer := monitor.analyzer
+
+		err := analyzer.stopTask(id)
+		if err != nil {
+			http.Error(writer, err.Error(), 500)
+		}
+	})
+}
+
+func (monitor *Monitor) addTask() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		request.ParseMultipartForm(10 << 20)
 
 		file, _, err := request.FormFile("reproducer")
-		defer file.Close()
 
 		if err != nil {
 			http.Error(writer, err.Error(), 500)
 			return
 		}
+
+		defer file.Close()
 
 		buf := bytes.NewBuffer(nil)
 		if _, err := io.Copy(buf, file); err != nil {

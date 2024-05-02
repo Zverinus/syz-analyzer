@@ -54,7 +54,7 @@ func main() {
 	log.Logf(0, "%v", runner)
 
 	res := &syz_analyzer.ProgramResults{}
-	if err := runner.client.Call("Analyzer.NextProgram", &syz_analyzer.ProgramArgs{Pool: runner.pool, VM: runner.vm, TaskID: -1}, res); err != nil {
+	if err := runner.client.Call("Analyzer.NextProgram", &syz_analyzer.ProgramArgs{Pool: runner.pool, VM: runner.vm, TaskID: ""}, res); err != nil {
 		log.Fatalf("Can't get initial programm: %v", err)
 	}
 
@@ -64,7 +64,7 @@ func main() {
 }
 
 // Run returns results of task execution and gets next program.
-func (runner *Runner) Run(firstProgram []byte, taskID int64) {
+func (runner *Runner) Run(firstProgram []byte, taskID string) {
 	rawProgram, id := firstProgram, taskID
 
 	env, err := ipc.MakeEnv(runner.config, 0)

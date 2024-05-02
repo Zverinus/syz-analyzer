@@ -22,17 +22,18 @@ type PoolInfo struct {
 }
 
 type Analyzer struct {
-	pools       map[int]*PoolInfo
-	server      *RPCServer
-	programs    []*prog.Prog
-	target      *prog.Target
-	addr        string
-	runnerBin   string
-	executorBin string
-	vmStopChan  chan bool
-	statistics  *Statistics
-	wgFinish    sync.WaitGroup
-	tasksQueue  *TasksQueue
+	pools        map[int]*PoolInfo
+	server       *RPCServer
+	programs     map[string]*prog.Prog
+	target       *prog.Target
+	addr         string
+	runnerBin    string
+	executorBin  string
+	vmStopChan   chan bool
+	statistics   *Statistics
+	wgFinish     sync.WaitGroup
+	tasksQueue   *TasksQueue
+	tasksQueueMu sync.Mutex
 }
 
 // onInterruptListener asks Statistics object to report
@@ -69,7 +70,7 @@ func (analyzer *Analyzer) initialiseStatistics(flagStats *string) {
 	for _, program := range analyzer.programs {
 		rawPrograms = append(rawPrograms, string(program.Serialize()))
 	}
-	analyzer.statistics = initStatistics(len(analyzer.pools), sw, &rawPrograms)
+	analyzer.statistics = initStatistics(len(analyzer.pools), sw, &analyzer.programs)
 
 	analyzer.onInterruptListener()
 }
@@ -114,59 +115,61 @@ func (analyzer *Analyzer) createInstance(pool *PoolInfo, poolID, vmID int) {
 	}
 }
 
-// initialiseTasks adds tasks for all virtual machines.
-func (analyzer *Analyzer) initialiseTasks(repeat int) {
-	for poolID, pool := range analyzer.pools {
-		count := pool.pool.Count()
-		for vmID := 0; vmID < count; vmID++ {
-			analyzer.addTasksToVM(vmKey(poolID, vmID), analyzer.programs, repeat, 0)
-		}
-	}
-}
-
+// addTasks adds list of programs to every virtual machine.
 func (analyzer *Analyzer) addTasks(programs []*prog.Prog, repeat int) {
-	offset := len(analyzer.programs)
 	for _, program := range programs {
-		analyzer.programs = append(analyzer.programs, program)
-		analyzer.statistics.programs = append(analyzer.statistics.programs, string(program.Serialize()))
+		programID := getProgramHash(program)
+		analyzer.programs[programID] = program
 	}
 
 	for poolID, pool := range analyzer.pools {
 		count := pool.pool.Count()
 		for vmID := 0; vmID < count; vmID++ {
-			analyzer.addTasksToVM(vmKey(poolID, vmID), programs, repeat, offset)
+			analyzer.addTasksToVM(vmKey(poolID, vmID), programs, repeat)
 		}
 	}
 }
 
 // addTasks adds list of programs to the certain virtual machine.
-func (analyzer *Analyzer) addTasksToVM(vmID int, programs []*prog.Prog, repeat int, offset int) {
-	for id, program := range programs {
+func (analyzer *Analyzer) addTasksToVM(vmID int, programs []*prog.Prog, repeat int) {
+	analyzer.tasksQueueMu.Lock()
+	defer analyzer.tasksQueueMu.Unlock()
+
+	for _, program := range programs {
 		analyzer.tasksQueue.push(vmID, &Task{
 			program:    program,
-			id:         int64(id + offset),
+			id:         getProgramHash(program),
 			isInfinite: repeat == INFINITY_FLAG,
 			repeat:     repeat,
 		})
 	}
 }
 
+func (analyzer *Analyzer) stopTask(taskID string) error {
+	analyzer.tasksQueueMu.Lock()
+	defer analyzer.tasksQueueMu.Unlock()
+	return analyzer.tasksQueue.stop(taskID)
+}
+
 // addProgramResult gets result of program execution by virtual machine.
 func (analyzer *Analyzer) addProgramResult(args *syz_analyzer.ProgramArgs) {
-	if args.TaskID != -1 {
+	if args.TaskID != "" {
 		analyzer.statistics.addResult(args)
 	}
 }
 
 // getNextProgram returns next program for execution by virtual machine.
-func (analyzer *Analyzer) getNextProgram(vmID int) (int64, []byte, error) {
+func (analyzer *Analyzer) getNextProgram(vmID int) (string, []byte, error) {
+	analyzer.tasksQueueMu.Lock()
+	defer analyzer.tasksQueueMu.Unlock()
+
 	if analyzer.tasksQueue.isEmpty(vmID) {
 		err := errors.New("there are no more tasks for this vm")
-		return -1, nil, err
+		return "", nil, err
 	}
 	task, err := analyzer.tasksQueue.getAndPop(vmID)
 	if err != nil {
-		return -1, nil, err
+		return "", nil, err
 	}
 	nextProgram := task.program.Serialize()
 	return task.id, nextProgram, err

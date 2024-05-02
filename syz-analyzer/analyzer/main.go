@@ -69,7 +69,7 @@ func main() {
 
 	analyzer := &Analyzer{
 		pools:       pools,
-		programs:    programs,
+		programs:    make(map[string]*prog.Prog),
 		target:      config.Target,
 		addr:        addr,
 		runnerBin:   runnerBin,
@@ -77,7 +77,7 @@ func main() {
 		tasksQueue:  &TasksQueue{queue: make(map[int][]*Task)},
 	}
 
-	analyzer.initialiseTasks(*flagRepeats)
+	analyzer.addTasks(programs, *flagRepeats)
 
 	server, err := createRPCServer(analyzer)
 	if err != nil {

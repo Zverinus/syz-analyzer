@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/google/syzkaller/pkg/log"
+	"github.com/google/syzkaller/prog"
 	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
 	"io"
 	"os"
@@ -17,7 +18,7 @@ type Statistics struct {
 	totalRuns      int
 	successfulRuns int
 	errorRuns      int
-	programs       []string
+	programs       *map[string]*prog.Prog
 	results        map[string]*Result
 	statsWrite     io.Writer
 	pools          int
@@ -37,10 +38,10 @@ type ErrorInfo struct {
 	count int
 }
 
-func initStatistics(pools int, sw io.Writer, programs *[]string) *Statistics {
+func initStatistics(pools int, sw io.Writer, programs *map[string]*prog.Prog) *Statistics {
 	stats := &Statistics{
 		results:    make(map[string]*Result),
-		programs:   *programs,
+		programs:   programs,
 		statsWrite: sw,
 		pools:      pools,
 	}
@@ -104,11 +105,11 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 
 	stats.totalRuns++
 
-	program := stats.programs[result.TaskID]
-	programId := getHash(program)
+	program := (*stats.programs)[result.TaskID]
+	programId := result.TaskID
 	if stats.results[programId] == nil {
 		stats.results[programId] = &Result{
-			program: program,
+			program: string(program.Serialize()),
 		}
 	}
 
@@ -200,6 +201,14 @@ func (stats *Statistics) printStatistics() {
 func getHash(key string) string {
 	hasher := sha256.New()
 	hasher.Write([]byte(key))
+	hash := base64.URLEncoding.EncodeToString(hasher.Sum(nil))
+	return hash
+}
+
+// getHash returns a sha256 hash of the program.
+func getProgramHash(program *prog.Prog) string {
+	hasher := sha256.New()
+	hasher.Write(program.Serialize())
 	hash := base64.URLEncoding.EncodeToString(hasher.Sum(nil))
 	return hash
 }

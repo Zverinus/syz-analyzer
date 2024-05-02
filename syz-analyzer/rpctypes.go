@@ -4,7 +4,7 @@ import "github.com/google/syzkaller/pkg/ipc"
 
 type ProgramArgs struct {
 	Pool, VM int
-	TaskID   int64
+	TaskID   string
 	Info     *ipc.ProgInfo
 	Hanged   bool
 	Error    []byte
@@ -12,5 +12,5 @@ type ProgramArgs struct {
 
 type ProgramResults struct {
 	Prog []byte
-	ID   int64
+	ID   string
 }
