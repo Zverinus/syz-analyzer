@@ -1,7 +1,6 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/pkg/mgrconfig"
@@ -162,13 +161,18 @@ func (analyzer *Analyzer) addProgramResult(args *syz_analyzer.ProgramArgs) {
 // getNextProgram returns next program for execution by virtual machine.
 func (analyzer *Analyzer) getNextProgram(vmID int) (string, []byte, error) {
 	analyzer.tasksQueueMu.Lock()
+
+	queue := analyzer.tasksQueue
+	if queue.isEmpty(vmID) {
+		analyzer.tasksQueueMu.Unlock()
+		queue.wait(vmID)
+		analyzer.tasksQueueMu.Lock()
+	}
+
 	defer analyzer.tasksQueueMu.Unlock()
 
-	if analyzer.tasksQueue.isEmpty(vmID) {
-		err := errors.New("there are no more tasks for this vm")
-		return "", nil, err
-	}
-	task, err := analyzer.tasksQueue.getAndPop(vmID)
+	task, err := queue.getAndPop(vmID)
+
 	if err != nil {
 		return "", nil, err
 	}

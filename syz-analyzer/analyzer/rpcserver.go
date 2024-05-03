@@ -4,14 +4,12 @@ import (
 	"github.com/google/syzkaller/pkg/rpctype"
 	"github.com/google/syzkaller/syz-analyzer"
 	"net"
-	"sync"
 )
 
 // RPCServer realises logic of communication with virtual machines.
 type RPCServer struct {
 	analyzer *Analyzer
 	port     int
-	mu       sync.Mutex
 }
 
 // createRPCServer initialises RPC server.
@@ -31,9 +29,6 @@ func createRPCServer(analyzer *Analyzer) (*RPCServer, error) {
 
 // NextProgram gets result of previous execution and returns next program.
 func (server *RPCServer) NextProgram(args *syz_analyzer.ProgramArgs, res *syz_analyzer.ProgramResults) error {
-	server.mu.Lock()
-	defer server.mu.Unlock()
-
 	server.analyzer.addProgramResult(args)
 
 	nextProgramID, nextProgram, err := server.analyzer.getNextProgram(vmKey(args.Pool, args.VM))

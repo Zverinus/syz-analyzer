@@ -75,7 +75,7 @@ func main() {
 		addr:        addr,
 		runnerBin:   runnerBin,
 		executorBin: executorBin,
-		tasksQueue:  &TasksQueue{queue: make(map[int][]*Task)},
+		tasksQueue:  &TasksQueue{queue: make(map[int]*VMInfo)},
 	}
 
 	analyzer.addTasks(programs, *flagRepeats)
