@@ -62,7 +62,7 @@ func initStatistics(pools int, data string, programs *map[string]*prog.Prog) *St
 			}
 		} else {
 			stats.loadDataFromJSON(file)
-			sw, err = os.Open(file)
+			sw, err = os.OpenFile(file, os.O_WRONLY, 0666)
 			if err != nil {
 				log.Fatalf("failed to open stats file: %v", err)
 			}
@@ -176,7 +176,10 @@ func (stats *Statistics) printStatistics() {
 	stats.mu.Lock()
 	defer stats.mu.Unlock()
 
-	stats.statsWrite.Write(jsonData)
+	_, err = stats.statsWrite.Write(jsonData)
+	if err != nil {
+		log.Errorf("%v", err)
+	}
 }
 
 type StatisticsJSON struct {

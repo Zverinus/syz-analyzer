@@ -25,6 +25,10 @@ func initMonitor(analyzer *Analyzer) *Monitor {
 	return monitor
 }
 
+func enableCors(writer *http.ResponseWriter) {
+	(*writer).Header().Set("Access-Control-Allow-Origin", "*")
+}
+
 // listenAndServe starts the server.
 func (monitor *Monitor) listenAndServe(addr string) error {
 	log.Logf(0, "Monitor the results at http://%s", addr)
@@ -45,6 +49,7 @@ func (monitor *Monitor) initHandling() {
 
 func (monitor *Monitor) stopTask() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
 		id := request.FormValue("id")
 		analyzer := monitor.analyzer
 
@@ -57,12 +62,14 @@ func (monitor *Monitor) stopTask() http.Handler {
 
 func (monitor *Monitor) startVMs() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
 		monitor.analyzer.initialiseInstances()
 	})
 }
 
 func (monitor *Monitor) addTask() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
 		request.ParseMultipartForm(10 << 20)
 
 		file, _, err := request.FormFile("reproducer")
@@ -95,6 +102,7 @@ func (monitor *Monitor) addTask() http.Handler {
 // getStats provides general response for statistics.
 func (monitor *Monitor) getStats() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
+		enableCors(&writer)
 		writer.Header().Set("Content-Type", "application/json")
 		data := monitor.stats.toJSON()
 
