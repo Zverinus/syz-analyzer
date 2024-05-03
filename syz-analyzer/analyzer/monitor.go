@@ -36,9 +36,10 @@ func (monitor *Monitor) initHandling() {
 	http.Handle("/api/stats.json", monitor.getStats())
 	http.Handle("/api/add_task", monitor.addTask())
 	http.Handle("/api/stop_task", monitor.stopTask())
+	http.Handle("/api/start_vms", monitor.startVMs())
 
 	http.HandleFunc("/", func(writer http.ResponseWriter, _ *http.Request) {
-		writer.Write([]byte("<body> <a href='api/stats.json'>show stats</a> <form action=\"/api/add_task\" method=\"post\" enctype=\"multipart/form-data\">\n\t<p><input type=\"file\" name=\"reproducer\">\n\t<p><button type=\"submit\">Submit reproducer</button>\n\t</form>  </body>"))
+		writer.Write([]byte("<body> <a href='api/stats.json'>show stats</a> <form action=\"/api/add_task\" method=\"post\" enctype=\"multipart/form-data\">\n\t<p><input type=\"file\" name=\"reproducer\">\n\t<p><button type=\"submit\">Submit task</button>\n\t</form> <div> to stop task type: 10.10.2.95:8080/api/stop_task?id={task_id}</div> \n\t <div> to restart vms type: 10.10.2.95:8080/api/start_vms </body> </div> \n\t"))
 	})
 }
 
@@ -78,6 +79,12 @@ func (monitor *Monitor) stopTask() http.Handler {
 	})
 }
 
+func (monitor *Monitor) startVMs() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		monitor.analyzer.initialiseInstances()
+	})
+}
+
 func (monitor *Monitor) addTask() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		request.ParseMultipartForm(10 << 20)
@@ -105,7 +112,7 @@ func (monitor *Monitor) addTask() http.Handler {
 			programs = append(programs, entry.P)
 		}
 
-		analyzer.addTasks(programs, INFINITY_FLAG)
+		analyzer.addTasks(programs, InfinityFlag)
 	})
 }
 

@@ -51,14 +51,11 @@ func main() {
 		pool:   *flagPool,
 		vm:     *flagVM,
 	}
-	log.Logf(0, "%v", runner)
 
 	res := &syz_analyzer.ProgramResults{}
 	if err := runner.client.Call("Analyzer.NextProgram", &syz_analyzer.ProgramArgs{Pool: runner.pool, VM: runner.vm, TaskID: ""}, res); err != nil {
 		log.Fatalf("Can't get initial programm: %v", err)
 	}
-
-	log.Logf(0, "Got a program: %s", res.Prog)
 
 	runner.Run(res.Prog, res.ID)
 }
@@ -77,8 +74,6 @@ func (runner *Runner) Run(firstProgram []byte, taskID string) {
 		if err != nil {
 			log.Fatalf("%v", err)
 		}
-
-		log.Logf(0, "Got a program: %s", program.String())
 
 		output, info, hanged, err := env.Exec(runner.opts, program)
 		if err != nil {

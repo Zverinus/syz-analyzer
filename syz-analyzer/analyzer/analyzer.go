@@ -108,6 +108,7 @@ func (analyzer *Analyzer) createInstance(pool *PoolInfo, poolID, vmID int) {
 		log.Fatalf("%v", err)
 	}
 
+	// TODO: add new-env variable
 	command := fmt.Sprintf("%s -os=%s -arch=%s -addr=%s -pool=%d -vm=%d", runnerBin, pool.config.TargetOS, pool.config.TargetArch, port, poolID, vmID)
 	_, _, err = instance.Run(pool.config.Timeouts.VMRunningTime, analyzer.vmStopChan, command)
 	if err != nil {
@@ -139,7 +140,7 @@ func (analyzer *Analyzer) addTasksToVM(vmID int, programs []*prog.Prog, repeat i
 		analyzer.tasksQueue.push(vmID, &Task{
 			program:    program,
 			id:         getProgramHash(program),
-			isInfinite: repeat == INFINITY_FLAG,
+			isInfinite: repeat == InfinityFlag,
 			repeat:     repeat,
 		})
 	}
