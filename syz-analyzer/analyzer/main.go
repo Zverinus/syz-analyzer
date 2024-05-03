@@ -20,7 +20,6 @@ func main() {
 	var configs tool.CfgsFlag
 	flag.Var(&configs, "configs", "list of configuration files for kernels divided by comma")
 	flagDebug := flag.Bool("debug", false, "print debug info from virtual machines")
-	flagStats := flag.String("stats", "", "where stats will be written after execution, default: stdout")
 	flagRepeats := flag.Int("repeat", InfinityFlag, "how many times reproducers will be run on each virtual machine (infinite if empty)")
 	flagData := flag.String("data", "", "path current data in json file, if exists")
 	flag.Parse()
@@ -86,11 +85,7 @@ func main() {
 	}
 	analyzer.server = server
 
-	analyzer.initialiseStatistics(flagStats)
-
-	if len(*flagData) != 0 {
-		go analyzer.statistics.loadDataFromJSON(*flagData)
-	}
+	analyzer.initialiseStatistics(*flagData)
 
 	analyzer.initialiseInstances()
 
@@ -98,10 +93,7 @@ func main() {
 
 	go monitor.listenAndServe("10.10.2.95:8080")
 
-	analyzer.wgFinish.Add(1)
-	analyzer.wgFinish.Wait()
-
-	analyzer.statistics.printStatistics()
+	select {}
 }
 
 // loadPrograms loads syz-lang programs from list of files.

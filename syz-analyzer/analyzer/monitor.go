@@ -43,30 +43,6 @@ func (monitor *Monitor) initHandling() {
 	})
 }
 
-// StatisticsJSON provides information for the "/api/stats.json" render.
-type StatisticsJSON struct {
-	TotalRuns      int
-	SuccessfulRuns int
-	ErrorRuns      int
-	Results        map[string]*ResultJSON
-}
-
-// ResultJSON provides information for the "/api/stats.json" render.
-type ResultJSON struct {
-	Program        string
-	TotalRuns      int
-	SuccessfulRuns int
-	ErrorRuns      int
-	Errors         map[string]*ErrorInfoJSON
-}
-
-// ErrorInfoJSON provides information for the "/api/stats.json" render.
-type ErrorInfoJSON struct {
-	Error string
-	Pools []int
-	Count int
-}
-
 func (monitor *Monitor) stopTask() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		id := request.FormValue("id")
@@ -120,7 +96,7 @@ func (monitor *Monitor) addTask() http.Handler {
 func (monitor *Monitor) getStats() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
 		writer.Header().Set("Content-Type", "application/json")
-		data := monitor.getData()
+		data := monitor.stats.toJSON()
 
 		response, err := json.MarshalIndent(
 			data,
@@ -134,38 +110,4 @@ func (monitor *Monitor) getStats() http.Handler {
 
 		writer.Write(response)
 	})
-}
-
-// getData converts current statistics to the StatisticsJSON object.
-func (monitor *Monitor) getData() interface{} {
-	stats := monitor.stats
-
-	stats.mu.Lock()
-	defer stats.mu.Unlock()
-
-	data := &StatisticsJSON{
-		TotalRuns:      stats.totalRuns,
-		SuccessfulRuns: stats.successfulRuns,
-		ErrorRuns:      stats.errorRuns,
-		Results:        make(map[string]*ResultJSON),
-	}
-
-	for programId, result := range stats.results {
-		data.Results[programId] = &ResultJSON{
-			Program:        result.program,
-			TotalRuns:      result.totalRuns,
-			SuccessfulRuns: result.successfulRuns,
-			ErrorRuns:      result.errorRuns,
-			Errors:         make(map[string]*ErrorInfoJSON),
-		}
-		for errorId, info := range result.errors {
-			data.Results[programId].Errors[errorId] = &ErrorInfoJSON{
-				Error: info.error,
-				Pools: info.pools,
-				Count: info.count,
-			}
-		}
-	}
-
-	return data
 }

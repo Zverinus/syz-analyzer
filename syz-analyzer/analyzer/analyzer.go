@@ -8,10 +8,8 @@ import (
 	_ "github.com/google/syzkaller/sys"
 	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
 	"github.com/google/syzkaller/vm"
-	"io"
 	"os"
 	"os/signal"
-	"path/filepath"
 	"sync"
 )
 
@@ -30,7 +28,6 @@ type Analyzer struct {
 	executorBin  string
 	vmStopChan   chan bool
 	statistics   *Statistics
-	wgFinish     sync.WaitGroup
 	tasksQueue   *TasksQueue
 	tasksQueueMu sync.Mutex
 }
@@ -50,26 +47,8 @@ func (analyzer *Analyzer) onInterruptListener() {
 }
 
 // initialiseStatistics creates Statistics object.
-func (analyzer *Analyzer) initialiseStatistics(flagStats *string) {
-	var sw io.Writer
-	if *flagStats == "" {
-		sw = os.Stdout
-	} else {
-		currentDir, err := filepath.Abs(filepath.Dir(os.Args[0]))
-		if err != nil {
-			log.Fatalf("failed to create stats file: %v", err)
-		}
-		file := filepath.Join(currentDir, *flagStats)
-		sw, err = os.Create(file)
-		if err != nil {
-			log.Fatalf("failed to create stats file: %v", err)
-		}
-	}
-	rawPrograms := make([]string, 0)
-	for _, program := range analyzer.programs {
-		rawPrograms = append(rawPrograms, string(program.Serialize()))
-	}
-	analyzer.statistics = initStatistics(len(analyzer.pools), sw, &analyzer.programs)
+func (analyzer *Analyzer) initialiseStatistics(flagData string) {
+	analyzer.statistics = initStatistics(len(analyzer.pools), flagData, &analyzer.programs)
 
 	analyzer.onInterruptListener()
 }

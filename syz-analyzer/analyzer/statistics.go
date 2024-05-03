@@ -4,12 +4,12 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
-	"fmt"
 	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/prog"
 	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
 	"io"
 	"os"
+	"path/filepath"
 	"sync"
 )
 
@@ -38,13 +38,38 @@ type ErrorInfo struct {
 	count int
 }
 
-func initStatistics(pools int, sw io.Writer, programs *map[string]*prog.Prog) *Statistics {
+func initStatistics(pools int, data string, programs *map[string]*prog.Prog) *Statistics {
 	stats := &Statistics{
-		results:    make(map[string]*Result),
-		programs:   programs,
-		statsWrite: sw,
-		pools:      pools,
+		results:  make(map[string]*Result),
+		programs: programs,
+		pools:    pools,
 	}
+
+	var sw io.Writer
+
+	if data == "" {
+		sw = os.Stdout
+	} else {
+		currentDir, err := filepath.Abs(filepath.Dir(os.Args[0]))
+		if err != nil {
+			log.Fatalf("failed to create stats file: %v", err)
+		}
+		file := filepath.Join(currentDir, data)
+		if _, err = os.Stat(file); err != nil {
+			sw, err = os.Create(file)
+			if err != nil {
+				log.Fatalf("failed to create stats file: %v", err)
+			}
+		} else {
+			stats.loadDataFromJSON(file)
+			sw, err = os.Open(file)
+			if err != nil {
+				log.Fatalf("failed to open stats file: %v", err)
+			}
+		}
+	}
+
+	stats.statsWrite = sw
 
 	return stats
 }
@@ -142,59 +167,69 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 
 // printStatistics prints analyse results to the io.Writer.
 func (stats *Statistics) printStatistics() {
+	data := stats.toJSON()
+	jsonData, err := json.MarshalIndent(data, "", "\t")
+	if err != nil {
+		log.Errorf("can't save data to json: %v", err)
+	}
+
 	stats.mu.Lock()
 	defer stats.mu.Unlock()
 
-	for programId, result := range stats.results {
-		fmt.Fprintf(stats.statsWrite, "------------------------------------\n")
-		fmt.Fprintf(stats.statsWrite, "Statistics of program: %s\n", programId)
-		fmt.Fprintf(stats.statsWrite, "Total runs: %d\n", result.totalRuns)
-		fmt.Fprintf(stats.statsWrite, "Successful runs: %d\n", result.successfulRuns)
-		fmt.Fprintf(stats.statsWrite, "Error runs: %d\n", result.errorRuns)
-		fmt.Fprintf(stats.statsWrite, "Percentage of successful runs: %.2f%%\n", float64(result.successfulRuns*100)/float64(result.totalRuns))
-		if stats.results[programId].errors == nil {
-			continue
-		}
-		fmt.Fprintf(stats.statsWrite, "Errors while executing:\n")
-		for _, info := range result.errors {
-			fmt.Fprintf(stats.statsWrite, "	This error occurs: %d times\n", info.count)
-			for id, pool := range info.pools {
-				if pool == 0 {
-					continue
-				}
-				fmt.Fprintf(stats.statsWrite, "		In pool %d: %d times\n", id, pool)
-			}
-			fmt.Fprintf(stats.statsWrite, "	Error: \n%s\n", info.error)
-		}
-	}
-	fmt.Fprintf(stats.statsWrite, "------------------------------------\n")
-	fmt.Fprintf(stats.statsWrite, "Statistics summary\n")
-	fmt.Fprintf(stats.statsWrite, "Total runs: %d\n", stats.totalRuns)
-	fmt.Fprintf(stats.statsWrite, "Successful runs: %d\n", stats.successfulRuns)
-	fmt.Fprintf(stats.statsWrite, "Error runs: %d\n", stats.errorRuns)
-	fmt.Fprintf(stats.statsWrite, "Percentage of successful runs: %.2f%%\n", float64(stats.successfulRuns*100)/float64(stats.totalRuns))
-	if stats.errorRuns == 0 {
-		return
-	}
-	fmt.Fprintf(stats.statsWrite, "Errors while executing:\n")
-	for programId, result := range stats.results {
-		if result.errors == nil {
-			continue
-		}
-		fmt.Fprintf(stats.statsWrite, "	Errors for program: %s\n", programId)
-		for _, res := range result.errors {
-			fmt.Fprintf(stats.statsWrite, "		This error occurs: %d times\n", res.count)
-			for id, pool := range res.pools {
-				if pool == 0 {
-					continue
-				}
+	stats.statsWrite.Write(jsonData)
+}
 
-				fmt.Fprintf(stats.statsWrite, "			In pool %d: %d times\n", id, pool)
+type StatisticsJSON struct {
+	TotalRuns      int
+	SuccessfulRuns int
+	ErrorRuns      int
+	Results        map[string]*ResultJSON
+}
+
+type ResultJSON struct {
+	Program        string
+	TotalRuns      int
+	SuccessfulRuns int
+	ErrorRuns      int
+	Errors         map[string]*ErrorInfoJSON
+}
+
+type ErrorInfoJSON struct {
+	Error string
+	Pools []int
+	Count int
+}
+
+// toJSON converts current statistics to the StatisticsJSON object.
+func (stats *Statistics) toJSON() StatisticsJSON {
+	stats.mu.Lock()
+	defer stats.mu.Unlock()
+
+	data := StatisticsJSON{
+		TotalRuns:      stats.totalRuns,
+		SuccessfulRuns: stats.successfulRuns,
+		ErrorRuns:      stats.errorRuns,
+		Results:        make(map[string]*ResultJSON),
+	}
+
+	for programId, result := range stats.results {
+		data.Results[programId] = &ResultJSON{
+			Program:        result.program,
+			TotalRuns:      result.totalRuns,
+			SuccessfulRuns: result.successfulRuns,
+			ErrorRuns:      result.errorRuns,
+			Errors:         make(map[string]*ErrorInfoJSON),
+		}
+		for errorId, info := range result.errors {
+			data.Results[programId].Errors[errorId] = &ErrorInfoJSON{
+				Error: info.error,
+				Pools: info.pools,
+				Count: info.count,
 			}
-			fmt.Fprintf(stats.statsWrite, "		Error: \n%s\n", res.error)
 		}
 	}
-	fmt.Fprintf(stats.statsWrite, "------------------------------------\n")
+
+	return data
 }
 
 // getHash returns a sha256 hash of the string.
