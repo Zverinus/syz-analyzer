@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/pkg/mgrconfig"
+	"github.com/google/syzkaller/pkg/report"
 	"github.com/google/syzkaller/prog"
 	_ "github.com/google/syzkaller/sys"
 	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
@@ -14,8 +15,9 @@ import (
 )
 
 type PoolInfo struct {
-	config *mgrconfig.Config
-	pool   *vm.Pool
+	config   *mgrconfig.Config
+	reporter *report.Reporter
+	pool     *vm.Pool
 }
 
 type Analyzer struct {
@@ -59,7 +61,9 @@ func (analyzer *Analyzer) initialiseInstances() {
 		count := pool.pool.Count()
 		for vmID := 0; vmID < count; vmID++ {
 			go func(pool *PoolInfo, poolID, vmID int) {
-				analyzer.createInstance(pool, poolID, vmID)
+				for {
+					analyzer.createInstance(pool, poolID, vmID)
+				}
 			}(pool, poolID, vmID)
 		}
 	}
@@ -71,6 +75,7 @@ func (analyzer *Analyzer) createInstance(pool *PoolInfo, poolID, vmID int) {
 	if err != nil {
 		log.Fatalf("%v", err)
 	}
+	defer instance.Close()
 
 	port, err := instance.Forward(analyzer.server.port)
 	if err != nil {
@@ -88,10 +93,14 @@ func (analyzer *Analyzer) createInstance(pool *PoolInfo, poolID, vmID int) {
 
 	// TODO: add new-env variable
 	command := fmt.Sprintf("%s -os=%s -arch=%s -addr=%s -pool=%d -vm=%d", runnerBin, pool.config.TargetOS, pool.config.TargetArch, port, poolID, vmID)
-	_, _, err = instance.Run(pool.config.Timeouts.VMRunningTime, analyzer.vmStopChan, command)
+	outc, errc, err := instance.Run(pool.config.Timeouts.VMRunningTime, analyzer.vmStopChan, command)
 	if err != nil {
 		log.Fatalf("%v", err)
 	}
+
+	instance.MonitorExecution(outc, errc, pool.reporter, vm.ExitTimeout)
+
+	log.Logf(0, "reboot the VM in pool %d", poolID)
 }
 
 // addTasks adds list of programs to every virtual machine.

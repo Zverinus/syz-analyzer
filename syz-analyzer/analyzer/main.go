@@ -5,6 +5,7 @@ import (
 	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/pkg/mgrconfig"
 	"github.com/google/syzkaller/pkg/osutil"
+	"github.com/google/syzkaller/pkg/report"
 	"github.com/google/syzkaller/pkg/tool"
 	"github.com/google/syzkaller/prog"
 	_ "github.com/google/syzkaller/sys"
@@ -21,6 +22,7 @@ func main() {
 	flag.Var(&configs, "configs", "list of configuration files for kernels divided by comma")
 	flagDebug := flag.Bool("debug", false, "print debug info from virtual machines")
 	flagRepeats := flag.Int("repeat", InfinityFlag, "how many times reproducers will be run on each virtual machine (infinite if empty)")
+	flagAddress := flag.String("address", "10.10.2.95:8080", "address for the http server.")
 	flagData := flag.String("data", "", "path current data in json file, if exists")
 	flag.Parse()
 
@@ -46,6 +48,10 @@ func main() {
 		pool.pool, err = vm.Create(pool.config, *flagDebug)
 		if err != nil {
 			log.Fatalf("%v", err)
+		}
+		pool.reporter, err = report.NewReporter(pool.config)
+		if err != nil {
+			log.Fatalf("failed to create reporter for pool %d: %v", idx, err)
 		}
 		pools[idx] = pool
 	}
@@ -91,7 +97,7 @@ func main() {
 
 	monitor := initMonitor(analyzer)
 
-	go monitor.listenAndServe("10.10.2.95:8080")
+	go monitor.listenAndServe(*flagAddress)
 
 	select {}
 }

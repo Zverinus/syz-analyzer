@@ -67,6 +67,7 @@ func (tq *TasksQueue) stop(taskID string) error {
 					tq.queue[vmID].tasks = append(tq.queue[vmID].tasks, tasks[index+1:]...)
 				}
 				isStopped = true
+				break
 			}
 		}
 	}
