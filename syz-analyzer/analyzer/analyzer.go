@@ -44,13 +44,13 @@ func (analyzer *Analyzer) onInterruptListener() {
 		<-signalChan
 		defer os.Exit(0)
 
-		analyzer.statistics.printStatistics()
+		analyzer.statistics.Print()
 	}()
 }
 
 // initialiseStatistics creates Statistics object.
 func (analyzer *Analyzer) initialiseStatistics(flagData string) {
-	analyzer.statistics = initStatistics(len(analyzer.pools), flagData, &analyzer.programs)
+	analyzer.statistics = MakeStatistics(len(analyzer.pools), flagData, &analyzer.programs)
 
 	analyzer.onInterruptListener()
 }
@@ -98,56 +98,57 @@ func (analyzer *Analyzer) createInstance(pool *PoolInfo, poolID, vmID int) {
 		log.Fatalf("%v", err)
 	}
 
-	instance.MonitorExecution(outc, errc, pool.reporter, vm.ExitTimeout)
+	report := instance.MonitorExecution(outc, errc, pool.reporter, vm.ExitTimeout)
 
+	log.Logf(0, "%s", report.String())
 	log.Logf(0, "reboot the VM in pool %d", poolID)
 }
 
-// addTasks adds list of programs to every virtual machine.
-func (analyzer *Analyzer) addTasks(programs []*prog.Prog, repeat int) {
+// AddTasks adds list of programs to every virtual machine.
+func (analyzer *Analyzer) AddTasks(programs []*prog.Prog, repeat int) {
 	for _, program := range programs {
-		programID := getProgramHash(program)
+		programID := ProgramHash(program)
 		analyzer.programs[programID] = program
 	}
 
 	for poolID, pool := range analyzer.pools {
 		count := pool.pool.Count()
 		for vmID := 0; vmID < count; vmID++ {
-			analyzer.addTasksToVM(vmKey(poolID, vmID), programs, repeat)
+			analyzer.AddTasksByID(vmKey(poolID, vmID), programs, repeat)
 		}
 	}
 }
 
-// addTasks adds list of programs to the certain virtual machine.
-func (analyzer *Analyzer) addTasksToVM(vmID int, programs []*prog.Prog, repeat int) {
+// AddTasksByID adds list of programs to the certain virtual machine.
+func (analyzer *Analyzer) AddTasksByID(vmID int, programs []*prog.Prog, repeat int) {
 	analyzer.tasksQueueMu.Lock()
 	defer analyzer.tasksQueueMu.Unlock()
 
 	for _, program := range programs {
 		analyzer.tasksQueue.push(vmID, &Task{
 			program:    program,
-			id:         getProgramHash(program),
+			id:         ProgramHash(program),
 			isInfinite: repeat == InfinityFlag,
 			repeat:     repeat,
 		})
 	}
 }
 
-func (analyzer *Analyzer) stopTask(taskID string) error {
+func (analyzer *Analyzer) StopTask(taskID string) error {
 	analyzer.tasksQueueMu.Lock()
 	defer analyzer.tasksQueueMu.Unlock()
 	return analyzer.tasksQueue.stop(taskID)
 }
 
-// addProgramResult gets result of program execution by virtual machine.
-func (analyzer *Analyzer) addProgramResult(args *syz_analyzer.ProgramArgs) {
+// AddProgramResult gets result of program execution by virtual machine.
+func (analyzer *Analyzer) AddProgramResult(args *syz_analyzer.ProgramArgs) {
 	if args.TaskID != "" {
 		analyzer.statistics.addResult(args)
 	}
 }
 
-// getNextProgram returns next program for execution by virtual machine.
-func (analyzer *Analyzer) getNextProgram(vmID int) (string, []byte, error) {
+// NextProgram returns next program for execution by virtual machine.
+func (analyzer *Analyzer) NextProgram(vmID int) (string, []byte, error) {
 	analyzer.tasksQueueMu.Lock()
 
 	queue := analyzer.tasksQueue

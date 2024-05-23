@@ -15,8 +15,8 @@ type Monitor struct {
 	stats    *Statistics
 }
 
-// initMonitor creates the Monitor instance with Statistics.
-func initMonitor(analyzer *Analyzer) *Monitor {
+// MakeMonitor creates the Monitor instance with Statistics.
+func MakeMonitor(analyzer *Analyzer) *Monitor {
 	monitor := &Monitor{
 		stats:    analyzer.statistics,
 		analyzer: analyzer,
@@ -25,6 +25,7 @@ func initMonitor(analyzer *Analyzer) *Monitor {
 	return monitor
 }
 
+// enableCors allows another computers to communicate with the server.
 func enableCors(writer *http.ResponseWriter) {
 	(*writer).Header().Set("Access-Control-Allow-Origin", "*")
 }
@@ -37,13 +38,12 @@ func (monitor *Monitor) listenAndServe(addr string) error {
 
 // initHandling registers handles for the monitoring.
 func (monitor *Monitor) initHandling() {
-	http.Handle("/api/stats.json", monitor.getStats())
+	http.Handle("/api/stats.json", monitor.Stats())
 	http.Handle("/api/add_task", monitor.addTask())
 	http.Handle("/api/stop_task", monitor.stopTask())
-	http.Handle("/api/start_vms", monitor.startVMs())
 
 	http.HandleFunc("/", func(writer http.ResponseWriter, _ *http.Request) {
-		writer.Write([]byte("<body> <a href='api/stats.json'>show stats</a> <form action=\"/api/add_task\" method=\"post\" enctype=\"multipart/form-data\">\n\t<p><input type=\"file\" name=\"reproducer\">\n\t<p><button type=\"submit\">Submit task</button>\n\t</form> <div> to stop task type: 10.10.2.95:8080/api/stop_task?id={task_id}</div> \n\t <div> to restart vms type: 10.10.2.95:8080/api/start_vms </body> </div> \n\t"))
+		writer.Write([]byte(baseStr))
 	})
 }
 
@@ -53,17 +53,10 @@ func (monitor *Monitor) stopTask() http.Handler {
 		id := request.FormValue("id")
 		analyzer := monitor.analyzer
 
-		err := analyzer.stopTask(id)
+		err := analyzer.StopTask(id)
 		if err != nil {
 			http.Error(writer, err.Error(), 500)
 		}
-	})
-}
-
-func (monitor *Monitor) startVMs() http.Handler {
-	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-		enableCors(&writer)
-		monitor.analyzer.initialiseInstances()
 	})
 }
 
@@ -95,16 +88,16 @@ func (monitor *Monitor) addTask() http.Handler {
 			programs = append(programs, entry.P)
 		}
 
-		analyzer.addTasks(programs, InfinityFlag)
+		analyzer.AddTasks(programs, InfinityFlag)
 	})
 }
 
-// getStats provides general response for statistics.
-func (monitor *Monitor) getStats() http.Handler {
+// Stats provides general response for statistics.
+func (monitor *Monitor) Stats() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
 		enableCors(&writer)
 		writer.Header().Set("Content-Type", "application/json")
-		data := monitor.stats.toJSON()
+		data := monitor.stats.JSON()
 
 		response, err := json.MarshalIndent(
 			data,
@@ -119,3 +112,16 @@ func (monitor *Monitor) getStats() http.Handler {
 		writer.Write(response)
 	})
 }
+
+const baseStr = `
+<html>
+<body> 
+<a href="/api/stats.json">show stats</a> 
+<form action="/api/add_task" method="post" enctype="multipart/form-data">
+	<p><input type="file" name="reproducer">
+	<p><button type="submit">Submit task</button>
+</form> 
+<div> to stop task type: /api/stop_task?id={task_id}</div> 
+</body>
+</html>
+`

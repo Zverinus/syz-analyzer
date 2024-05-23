@@ -92,7 +92,7 @@ func (tq *TasksQueue) getAndPop(vmID int) (*Task, error) {
 		task.repeat--
 		tq.push(vmID, task)
 	} else {
-		log.Printf("task %d is finished", task.id)
+		log.Printf("task %s is finished", task.id)
 	}
 
 	return task, nil

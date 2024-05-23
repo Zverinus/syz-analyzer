@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/base64"
 	"flag"
 	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/pkg/mgrconfig"
@@ -20,7 +22,7 @@ const InfinityFlag = -1
 func main() {
 	var configs tool.CfgsFlag
 	flag.Var(&configs, "configs", "list of configuration files for kernels divided by comma")
-	flagDebug := flag.Bool("debug", false, "print debug info from virtual machines")
+	flagDebug := flag.Bool("debug", false, "Print debug info from virtual machines")
 	flagRepeats := flag.Int("repeat", InfinityFlag, "how many times reproducers will be run on each virtual machine (infinite if empty)")
 	flagAddress := flag.String("address", "10.10.2.95:8080", "address for the http server.")
 	flagData := flag.String("data", "", "path current data in json file, if exists")
@@ -83,7 +85,7 @@ func main() {
 		tasksQueue:  &TasksQueue{queue: make(map[int]*VMInfo)},
 	}
 
-	analyzer.addTasks(programs, *flagRepeats)
+	analyzer.AddTasks(programs, *flagRepeats)
 
 	server, err := createRPCServer(analyzer)
 	if err != nil {
@@ -95,7 +97,7 @@ func main() {
 
 	analyzer.initialiseInstances()
 
-	monitor := initMonitor(analyzer)
+	monitor := MakeMonitor(analyzer)
 
 	go monitor.listenAndServe(*flagAddress)
 
@@ -116,4 +118,25 @@ func loadPrograms(target *prog.Target, files []string) []*prog.Prog {
 	}
 	log.Logf(0, "number of loaded programs: %d", len(progs))
 	return progs
+}
+
+// Hash returns a sha256 hash of the string.
+func Hash(key string) string {
+	hasher := sha256.New()
+	hasher.Write([]byte(key))
+	hash := base64.URLEncoding.EncodeToString(hasher.Sum(nil))
+	return hash
+}
+
+// ProgramHash returns a sha256 hash of the program.
+func ProgramHash(program *prog.Prog) string {
+	hasher := sha256.New()
+	hasher.Write(program.Serialize())
+	hash := base64.URLEncoding.EncodeToString(hasher.Sum(nil))
+	return hash
+}
+
+// vmKey converts poolId and vmId to virtual machine key.
+func vmKey(poolId, vmId int) int {
+	return poolId*1000 + vmId
 }

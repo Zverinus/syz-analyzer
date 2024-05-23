@@ -1,8 +1,6 @@
 package main
 
 import (
-	"crypto/sha256"
-	"encoding/base64"
 	"encoding/json"
 	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/prog"
@@ -32,13 +30,14 @@ type Result struct {
 	errorRuns      int
 	errors         map[string]*ErrorInfo
 }
+
 type ErrorInfo struct {
 	error string
 	pools []int
 	count int
 }
 
-func initStatistics(pools int, data string, programs *map[string]*prog.Prog) *Statistics {
+func MakeStatistics(pools int, data string, programs *map[string]*prog.Prog) *Statistics {
 	stats := &Statistics{
 		results:  make(map[string]*Result),
 		programs: programs,
@@ -61,7 +60,7 @@ func initStatistics(pools int, data string, programs *map[string]*prog.Prog) *St
 				log.Fatalf("failed to create stats file: %v", err)
 			}
 		} else {
-			stats.loadDataFromJSON(file)
+			stats.LoadData(file)
 			sw, err = os.OpenFile(file, os.O_WRONLY, 0666)
 			if err != nil {
 				log.Fatalf("failed to open stats file: %v", err)
@@ -74,15 +73,15 @@ func initStatistics(pools int, data string, programs *map[string]*prog.Prog) *St
 	return stats
 }
 
-// loadDataFromJSON converts and adds json file to current statistics.
-func (stats *Statistics) loadDataFromJSON(path string) {
-	jsonFile, err := os.Open(path)
+// LoadData converts and adds json file to current statistics.
+func (stats *Statistics) LoadData(jsonFile string) {
+	file, err := os.Open(jsonFile)
 	if err != nil {
-		log.Fatalf("bad path to json file: %v", err)
+		log.Fatalf("bad jsonFile to json file: %v", err)
 	}
-	defer jsonFile.Close()
+	defer file.Close()
 
-	byteValue, _ := io.ReadAll(jsonFile)
+	byteValue, _ := io.ReadAll(file)
 
 	var jsonStats StatisticsJSON
 
@@ -142,7 +141,7 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 
 	if result.Error != nil {
 		output := string(result.Error[:])
-		errorId := getHash(output)
+		errorId := Hash(output)
 
 		if stats.results[programId].errors == nil {
 			stats.results[programId].errors = make(map[string]*ErrorInfo)
@@ -165,9 +164,9 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 	}
 }
 
-// printStatistics prints analyse results to the io.Writer.
-func (stats *Statistics) printStatistics() {
-	data := stats.toJSON()
+// Print prints analyse results to the io.Writer.
+func (stats *Statistics) Print() {
+	data := stats.JSON()
 	jsonData, err := json.MarshalIndent(data, "", "\t")
 	if err != nil {
 		log.Errorf("can't save data to json: %v", err)
@@ -203,8 +202,8 @@ type ErrorInfoJSON struct {
 	Count int
 }
 
-// toJSON converts current statistics to the StatisticsJSON object.
-func (stats *Statistics) toJSON() StatisticsJSON {
+// JSON renders the StatisticsJSON object.
+func (stats *Statistics) JSON() StatisticsJSON {
 	stats.mu.Lock()
 	defer stats.mu.Unlock()
 
@@ -233,20 +232,4 @@ func (stats *Statistics) toJSON() StatisticsJSON {
 	}
 
 	return data
-}
-
-// getHash returns a sha256 hash of the string.
-func getHash(key string) string {
-	hasher := sha256.New()
-	hasher.Write([]byte(key))
-	hash := base64.URLEncoding.EncodeToString(hasher.Sum(nil))
-	return hash
-}
-
-// getHash returns a sha256 hash of the program.
-func getProgramHash(program *prog.Prog) string {
-	hasher := sha256.New()
-	hasher.Write(program.Serialize())
-	hash := base64.URLEncoding.EncodeToString(hasher.Sum(nil))
-	return hash
 }

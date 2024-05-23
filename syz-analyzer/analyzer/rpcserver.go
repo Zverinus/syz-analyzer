@@ -2,7 +2,7 @@ package main
 
 import (
 	"github.com/google/syzkaller/pkg/rpctype"
-	"github.com/google/syzkaller/syz-analyzer"
+	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
 	"net"
 )
 
@@ -29,9 +29,9 @@ func createRPCServer(analyzer *Analyzer) (*RPCServer, error) {
 
 // NextProgram gets result of previous execution and returns next program.
 func (server *RPCServer) NextProgram(args *syz_analyzer.ProgramArgs, res *syz_analyzer.ProgramResults) error {
-	server.analyzer.addProgramResult(args)
+	server.analyzer.AddProgramResult(args)
 
-	nextProgramID, nextProgram, err := server.analyzer.getNextProgram(vmKey(args.Pool, args.VM))
+	nextProgramID, nextProgram, err := server.analyzer.NextProgram(vmKey(args.Pool, args.VM))
 
 	if err != nil {
 		return err
@@ -41,9 +41,4 @@ func (server *RPCServer) NextProgram(args *syz_analyzer.ProgramArgs, res *syz_an
 	res.Prog = nextProgram
 
 	return nil
-}
-
-// vmKey converts poolId and vmId to virtual machine key.
-func vmKey(poolId, vmId int) int {
-	return poolId*1000 + vmId
 }
