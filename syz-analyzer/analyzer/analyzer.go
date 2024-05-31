@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/pkg/mgrconfig"
@@ -9,6 +10,7 @@ import (
 	_ "github.com/google/syzkaller/sys"
 	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
 	"github.com/google/syzkaller/vm"
+	"math/rand"
 	"os"
 	"os/signal"
 	"sync"
@@ -140,11 +142,40 @@ func (analyzer *Analyzer) StopTask(taskID string) error {
 	return analyzer.tasksQueue.stop(taskID)
 }
 
+// RunTask runs existing task in statistics data.
+func (analyzer *Analyzer) RunTask(taskID string) error {
+	analyzer.tasksQueueMu.Lock()
+	defer analyzer.tasksQueueMu.Unlock()
+	data, ok := analyzer.statistics.results[taskID]
+	if !ok {
+		return errors.New("there is no such task")
+	}
+
+	entry := analyzer.target.ParseLog([]byte(data.program))
+	// We should parse only one program
+	if len(entry) != 1 {
+		return errors.New("wrong program format")
+	}
+	program := entry[0].P
+	task := &Task{
+		id:         taskID,
+		program:    program,
+		isInfinite: true,
+	}
+
+	analyzer.tasksQueue.pushAll(task)
+	return nil
+}
+
 // AddProgramResult gets result of program execution by virtual machine.
 func (analyzer *Analyzer) AddProgramResult(args *syz_analyzer.ProgramArgs) {
 	if args.TaskID != "" {
 		analyzer.statistics.addResult(args)
 	}
+}
+
+func (analyzer *Analyzer) IsRunning(taskID string) bool {
+	return analyzer.tasksQueue.contains(taskID)
 }
 
 // NextProgram returns next program for execution by virtual machine.
@@ -162,9 +193,22 @@ func (analyzer *Analyzer) NextProgram(vmID int) (string, []byte, error) {
 
 	task, err := queue.getAndPop(vmID)
 
+	analyzer.Mutate(task.program)
+
 	if err != nil {
 		return "", nil, err
 	}
 	nextProgram := task.program.Serialize()
 	return task.id, nextProgram, err
+}
+
+func (analyzer *Analyzer) Mutate(program *prog.Prog) {
+	// TODO: rewrite failNth mutation
+	for _, call := range program.Calls {
+		failNth := call.Props.FailNth
+		if failNth > 0 {
+			failNth = rand.Intn(20) + 10
+		}
+		call.Props.FailNth = failNth
+	}
 }

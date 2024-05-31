@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/prog"
 	"io"
@@ -41,6 +42,8 @@ func (monitor *Monitor) initHandling() {
 	http.Handle("/api/stats.json", monitor.Stats())
 	http.Handle("/api/add_task", monitor.addTask())
 	http.Handle("/api/stop_task", monitor.stopTask())
+	http.Handle("/api/run_task", monitor.runTask())
+	http.Handle("/api/is_running", monitor.isRunning())
 
 	http.HandleFunc("/", func(writer http.ResponseWriter, _ *http.Request) {
 		writer.Write([]byte(baseStr))
@@ -54,6 +57,18 @@ func (monitor *Monitor) stopTask() http.Handler {
 		analyzer := monitor.analyzer
 
 		err := analyzer.StopTask(id)
+		if err != nil {
+			http.Error(writer, err.Error(), 500)
+		}
+	})
+}
+
+func (monitor *Monitor) runTask() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		id := request.FormValue("id")
+		analyzer := monitor.analyzer
+		err := analyzer.RunTask(id)
 		if err != nil {
 			http.Error(writer, err.Error(), 500)
 		}
@@ -89,6 +104,18 @@ func (monitor *Monitor) addTask() http.Handler {
 		}
 
 		analyzer.AddTasks(programs, InfinityFlag)
+	})
+}
+
+func (monitor *Monitor) isRunning() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		taskID := request.FormValue("id")
+		isRunning := monitor.analyzer.IsRunning(taskID)
+		_, err := fmt.Fprintf(writer, "%t", isRunning)
+		if err != nil {
+			log.Errorf("%v", err)
+		}
 	})
 }
 

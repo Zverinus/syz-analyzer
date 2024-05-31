@@ -77,17 +77,16 @@ func MakeStatistics(pools int, data string, programs *map[string]*prog.Prog) *St
 func (stats *Statistics) LoadData(jsonFile string) {
 	file, err := os.Open(jsonFile)
 	if err != nil {
-		log.Fatalf("bad jsonFile to json file: %v", err)
+		log.Fatalf("%v", err)
 	}
 	defer file.Close()
 
 	byteValue, _ := io.ReadAll(file)
 
 	var jsonStats StatisticsJSON
-
 	err = json.Unmarshal(byteValue, &jsonStats)
 	if err != nil {
-		log.Fatalf("can't read json file: %v", err)
+		log.Fatalf("%v", err)
 	}
 
 	stats.mu.Lock()

@@ -8,11 +8,9 @@ import (
 	"sync"
 )
 
-type Task struct {
-	program    *prog.Prog
-	id         string
-	isInfinite bool
-	repeat     int
+// TasksQueue realises a queue of tasks for each virtual machine.
+type TasksQueue struct {
+	queue map[int]*VMInfo
 }
 
 type VMInfo struct {
@@ -21,9 +19,11 @@ type VMInfo struct {
 	wg        sync.WaitGroup
 }
 
-// TasksQueue realises a queue of tasks for each virtual machine.
-type TasksQueue struct {
-	queue map[int]*VMInfo
+type Task struct {
+	program    *prog.Prog
+	id         string
+	isInfinite bool
+	repeat     int
 }
 
 // push adds task to execution queue of vm.
@@ -49,6 +49,23 @@ func (tq *TasksQueue) pushAll(task *Task) {
 	for vmID := range tq.queue {
 		tq.push(vmID, task)
 	}
+}
+
+func (tq *TasksQueue) contains(taskID string) bool {
+	contains := false
+	for _, info := range tq.queue {
+		for _, task := range info.tasks {
+			if task.id == taskID {
+				contains = true
+				break
+			}
+		}
+		if contains {
+			break
+		}
+	}
+
+	return contains
 }
 
 // stop deletes task from execution queue of every vm.
