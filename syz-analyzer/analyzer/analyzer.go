@@ -139,6 +139,7 @@ func (analyzer *Analyzer) AddTasksByID(vmID int, programs []*prog.Prog, repeat i
 func (analyzer *Analyzer) StopTask(taskID string) error {
 	analyzer.tasksQueueMu.Lock()
 	defer analyzer.tasksQueueMu.Unlock()
+	analyzer.statistics.setRunning(taskID, false)
 	return analyzer.tasksQueue.stop(taskID)
 }
 
@@ -164,6 +165,7 @@ func (analyzer *Analyzer) RunTask(taskID string) error {
 	}
 
 	analyzer.tasksQueue.pushAll(task)
+	analyzer.statistics.setRunning(taskID, true)
 	return nil
 }
 
