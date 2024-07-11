@@ -34,11 +34,6 @@ func main() {
 		os.Exit(-1)
 	}
 
-	if len(flag.Args()) == 0 {
-		log.Errorf("There are no reproducers for testing")
-		os.Exit(-1)
-	}
-
 	pools := make(map[int]*PoolInfo)
 	for idx, config := range configs {
 		var err error
@@ -62,8 +57,6 @@ func main() {
 
 	addr := config.RPC
 
-	programs := loadPrograms(config.Target, flag.Args())
-
 	exe := config.SysTarget.ExeExtension
 	runnerBin := filepath.Join(config.Syzkaller, "bin", config.Target.OS+"_"+config.Target.Arch, "syz-runner"+exe)
 	if !osutil.IsExist(runnerBin) {
@@ -85,7 +78,10 @@ func main() {
 		tasksQueue:  &TasksQueue{queue: make(map[int]*VMInfo)},
 	}
 
-	analyzer.AddTasks(programs, *flagRepeats)
+	if len(flag.Args()) > 0 {
+		programs := loadPrograms(config.Target, flag.Args())
+		analyzer.AddTasks(programs, *flagRepeats)
+	}
 
 	server, err := createRPCServer(analyzer)
 	if err != nil {

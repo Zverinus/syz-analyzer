@@ -51,6 +51,14 @@ func (tq *TasksQueue) pushAll(task *Task) {
 	}
 }
 
+func (tq *TasksQueue) back(vmID int) *Task {
+	len := len(tq.queue[vmID].tasks)
+	if len == 0 {
+		return nil
+	}
+	return tq.queue[vmID].tasks[len-1]
+}
+
 func (tq *TasksQueue) contains(taskID string) bool {
 	contains := false
 	for _, info := range tq.queue {
@@ -84,7 +92,7 @@ func (tq *TasksQueue) stop(taskID string) error {
 					tq.queue[vmID].tasks = append(tq.queue[vmID].tasks, tasks[index+1:]...)
 				}
 				isStopped = true
-				break
+				// break
 			}
 		}
 	}
@@ -117,6 +125,12 @@ func (tq *TasksQueue) getAndPop(vmID int) (*Task, error) {
 
 // wait pauses the process until tasks queue of the vmID is empty.
 func (tq *TasksQueue) wait(vmID int) {
+	if tq.queue[vmID] == nil {
+		tq.queue[vmID] = &VMInfo{
+			tasks:     make([]*Task, 0),
+			isWaiting: false,
+		}
+	}
 	info := tq.queue[vmID]
 	info.isWaiting = true
 	info.wg.Add(1)

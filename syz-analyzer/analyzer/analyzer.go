@@ -103,6 +103,19 @@ func (analyzer *Analyzer) createInstance(pool *PoolInfo, poolID, vmID int) {
 	report := instance.MonitorExecution(outc, errc, pool.reporter, vm.ExitTimeout)
 
 	log.Logf(0, "%s", report.String())
+	if report.String() != "" {
+		// TODO: save errors after vm crash
+		// analyzer.tasksQueueMu.Lock()
+		// task := analyzer.tasksQueue.back(vmKey(poolID, vmID))
+		// analyzer.tasksQueueMu.Unlock()
+		// args := &syz_analyzer.ProgramArgs{
+		// 	Pool: 	poolID,
+		// 	VM: 	vmID,
+		// 	TaskID: task.id,
+		// 	Error:  []byte(report.String()),
+		// }
+		// analyzer.statistics.addResult(args)
+	}
 	log.Logf(0, "reboot the VM in pool %d", poolID)
 }
 
@@ -157,6 +170,9 @@ func (analyzer *Analyzer) RunTask(taskID string) error {
 	if len(entry) != 1 {
 		return errors.New("wrong program format")
 	}
+
+	analyzer.statistics.setRunning(taskID, true)
+
 	program := entry[0].P
 	task := &Task{
 		id:         taskID,
@@ -165,7 +181,6 @@ func (analyzer *Analyzer) RunTask(taskID string) error {
 	}
 
 	analyzer.tasksQueue.pushAll(task)
-	analyzer.statistics.setRunning(taskID, true)
 	return nil
 }
 

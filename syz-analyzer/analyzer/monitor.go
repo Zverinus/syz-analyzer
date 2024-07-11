@@ -43,6 +43,8 @@ func (monitor *Monitor) initHandling() {
 	http.Handle("/api/add_task", monitor.addTask())
 	http.Handle("/api/stop_task", monitor.stopTask())
 	http.Handle("/api/run_task", monitor.runTask())
+	http.Handle("/api/stop_tasks", monitor.stopTasks())
+	http.Handle("/api/run_tasks", monitor.runTasks())
 	http.Handle("/api/is_running", monitor.isRunning())
 
 	http.HandleFunc("/", func(writer http.ResponseWriter, _ *http.Request) {
@@ -71,6 +73,40 @@ func (monitor *Monitor) runTask() http.Handler {
 		err := analyzer.RunTask(id)
 		if err != nil {
 			http.Error(writer, err.Error(), 500)
+		}
+	})
+}
+
+func (monitor *Monitor) stopTasks() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		var tasks []string
+		err := json.NewDecoder(request.Body).Decode(&tasks)
+		if err != nil {
+			http.Error(writer, err.Error(), http.StatusBadRequest)
+			return
+		}
+		log.Logf(0, "tasks: %+v", tasks)
+		analyzer := monitor.analyzer
+		for _, id := range tasks {
+			analyzer.StopTask(id)
+		}
+	})
+}
+
+func (monitor *Monitor) runTasks() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		var tasks []string
+		err := json.NewDecoder(request.Body).Decode(&tasks)
+		if err != nil {
+			http.Error(writer, err.Error(), http.StatusBadRequest)
+			return
+		}
+		log.Logf(0, "tasks: %+v", tasks)
+		analyzer := monitor.analyzer
+		for _, id := range tasks {
+			analyzer.RunTask(id)
 		}
 	})
 }
@@ -148,7 +184,8 @@ const baseStr = `
 	<p><input type="file" name="reproducer">
 	<p><button type="submit">Submit task</button>
 </form> 
-<div> to stop task type: /api/stop_task?id={task_id}</div> 
+<div> to stop task type: /api/stop_task?id={task_id}</div>
+<div> to run task type: /api/run_task?id={task_id}</div> 
 </body>
 </html>
 `
