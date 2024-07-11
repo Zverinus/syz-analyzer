@@ -8,6 +8,7 @@ import (
 	"github.com/google/syzkaller/prog"
 	"io"
 	"net/http"
+	"strconv"
 )
 
 // Monitor provides json data of the syz-analyze results.
@@ -140,6 +141,7 @@ func (monitor *Monitor) addTask() http.Handler {
 		}
 
 		analyzer.AddTasks(programs, InfinityFlag)
+		writer.Write([]byte(strconv.Itoa(len(programs))))
 	})
 }
 

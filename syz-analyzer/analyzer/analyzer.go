@@ -105,9 +105,12 @@ func (analyzer *Analyzer) createInstance(pool *PoolInfo, poolID, vmID int) {
 	log.Logf(0, "%s", report.String())
 	if report.String() != "" {
 		// TODO: save errors after vm crash
-		// analyzer.tasksQueueMu.Lock()
-		// task := analyzer.tasksQueue.back(vmKey(poolID, vmID))
-		// analyzer.tasksQueueMu.Unlock()
+		analyzer.tasksQueueMu.Lock()
+		task := analyzer.tasksQueue.back(vmKey(poolID, vmID))
+		log.Logf(0, "task %+v", task)
+		task, _ = analyzer.tasksQueue.getAndPop(vmKey(poolID, vmID))
+		log.Logf(0, "task %+v", task)
+		analyzer.tasksQueueMu.Unlock()
 		// args := &syz_analyzer.ProgramArgs{
 		// 	Pool: 	poolID,
 		// 	VM: 	vmID,
