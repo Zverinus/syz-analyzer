@@ -132,6 +132,10 @@ func (stats *Statistics) setRunning(id string, isRunning bool) {
 	}
 }
 
+func (stats *Statistics) deleteTask(taskID string) {
+	delete(stats.results, taskID)
+}
+
 // addResult processes the result of program execution.
 func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 	stats.mu.Lock()

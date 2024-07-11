@@ -46,10 +46,21 @@ func (monitor *Monitor) initHandling() {
 	http.Handle("/api/run_task", monitor.runTask())
 	http.Handle("/api/stop_tasks", monitor.stopTasks())
 	http.Handle("/api/run_tasks", monitor.runTasks())
+	http.Handle("/api/delete_task", monitor.deleteTask())
 	http.Handle("/api/is_running", monitor.isRunning())
 
 	http.HandleFunc("/", func(writer http.ResponseWriter, _ *http.Request) {
 		writer.Write([]byte(baseStr))
+	})
+}
+
+func (monitor *Monitor) deleteTask() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		id := request.FormValue("id")
+		analyzer := monitor.analyzer
+
+		analyzer.DeleteTask(id)
 	})
 }
 

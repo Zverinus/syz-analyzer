@@ -198,6 +198,13 @@ func (analyzer *Analyzer) IsRunning(taskID string) bool {
 	return analyzer.tasksQueue.contains(taskID)
 }
 
+func (analyzer *Analyzer) DeleteTask(taskID string) {
+	if analyzer.tasksQueue.contains(taskID) {
+		analyzer.tasksQueue.stop(taskID)
+	}
+	analyzer.statistics.deleteTask(taskID)
+}
+
 // NextProgram returns next program for execution by virtual machine.
 func (analyzer *Analyzer) NextProgram(vmID int) (string, []byte, error) {
 	analyzer.tasksQueueMu.Lock()
