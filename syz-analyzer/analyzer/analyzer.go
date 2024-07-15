@@ -46,7 +46,7 @@ func (analyzer *Analyzer) onInterruptListener() {
 		<-signalChan
 		defer os.Exit(0)
 
-		analyzer.statistics.Print()
+		//analyzer.statistics.Print()
 	}()
 }
 
