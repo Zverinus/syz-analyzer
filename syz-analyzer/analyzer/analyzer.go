@@ -100,10 +100,9 @@ func (analyzer *Analyzer) createInstance(pool *PoolInfo, poolID, vmID int) {
 		log.Fatalf("%v", err)
 	}
 
-	report := instance.MonitorExecution(outc, errc, pool.reporter, vm.ExitTimeout)
+	rep := instance.MonitorExecution(outc, errc, pool.reporter, vm.ExitTimeout)
 
-	log.Logf(0, "%s", report.String())
-	if report.String() != "" {
+	if rep.String() != "" {
 		// TODO: save errors after vm crash
 		analyzer.tasksQueueMu.Lock()
 		task := analyzer.tasksQueue.back(vmKey(poolID, vmID))
@@ -119,6 +118,7 @@ func (analyzer *Analyzer) createInstance(pool *PoolInfo, poolID, vmID int) {
 		// }
 		// analyzer.statistics.addResult(args)
 	}
+	log.Logf(0, "%s ??\n?? %s !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n!! %s !!\n!! %+v", string(rep.Report), rep.GuiltyFile, rep.String(), rep)
 	log.Logf(0, "reboot the VM in pool %d", poolID)
 }
 
