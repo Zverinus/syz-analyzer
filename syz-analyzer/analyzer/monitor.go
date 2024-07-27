@@ -47,6 +47,7 @@ func (monitor *Monitor) initHandling() {
 	http.Handle("/api/stop_tasks", monitor.stopTasks())
 	http.Handle("/api/run_tasks", monitor.runTasks())
 	http.Handle("/api/delete_task", monitor.deleteTask())
+	http.Handle("/api/delete_tasks", monitor.deleteTasks())
 	http.Handle("/api/is_running", monitor.isRunning())
 
 	http.HandleFunc("/", func(writer http.ResponseWriter, _ *http.Request) {
@@ -102,6 +103,23 @@ func (monitor *Monitor) stopTasks() http.Handler {
 		analyzer := monitor.analyzer
 		for _, id := range tasks {
 			analyzer.StopTask(id)
+		}
+	})
+}
+
+func (monitor *Monitor) deleteTasks() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		var tasks []string
+		err := json.NewDecoder(request.Body).Decode(&tasks)
+		if err != nil {
+			http.Error(writer, err.Error(), http.StatusBadRequest)
+			return
+		}
+		log.Logf(0, "tasks: %+v", tasks)
+		analyzer := monitor.analyzer
+		for _, id := range tasks {
+			analyzer.DeleteTask(id)
 		}
 	})
 }
