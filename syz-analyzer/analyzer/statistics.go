@@ -29,7 +29,7 @@ type Result struct {
 	successfulRuns int
 	errorRuns      int
 	errors         map[string]*ErrorInfo
-	isRunning	   bool
+	isRunning      bool
 }
 
 type ErrorInfo struct {
@@ -99,7 +99,7 @@ func (stats *Statistics) LoadData(jsonFile string) {
 	for programId, result := range jsonStats.Results {
 		if stats.results[programId] == nil {
 			stats.results[programId] = &Result{
-				program: result.Program,
+				program:   result.Program,
 				isRunning: false,
 			}
 		}
@@ -133,6 +133,9 @@ func (stats *Statistics) setRunning(id string, isRunning bool) {
 }
 
 func (stats *Statistics) deleteTask(taskID string) {
+	stats.totalRuns -= stats.results[taskID].totalRuns
+	stats.successfulRuns -= stats.results[taskID].successfulRuns
+	stats.errorRuns -= stats.results[taskID].errorRuns
 	delete(stats.results, taskID)
 }
 
@@ -147,7 +150,7 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 	programId := result.TaskID
 	if stats.results[programId] == nil {
 		stats.results[programId] = &Result{
-			program: string(program.Serialize()),
+			program:   string(program.Serialize()),
 			isRunning: true,
 		}
 	}
@@ -164,14 +167,14 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 
 		if stats.results[programId].errors[errorId] == nil {
 			stats.results[programId].errors[errorId] = &ErrorInfo{
-				error: 	   output,
-				pools:     make([]int, stats.pools),
-				count:     0,
+				error: output,
+				pools: make([]int, stats.pools),
+				count: 0,
 			}
 		}
 		stats.errorRuns++
 		stats.results[programId].errorRuns++
-		if(stats.results[programId].errors[errorId].pools == nil) {
+		if stats.results[programId].errors[errorId].pools == nil {
 			stats.results[programId].errors[errorId].pools = make([]int, stats.pools)
 		}
 		stats.results[programId].errors[errorId].pools[result.Pool]++
@@ -212,7 +215,7 @@ type ResultJSON struct {
 	SuccessfulRuns int
 	ErrorRuns      int
 	Errors         map[string]*ErrorInfoJSON
-	IsRunning	   bool
+	IsRunning      bool
 }
 
 type ErrorInfoJSON struct {
@@ -240,7 +243,7 @@ func (stats *Statistics) JSON() StatisticsJSON {
 			SuccessfulRuns: result.successfulRuns,
 			ErrorRuns:      result.errorRuns,
 			Errors:         make(map[string]*ErrorInfoJSON),
-			IsRunning:		result.isRunning,
+			IsRunning:      result.isRunning,
 		}
 		for errorId, info := range result.errors {
 			data.Results[programId].Errors[errorId] = &ErrorInfoJSON{
