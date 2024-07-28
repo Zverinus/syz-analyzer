@@ -80,7 +80,7 @@ func main() {
 
 	if len(flag.Args()) > 0 {
 		programs := loadPrograms(config.Target, flag.Args())
-		analyzer.AddTasks(programs, *flagRepeats)
+		analyzer.AddTasks(programs, "", *flagRepeats)
 	}
 
 	server, err := createRPCServer(analyzer)

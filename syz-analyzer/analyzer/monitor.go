@@ -147,6 +147,7 @@ func (monitor *Monitor) addTask() http.Handler {
 		request.ParseMultipartForm(10 << 20)
 
 		file, _, err := request.FormFile("reproducer")
+		name := request.FormValue("name")
 
 		if err != nil {
 			http.Error(writer, err.Error(), 500)
@@ -169,7 +170,7 @@ func (monitor *Monitor) addTask() http.Handler {
 			programs = append(programs, entry.P)
 		}
 
-		analyzer.AddTasks(programs, InfinityFlag)
+		analyzer.AddTasks(programs, name, InfinityFlag)
 		writer.Write([]byte(strconv.Itoa(len(programs))))
 	})
 }

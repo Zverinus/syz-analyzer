@@ -25,6 +25,7 @@ type Statistics struct {
 
 type Result struct {
 	program        string
+	name           string
 	totalRuns      int
 	successfulRuns int
 	errorRuns      int
@@ -139,6 +140,16 @@ func (stats *Statistics) deleteTask(taskID string) {
 	delete(stats.results, taskID)
 }
 
+func (stats *Statistics) createTask(programId string, program *prog.Prog, name string) {
+	if stats.results[programId] == nil {
+		stats.results[programId] = &Result{
+			program:   string(program.Serialize()),
+			name:      name,
+			isRunning: false,
+		}
+	}
+}
+
 // addResult processes the result of program execution.
 func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 	stats.mu.Lock()
@@ -153,6 +164,10 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 			program:   string(program.Serialize()),
 			isRunning: true,
 		}
+	}
+
+	if !stats.results[programId].isRunning {
+		stats.results[programId].isRunning = true
 	}
 
 	stats.results[programId].totalRuns++
@@ -211,6 +226,7 @@ type StatisticsJSON struct {
 
 type ResultJSON struct {
 	Program        string
+	Name           string
 	TotalRuns      int
 	SuccessfulRuns int
 	ErrorRuns      int
@@ -239,6 +255,7 @@ func (stats *Statistics) JSON() StatisticsJSON {
 	for programId, result := range stats.results {
 		data.Results[programId] = &ResultJSON{
 			Program:        result.program,
+			Name:           result.name,
 			TotalRuns:      result.totalRuns,
 			SuccessfulRuns: result.successfulRuns,
 			ErrorRuns:      result.errorRuns,

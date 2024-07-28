@@ -123,7 +123,7 @@ func (analyzer *Analyzer) createInstance(pool *PoolInfo, poolID, vmID int) {
 }
 
 // AddTasks adds list of programs to every virtual machine.
-func (analyzer *Analyzer) AddTasks(programs []*prog.Prog, repeat int) {
+func (analyzer *Analyzer) AddTasks(programs []*prog.Prog, name string, repeat int) {
 	for _, program := range programs {
 		programID := ProgramHash(program)
 		analyzer.programs[programID] = program
@@ -132,23 +132,27 @@ func (analyzer *Analyzer) AddTasks(programs []*prog.Prog, repeat int) {
 	for poolID, pool := range analyzer.pools {
 		count := pool.pool.Count()
 		for vmID := 0; vmID < count; vmID++ {
-			analyzer.AddTasksByID(vmKey(poolID, vmID), programs, repeat)
+			analyzer.AddTasksByID(vmKey(poolID, vmID), programs, name, repeat)
 		}
 	}
 }
 
 // AddTasksByID adds list of programs to the certain virtual machine.
-func (analyzer *Analyzer) AddTasksByID(vmID int, programs []*prog.Prog, repeat int) {
+func (analyzer *Analyzer) AddTasksByID(vmID int, programs []*prog.Prog, name string, repeat int) {
 	analyzer.tasksQueueMu.Lock()
 	defer analyzer.tasksQueueMu.Unlock()
 
 	for _, program := range programs {
-		analyzer.tasksQueue.push(vmID, &Task{
-			program:    program,
-			id:         ProgramHash(program),
-			isInfinite: repeat == InfinityFlag,
-			repeat:     repeat,
-		})
+		hash := ProgramHash(program)
+		analyzer.statistics.createTask(hash, program, name)
+		if !analyzer.tasksQueue.contains(hash) {
+			analyzer.tasksQueue.push(vmID, &Task{
+				program:    program,
+				id:         hash,
+				isInfinite: repeat == InfinityFlag,
+				repeat:     repeat,
+			})
+		}
 	}
 }
 
