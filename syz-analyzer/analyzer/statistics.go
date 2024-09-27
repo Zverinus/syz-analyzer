@@ -2,25 +2,27 @@ package main
 
 import (
 	"encoding/json"
-	"github.com/google/syzkaller/pkg/log"
-	"github.com/google/syzkaller/prog"
-	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
 	"io"
 	"os"
 	"path/filepath"
 	"sync"
+
+	"github.com/google/syzkaller/pkg/log"
+	"github.com/google/syzkaller/prog"
+	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
 )
 
 // Statistics realises logic of obtaining and storing data from executions.
 type Statistics struct {
-	totalRuns      int
-	successfulRuns int
-	errorRuns      int
-	programs       *map[string]*prog.Prog
-	results        map[string]*Result
-	statsWrite     io.Writer
-	pools          int
-	mu             sync.Mutex
+	totalRuns       int
+	successfulRuns  int
+	errorRuns       int
+	runningPrograms int
+	programs        *map[string]*prog.Prog
+	results         map[string]*Result
+	statsWrite      io.Writer
+	pools           int
+	mu              sync.Mutex
 }
 
 type Result struct {
@@ -125,15 +127,21 @@ func (stats *Statistics) LoadData(jsonFile string) {
 }
 
 func (stats *Statistics) setRunning(id string, isRunning bool) {
-	stats.mu.Lock()
-	defer stats.mu.Unlock()
+	if stats.results[id] != nil && stats.results[id].isRunning != isRunning {
+		if isRunning {
+			stats.runningPrograms++
+		} else {
+			stats.runningPrograms--
+		}
 
-	if stats.results[id] != nil {
 		stats.results[id].isRunning = isRunning
 	}
 }
 
 func (stats *Statistics) deleteTask(taskID string) {
+	stats.mu.Lock()
+	defer stats.mu.Unlock()
+	stats.setRunning(taskID, false)
 	stats.totalRuns -= stats.results[taskID].totalRuns
 	stats.successfulRuns -= stats.results[taskID].successfulRuns
 	stats.errorRuns -= stats.results[taskID].errorRuns
@@ -161,14 +169,11 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 	programId := result.TaskID
 	if stats.results[programId] == nil {
 		stats.results[programId] = &Result{
-			program:   string(program.Serialize()),
-			isRunning: true,
+			program: string(program.Serialize()),
 		}
 	}
 
-	if !stats.results[programId].isRunning {
-		stats.results[programId].isRunning = true
-	}
+	stats.setRunning(programId, true)
 
 	stats.results[programId].totalRuns++
 
@@ -218,10 +223,11 @@ func (stats *Statistics) Print() {
 }
 
 type StatisticsJSON struct {
-	TotalRuns      int
-	SuccessfulRuns int
-	ErrorRuns      int
-	Results        map[string]*ResultJSON
+	TotalRuns       int
+	SuccessfulRuns  int
+	ErrorRuns       int
+	RunningPrograms int
+	Results         map[string]*ResultJSON
 }
 
 type ResultJSON struct {
@@ -246,10 +252,11 @@ func (stats *Statistics) JSON() StatisticsJSON {
 	defer stats.mu.Unlock()
 
 	data := StatisticsJSON{
-		TotalRuns:      stats.totalRuns,
-		SuccessfulRuns: stats.successfulRuns,
-		ErrorRuns:      stats.errorRuns,
-		Results:        make(map[string]*ResultJSON),
+		TotalRuns:       stats.totalRuns,
+		SuccessfulRuns:  stats.successfulRuns,
+		ErrorRuns:       stats.errorRuns,
+		RunningPrograms: stats.runningPrograms,
+		Results:         make(map[string]*ResultJSON),
 	}
 
 	for programId, result := range stats.results {
