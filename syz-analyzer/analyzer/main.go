@@ -78,16 +78,18 @@ func main() {
 		tasksQueue:  &TasksQueue{queue: make(map[int]*VMInfo)},
 	}
 
+  server, err := createRPCServer(analyzer)
+  if err != nil {
+    log.Fatalf("%v", err)
+  }
+	analyzer.server = server
+
+  analyzer.manager = NewManager(config.Target, "", analyzer.server.port, executorBin, runnerBin)
+
 	if len(flag.Args()) > 0 {
 		programs := loadPrograms(config.Target, flag.Args())
 		analyzer.AddTasks(programs, "", *flagRepeats)
 	}
-
-	server, err := createRPCServer(analyzer)
-	if err != nil {
-		log.Fatalf("%v", err)
-	}
-	analyzer.server = server
 
 	analyzer.initialiseStatistics(*flagData)
 

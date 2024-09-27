@@ -2,29 +2,19 @@ package main
 
 import (
 	"errors"
-	"fmt"
-	"github.com/google/syzkaller/pkg/log"
-	"github.com/google/syzkaller/pkg/mgrconfig"
-	"github.com/google/syzkaller/pkg/report"
 	"github.com/google/syzkaller/prog"
 	_ "github.com/google/syzkaller/sys"
 	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
-	"github.com/google/syzkaller/vm"
 	"math/rand"
 	"os"
 	"os/signal"
 	"sync"
 )
 
-type PoolInfo struct {
-	config   *mgrconfig.Config
-	reporter *report.Reporter
-	pool     *vm.Pool
-}
-
 type Analyzer struct {
 	pools        map[int]*PoolInfo
 	server       *RPCServer
+  manager      *Manager
 	programs     map[string]*prog.Prog
 	target       *prog.Target
 	addr         string
@@ -64,56 +54,11 @@ func (analyzer *Analyzer) initialiseInstances() {
 		for vmID := 0; vmID < count; vmID++ {
 			go func(pool *PoolInfo, poolID, vmID int) {
 				for {
-					analyzer.createInstance(pool, poolID, vmID)
+					analyzer.manager.createInstance(pool, poolID, vmID)
 				}
 			}(pool, poolID, vmID)
 		}
 	}
-}
-
-// createInstance creates instances of each virtual machine.
-func (analyzer *Analyzer) createInstance(pool *PoolInfo, poolID, vmID int) {
-	instance, err := pool.pool.Create(vmID)
-	if err != nil {
-		log.Fatalf("%v", err)
-	}
-	defer instance.Close()
-
-	port, err := instance.Forward(analyzer.server.port)
-	if err != nil {
-		log.Fatalf("%v with port %s\n", err, port)
-	}
-
-	runnerBin, err := instance.Copy(analyzer.runnerBin)
-	if err != nil {
-		log.Fatalf("%v", err)
-	}
-	_, err = instance.Copy(analyzer.executorBin)
-	if err != nil {
-		log.Fatalf("%v", err)
-	}
-
-	// TODO: add new-env variable
-	command := fmt.Sprintf("%s -os=%s -arch=%s -addr=%s -pool=%d -vm=%d", runnerBin, pool.config.TargetOS, pool.config.TargetArch, port, poolID, vmID)
-	outc, errc, err := instance.Run(pool.config.Timeouts.VMRunningTime, analyzer.vmStopChan, command)
-	if err != nil {
-		log.Fatalf("%v", err)
-	}
-
-	rep := instance.MonitorExecution(outc, errc, pool.reporter, vm.ExitTimeout)
-
-	if rep.String() != "" {
-		// TODO: save errors after vm crash
-		analyzer.tasksQueueMu.Lock()
-		vmInfo := analyzer.tasksQueue.vmInfo(vmKey(poolID, vmID))
-    log.Logf(0, "vmInfo: ")
-    for _, task := range vmInfo.tasks {
-      log.Logf(0, "task: %+v", *task)
-    }
-		analyzer.tasksQueueMu.Unlock()
-	}
-	log.Logf(0, "%s ??\n?? %s !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n!! %s !!\n!! %+v", string(rep.Report), rep.GuiltyFile, rep.String(), rep)
-	log.Logf(0, "reboot the VM in pool %d", poolID)
 }
 
 // AddTasks adds list of programs to every virtual machine.
