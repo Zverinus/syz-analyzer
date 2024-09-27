@@ -22,8 +22,8 @@ stages:          # List of stages for jobs, and their order of execution
 build-job:       # This job runs in the build stage, which runs first.
   stage: build
   script:
-    - apt-get update
-    - apt-get install build-essential
+    - apt-get -yq update
+    - apt-get -yq install build-essential
     - wget https://dl.google.com/go/go1.21.4.linux-amd64.tar.gz
     - tar -xf go1.21.4.linux-amd64.tar.gz
     - export GOROOT=`pwd`/go
