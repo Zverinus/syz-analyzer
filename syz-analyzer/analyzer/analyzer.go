@@ -49,15 +49,8 @@ func (analyzer *Analyzer) initialiseStatistics(flagData string) {
 
 // initialiseInstances initialises all virtual machines.
 func (analyzer *Analyzer) initialiseInstances() {
-	for poolID, pool := range analyzer.pools {
-		count := pool.pool.Count()
-		for vmID := 0; vmID < count; vmID++ {
-			go func(pool *PoolInfo, poolID, vmID int) {
-				for {
-					analyzer.manager.createInstance(pool, poolID, vmID)
-				}
-			}(pool, poolID, vmID)
-		}
+	for _, pool := range analyzer.pools {
+		analyzer.manager.createInstancesFromPool(pool)
 	}
 }
 

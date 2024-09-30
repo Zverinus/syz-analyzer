@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 
 	"github.com/google/syzkaller/pkg/log"
@@ -17,6 +18,13 @@ type PoolInfo struct {
 	reporter *report.Reporter
 	pool     *vm.Pool
 }
+
+// type KernelConfig struct{}
+
+// type Kernel struct {
+//   config *KernelConfig
+//   commit *string
+// }
 
 type Manager struct {
 	pools         map[int]*PoolInfo
@@ -55,11 +63,67 @@ func NewManager(
 	}
 }
 
-func (manager *Manager) createPool(pool *PoolInfo) {
+func (manager *Manager) createInstancesFromPool(pool *PoolInfo) {
+	poolID := len(manager.pools)
+
+	vmsCount := pool.pool.Count()
+	for vmID := 0; vmID < vmsCount; vmID++ {
+		go manager.createInstance(pool, poolID, vmID)
+	}
 }
 
 // TODO: finish build script
 func (manager *Manager) buildKernel(link string, commit string) {
+	folder, ok := manager.loadedKernels[link]
+	if !ok {
+		folder = "linux" + string(len(manager.loadedKernels))
+		cmd := exec.Command("git", "clone", link, folder)
+		cmd.Dir = manager.workingDir
+		err := cmd.Run()
+		if err != nil {
+			log.Fatalf("Error with cloning repository: %v", err)
+		}
+		manager.loadedKernels[link] = folder
+
+	}
+
+	cmd := exec.Command("git", "checkout", commit)
+	dir := manager.workingDir + "/" + folder
+	cmd.Dir = dir
+	err := cmd.Run()
+	if err != nil {
+		log.Fatalf("Error with checkout in repository: %v", err)
+	}
+
+	cmd = exec.Command("make", "defconfig")
+	cmd.Dir = dir
+	err = cmd.Run()
+	if err != nil {
+		log.Fatalf("%v", err)
+	}
+
+	cmd = exec.Command("make", "kvm_guest.config")
+	cmd.Dir = dir
+	err = cmd.Run()
+	if err != nil {
+		log.Fatalf("%v", err)
+	}
+
+	// TODO: edit default config
+
+	cmd = exec.Command("make", "olddefconfig")
+	cmd.Dir = dir
+	err = cmd.Run()
+	if err != nil {
+		log.Fatalf("%v", err)
+	}
+
+	cmd = exec.Command("make", "-j", "'nproc'", "O=test")
+	cmd.Dir = dir
+	err = cmd.Run()
+	if err != nil {
+		log.Fatalf("Error in building kernel: %v", err)
+	}
 }
 
 func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
@@ -71,7 +135,7 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 
 	port, err := instance.Forward(manager.port)
 	if err != nil {
-		log.Fatalf("%v with port %s\n", err, port)
+		log.Fatalf("%v with port %s", err, port)
 	}
 
 	runnerBin, err := instance.Copy(manager.runnerBin)
