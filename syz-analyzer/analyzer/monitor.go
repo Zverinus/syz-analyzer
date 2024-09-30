@@ -4,11 +4,12 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"github.com/google/syzkaller/pkg/log"
-	"github.com/google/syzkaller/prog"
 	"io"
 	"net/http"
 	"strconv"
+
+	"github.com/google/syzkaller/pkg/log"
+	"github.com/google/syzkaller/prog"
 )
 
 // Monitor provides json data of the syz-analyze results.
@@ -49,6 +50,9 @@ func (monitor *Monitor) initHandling() {
 	http.Handle("/api/delete_task", monitor.deleteTask())
 	http.Handle("/api/delete_tasks", monitor.deleteTasks())
 	http.Handle("/api/is_running", monitor.isRunning())
+	http.Handle("/api/get_pools", monitor.getPools())
+	http.Handle("/api/run_pool", monitor.runPool())
+	http.Handle("/api/stop_pool", monitor.stopPool())
 
 	http.HandleFunc("/", func(writer http.ResponseWriter, _ *http.Request) {
 		writer.Write([]byte(baseStr))
@@ -187,6 +191,50 @@ func (monitor *Monitor) isRunning() http.Handler {
 	})
 }
 
+func (monitor *Monitor) getPools() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		writer.Header().Set("Content-Type", "application/json")
+		data := monitor.analyzer.GetPools()
+
+		response, err := json.MarshalIndent(
+			data,
+			"",
+			"\t",
+		)
+		if err != nil {
+			http.Error(writer, err.Error(), 500)
+			return
+		}
+
+		writer.Write(response)
+	})
+}
+
+func (monitor *Monitor) runPool() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		poolID, err := strconv.Atoi(request.FormValue("id"))
+		if err != nil {
+			http.Error(writer, "wrond id format. It should be number.", 500)
+		}
+
+		monitor.analyzer.RunPool(poolID)
+	})
+}
+
+func (monitor *Monitor) stopPool() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		poolID, err := strconv.Atoi(request.FormValue("id"))
+		if err != nil {
+			http.Error(writer, "wrond id format. It should be number.", 500)
+		}
+
+		monitor.analyzer.StopPool(poolID)
+	})
+}
+
 // Stats provides general response for statistics.
 func (monitor *Monitor) Stats() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
@@ -218,6 +266,8 @@ const baseStr = `
 </form> 
 <div> to stop task type: /api/stop_task?id={task_id}</div>
 <div> to run task type: /api/run_task?id={task_id}</div> 
+<div> to stop pool type: /api/stop_pool?id={pool_id}</div>
+<div> to run pool type: /api/run_pool?id={pool_id}</div> 
 </body>
 </html>
 `

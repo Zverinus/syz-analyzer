@@ -4,6 +4,10 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"flag"
+	_ "net/http/pprof"
+	"os"
+	"path/filepath"
+
 	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/pkg/mgrconfig"
 	"github.com/google/syzkaller/pkg/osutil"
@@ -12,9 +16,6 @@ import (
 	"github.com/google/syzkaller/prog"
 	_ "github.com/google/syzkaller/sys"
 	"github.com/google/syzkaller/vm"
-	_ "net/http/pprof"
-	"os"
-	"path/filepath"
 )
 
 const InfinityFlag = -1
@@ -37,7 +38,10 @@ func main() {
 	pools := make(map[int]*PoolInfo)
 	for idx, config := range configs {
 		var err error
-		pool := &PoolInfo{}
+		pool := &PoolInfo{
+			vmStopChan: make(chan bool),
+			stop:       make(chan bool),
+		}
 		pool.config, err = mgrconfig.LoadFile(config)
 		if err != nil {
 			log.Fatalf("%v", err)
@@ -69,7 +73,6 @@ func main() {
 	}
 
 	analyzer := &Analyzer{
-		pools:       pools,
 		programs:    make(map[string]*prog.Prog),
 		target:      config.Target,
 		addr:        addr,
@@ -78,13 +81,13 @@ func main() {
 		tasksQueue:  &TasksQueue{queue: make(map[int]*VMInfo)},
 	}
 
-  server, err := createRPCServer(analyzer)
-  if err != nil {
-    log.Fatalf("%v", err)
-  }
+	server, err := createRPCServer(analyzer)
+	if err != nil {
+		log.Fatalf("%v", err)
+	}
 	analyzer.server = server
 
-  analyzer.manager = NewManager(config.Target, "", analyzer.server.port, executorBin, runnerBin)
+	analyzer.manager = NewManager(config.Target, "", analyzer.server.port, executorBin, runnerBin)
 
 	if len(flag.Args()) > 0 {
 		programs := loadPrograms(config.Target, flag.Args())
@@ -93,9 +96,12 @@ func main() {
 
 	analyzer.initialiseStatistics(*flagData)
 
-	analyzer.initialiseInstances()
+	analyzer.initialiseInstances(pools)
 
 	monitor := MakeMonitor(analyzer)
+
+	// TEST
+	// analyzer.manager.buildKernel("https://github.com/torvalds/linux.git", "4003ba664bd16f5a969cc883295a9eb5a5aef19e")
 
 	go monitor.listenAndServe(*flagAddress)
 

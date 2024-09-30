@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
 	"os"
 	"os/exec"
@@ -14,9 +15,12 @@ import (
 )
 
 type PoolInfo struct {
-	config   *mgrconfig.Config
-	reporter *report.Reporter
-	pool     *vm.Pool
+	config     *mgrconfig.Config
+	reporter   *report.Reporter
+	pool       *vm.Pool
+	vmStopChan chan bool
+	stop       chan bool
+	isRunnig   bool
 }
 
 // type KernelConfig struct{}
@@ -28,10 +32,10 @@ type PoolInfo struct {
 
 type Manager struct {
 	pools         map[int]*PoolInfo
+	poolsCounter  int
 	target        *prog.Target
 	workingDir    string
 	loadedKernels map[string]string
-	vmStopChan    chan bool
 	port          int
 	executorBin   string
 	runnerBin     string
@@ -53,80 +57,57 @@ func NewManager(
 	}
 	return &Manager{
 		pools:         make(map[int]*PoolInfo),
+		poolsCounter:  0,
 		target:        target,
 		workingDir:    workingDir,
 		loadedKernels: make(map[string]string),
-		vmStopChan:    make(chan bool),
 		port:          port,
 		executorBin:   executorBin,
 		runnerBin:     runnerBin,
 	}
 }
 
-func (manager *Manager) createInstancesFromPool(pool *PoolInfo) {
-	poolID := len(manager.pools)
+func (manager *Manager) runPool(poolID int) {
+	pool := manager.pools[poolID]
+	pool.isRunnig = true
 
 	vmsCount := pool.pool.Count()
 	for vmID := 0; vmID < vmsCount; vmID++ {
-		go manager.createInstance(pool, poolID, vmID)
+		go func(pool *PoolInfo, poolID, vmID int) {
+			for {
+				manager.createInstance(pool, poolID, vmID)
+			}
+		}(pool, poolID, vmID)
 	}
 }
 
-// TODO: finish build script
-func (manager *Manager) buildKernel(link string, commit string) {
-	folder, ok := manager.loadedKernels[link]
-	if !ok {
-		folder = "linux" + string(len(manager.loadedKernels))
-		cmd := exec.Command("git", "clone", link, folder)
-		cmd.Dir = manager.workingDir
-		err := cmd.Run()
-		if err != nil {
-			log.Fatalf("Error with cloning repository: %v", err)
-		}
-		manager.loadedKernels[link] = folder
+func (manager *Manager) stopPool(poolID int) {
+	pool := manager.pools[poolID]
+	pool.isRunnig = false
 
-	}
+	// TODO: fix stopping pool vms
+	pool.vmStopChan <- true
+}
 
-	cmd := exec.Command("git", "checkout", commit)
-	dir := manager.workingDir + "/" + folder
-	cmd.Dir = dir
-	err := cmd.Run()
-	if err != nil {
-		log.Fatalf("Error with checkout in repository: %v", err)
-	}
+func (manager *Manager) createInstancesFromPool(pool *PoolInfo) {
+	poolID := manager.poolsCounter
+	manager.poolsCounter++
 
-	cmd = exec.Command("make", "defconfig")
-	cmd.Dir = dir
-	err = cmd.Run()
-	if err != nil {
-		log.Fatalf("%v", err)
-	}
+	pool.isRunnig = true
+	manager.pools[poolID] = pool
 
-	cmd = exec.Command("make", "kvm_guest.config")
-	cmd.Dir = dir
-	err = cmd.Run()
-	if err != nil {
-		log.Fatalf("%v", err)
-	}
-
-	// TODO: edit default config
-
-	cmd = exec.Command("make", "olddefconfig")
-	cmd.Dir = dir
-	err = cmd.Run()
-	if err != nil {
-		log.Fatalf("%v", err)
-	}
-
-	cmd = exec.Command("make", "-j", "'nproc'", "O=test")
-	cmd.Dir = dir
-	err = cmd.Run()
-	if err != nil {
-		log.Fatalf("Error in building kernel: %v", err)
+	vmsCount := pool.pool.Count()
+	for vmID := 0; vmID < vmsCount; vmID++ {
+		go func(pool *PoolInfo, poolID, vmID int) {
+			for {
+				manager.createInstance(pool, poolID, vmID)
+			}
+		}(pool, poolID, vmID)
 	}
 }
 
 func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
+
 	instance, err := pool.pool.Create(vmID)
 	if err != nil {
 		log.Fatalf("%v", err)
@@ -149,7 +130,7 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 
 	// TODO: add new-env variable
 	command := fmt.Sprintf("%s -os=%s -arch=%s -addr=%s -pool=%d -vm=%d", runnerBin, pool.config.TargetOS, pool.config.TargetArch, port, poolID, vmID)
-	outc, errc, err := instance.Run(pool.config.Timeouts.VMRunningTime, manager.vmStopChan, command)
+	outc, errc, err := instance.Run(pool.config.Timeouts.VMRunningTime, pool.vmStopChan, command)
 	if err != nil {
 		log.Fatalf("%v", err)
 	}
@@ -159,4 +140,132 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 	// TODO: save errors after vm crash
 	log.Logf(0, "%s ??\n?? %s !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n!! %s !!\n!! %+v", string(rep.Report), rep.GuiltyFile, rep.String(), rep)
 	log.Logf(0, "reboot the VM in pool %d", poolID)
+}
+
+type ManagerJSON struct {
+	Pools map[int]*PoolInfoJSON `json:"pools"`
+}
+
+type PoolInfoJSON struct {
+	IsRunning bool   `json:"isRunning"`
+	Procs     int    `json:"procs"`
+	Type      string `json:"type"`
+}
+
+func (manager *Manager) JSON() ManagerJSON {
+	data := ManagerJSON{Pools: make(map[int]*PoolInfoJSON)}
+
+	for id, pool := range manager.pools {
+		poolJSON := &PoolInfoJSON{
+			IsRunning: pool.isRunnig,
+			Procs:     pool.config.Procs,
+			Type:      pool.config.Type,
+		}
+		data.Pools[id] = poolJSON
+	}
+
+	return data
+}
+
+func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		log.Fatalf("Error getting stdout pipe: %v", err)
+	}
+
+	stderr, err := cmd.StderrPipe()
+	if err != nil {
+		log.Fatalf("Error getting stderr pipe: %v", err)
+	}
+
+	stdoutDone := make(chan struct{})
+	stderrDone := make(chan struct{})
+
+	go func() {
+		scanner := bufio.NewScanner(stdout)
+		for scanner.Scan() {
+			log.Logf(0, "[stdout] %s", scanner.Text())
+		}
+		close(stdoutDone)
+	}()
+
+	go func() {
+		scanner := bufio.NewScanner(stderr)
+		for scanner.Scan() {
+			log.Logf(0, "[stderr] %s", scanner.Text())
+		}
+		close(stderrDone)
+	}()
+
+	log.Logf(0, "Run command: %s", cmd.String())
+	if err := cmd.Run(); err != nil {
+		log.Fatalf("Command run with error: %v", err)
+	}
+
+	<-stdoutDone
+	<-stderrDone
+
+	log.Logf(0, "Finish command: %s", cmd.String())
+
+	return err
+}
+
+// TODO: finish build script
+func (manager *Manager) buildKernel(link string, commit string) {
+	folder, ok := manager.loadedKernels[link]
+	if !ok {
+		if len(manager.loadedKernels) == 0 {
+			folder = "linux0"
+		} else {
+			folder = "linux" + string(len(manager.loadedKernels))
+		}
+		// cmd := exec.Command("git", "clone", link, folder)
+		// log.Logf(0, cmd.String())
+		// cmd.Dir = manager.workingDir
+		// err := manager.runAndMonitor(cmd)
+		// if err != nil {
+		// 	log.Fatalf("Error with cloning repository: %v", err)
+		// }
+		manager.loadedKernels[link] = folder
+
+	}
+
+	cmd := exec.Command("git", "checkout", commit)
+	dir := manager.workingDir + "/" + folder
+	cmd.Dir = dir
+	err := manager.runAndMonitor(cmd)
+	if err != nil {
+		log.Fatalf("Error with checkout in repository: %v", err)
+	}
+
+	cmd = exec.Command("make", "defconfig")
+	cmd.Dir = dir
+	err = manager.runAndMonitor(cmd)
+	if err != nil {
+		log.Fatalf("%v", err)
+	}
+
+	cmd = exec.Command("make", "kvm_guest.config")
+	cmd.Dir = dir
+	err = manager.runAndMonitor(cmd)
+	if err != nil {
+		log.Fatalf("%v", err)
+	}
+
+	// TODO: edit default config
+
+	cmd = exec.Command("make", "olddefconfig")
+	cmd.Dir = dir
+	err = manager.runAndMonitor(cmd)
+	if err != nil {
+		log.Fatalf("%v", err)
+	}
+
+	// "O=kernel_build"
+	cmd = exec.Command("make", "-j", "`nproc`")
+	cmd.Dir = dir
+	err = manager.runAndMonitor(cmd)
+	if err != nil {
+		log.Fatalf("Error in building kernel: %v", err)
+	}
 }

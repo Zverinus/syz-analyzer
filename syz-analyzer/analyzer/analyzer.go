@@ -2,25 +2,24 @@ package main
 
 import (
 	"errors"
-	"github.com/google/syzkaller/prog"
-	_ "github.com/google/syzkaller/sys"
-	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
 	"math/rand"
 	"os"
 	"os/signal"
 	"sync"
+
+	"github.com/google/syzkaller/prog"
+	_ "github.com/google/syzkaller/sys"
+	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
 )
 
 type Analyzer struct {
-	pools        map[int]*PoolInfo
 	server       *RPCServer
-  manager      *Manager
+	manager      *Manager
 	programs     map[string]*prog.Prog
 	target       *prog.Target
 	addr         string
 	runnerBin    string
 	executorBin  string
-	vmStopChan   chan bool
 	statistics   *Statistics
 	tasksQueue   *TasksQueue
 	tasksQueueMu sync.Mutex
@@ -42,14 +41,15 @@ func (analyzer *Analyzer) onInterruptListener() {
 
 // initialiseStatistics creates Statistics object.
 func (analyzer *Analyzer) initialiseStatistics(flagData string) {
-	analyzer.statistics = MakeStatistics(len(analyzer.pools), flagData, &analyzer.programs)
+	// TODO: Rewrite pools info in statistics
+	analyzer.statistics = MakeStatistics(100, flagData, &analyzer.programs)
 
 	analyzer.onInterruptListener()
 }
 
 // initialiseInstances initialises all virtual machines.
-func (analyzer *Analyzer) initialiseInstances() {
-	for _, pool := range analyzer.pools {
+func (analyzer *Analyzer) initialiseInstances(pools map[int]*PoolInfo) {
+	for _, pool := range pools {
 		analyzer.manager.createInstancesFromPool(pool)
 	}
 }
@@ -61,7 +61,7 @@ func (analyzer *Analyzer) AddTasks(programs []*prog.Prog, name string, repeat in
 		analyzer.programs[programID] = program
 	}
 
-	for poolID, pool := range analyzer.pools {
+	for poolID, pool := range analyzer.manager.pools {
 		count := pool.pool.Count()
 		for vmID := 0; vmID < count; vmID++ {
 			analyzer.AddTasksByID(vmKey(poolID, vmID), programs, name, repeat)
@@ -139,6 +139,18 @@ func (analyzer *Analyzer) DeleteTask(taskID string) {
 		analyzer.tasksQueue.stop(taskID)
 	}
 	analyzer.statistics.deleteTask(taskID)
+}
+
+func (analyzer *Analyzer) GetPools() ManagerJSON {
+	return analyzer.manager.JSON()
+}
+
+func (analyzer *Analyzer) RunPool(poolID int) {
+	analyzer.manager.runPool(poolID)
+}
+
+func (analyzer *Analyzer) StopPool(poolID int) {
+	analyzer.manager.stopPool(poolID)
 }
 
 // NextProgram returns next program for execution by virtual machine.

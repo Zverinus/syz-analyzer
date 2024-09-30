@@ -3,9 +3,10 @@ package main
 import (
 	"errors"
 	"fmt"
-	"github.com/google/syzkaller/prog"
 	"log"
 	"sync"
+
+	"github.com/google/syzkaller/prog"
 )
 
 // TasksQueue realises a queue of tasks for each virtual machine.
@@ -143,8 +144,4 @@ func (tq *TasksQueue) isEmpty(vmID int) bool {
 		return true
 	}
 	return len(tq.queue[vmID].tasks) == 0
-}
-
-func (tq *TasksQueue) vmInfo(vmID int) VMInfo {
-  return *tq.queue[vmID]
 }
