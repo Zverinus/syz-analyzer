@@ -19,7 +19,6 @@ type PoolInfo struct {
 	reporter   *report.Reporter
 	pool       *vm.Pool
 	vmStopChan chan bool
-	stop       chan bool
 	isRunnig   bool
 }
 
@@ -73,11 +72,7 @@ func (manager *Manager) runPool(poolID int) {
 
 	vmsCount := pool.pool.Count()
 	for vmID := 0; vmID < vmsCount; vmID++ {
-		go func(pool *PoolInfo, poolID, vmID int) {
-			for {
-				manager.createInstance(pool, poolID, vmID)
-			}
-		}(pool, poolID, vmID)
+		go manager.createInstance(pool, poolID, vmID)
 	}
 }
 
@@ -85,8 +80,10 @@ func (manager *Manager) stopPool(poolID int) {
 	pool := manager.pools[poolID]
 	pool.isRunnig = false
 
-	// TODO: fix stopping pool vms
-	pool.vmStopChan <- true
+	count := pool.pool.Count()
+	for i := 0; i < count; i++ {
+		pool.vmStopChan <- true
+	}
 }
 
 func (manager *Manager) createInstancesFromPool(pool *PoolInfo) {
@@ -98,48 +95,54 @@ func (manager *Manager) createInstancesFromPool(pool *PoolInfo) {
 
 	vmsCount := pool.pool.Count()
 	for vmID := 0; vmID < vmsCount; vmID++ {
-		go func(pool *PoolInfo, poolID, vmID int) {
-			for {
-				manager.createInstance(pool, poolID, vmID)
-			}
-		}(pool, poolID, vmID)
+		go manager.createInstance(pool, poolID, vmID)
 	}
 }
 
 func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
+	for {
+		log.Logf(0, "Start vm: %d %d", poolID, vmID)
+		instance, err := pool.pool.Create(vmID)
+		if err != nil {
+			log.Fatalf("%v", err)
+		}
 
-	instance, err := pool.pool.Create(vmID)
-	if err != nil {
-		log.Fatalf("%v", err)
+		port, err := instance.Forward(manager.port)
+		if err != nil {
+			log.Fatalf("%v with port %s", err, port)
+		}
+
+		runnerBin, err := instance.Copy(manager.runnerBin)
+		if err != nil {
+			log.Fatalf("%v", err)
+		}
+		_, err = instance.Copy(manager.executorBin)
+		if err != nil {
+			log.Fatalf("%v", err)
+		}
+
+		// TODO: add new-env variable
+		command := fmt.Sprintf("%s -os=%s -arch=%s -addr=%s -pool=%d -vm=%d", runnerBin, pool.config.TargetOS, pool.config.TargetArch, port, poolID, vmID)
+		outc, errc, err := instance.Run(pool.config.Timeouts.VMRunningTime, pool.vmStopChan, command)
+		if err != nil {
+			log.Fatalf("%v", err)
+		}
+
+		rep := instance.MonitorExecution(outc, errc, pool.reporter, vm.ExitTimeout)
+
+		// TODO: save errors after vm crash
+		if rep != nil {
+			log.Logf(0, "%s ??\n?? %s !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n!! %s \n %+v", string(rep.Report), rep.GuiltyFile, rep.String(), rep)
+		}
+		log.Logf(0, "reboot the VM in pool %d", poolID)
+
+		instance.Close()
+
+		if !pool.isRunnig {
+			log.Logf(0, "Finish vm: %d %d", poolID, vmID)
+			break
+		}
 	}
-	defer instance.Close()
-
-	port, err := instance.Forward(manager.port)
-	if err != nil {
-		log.Fatalf("%v with port %s", err, port)
-	}
-
-	runnerBin, err := instance.Copy(manager.runnerBin)
-	if err != nil {
-		log.Fatalf("%v", err)
-	}
-	_, err = instance.Copy(manager.executorBin)
-	if err != nil {
-		log.Fatalf("%v", err)
-	}
-
-	// TODO: add new-env variable
-	command := fmt.Sprintf("%s -os=%s -arch=%s -addr=%s -pool=%d -vm=%d", runnerBin, pool.config.TargetOS, pool.config.TargetArch, port, poolID, vmID)
-	outc, errc, err := instance.Run(pool.config.Timeouts.VMRunningTime, pool.vmStopChan, command)
-	if err != nil {
-		log.Fatalf("%v", err)
-	}
-
-	rep := instance.MonitorExecution(outc, errc, pool.reporter, vm.ExitTimeout)
-
-	// TODO: save errors after vm crash
-	log.Logf(0, "%s ??\n?? %s !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n!! %s !!\n!! %+v", string(rep.Report), rep.GuiltyFile, rep.String(), rep)
-	log.Logf(0, "reboot the VM in pool %d", poolID)
 }
 
 type ManagerJSON struct {
@@ -150,6 +153,7 @@ type PoolInfoJSON struct {
 	IsRunning bool   `json:"isRunning"`
 	Procs     int    `json:"procs"`
 	Type      string `json:"type"`
+	Count     int    `json:"count"`
 }
 
 func (manager *Manager) JSON() ManagerJSON {
@@ -160,6 +164,7 @@ func (manager *Manager) JSON() ManagerJSON {
 			IsRunning: pool.isRunnig,
 			Procs:     pool.config.Procs,
 			Type:      pool.config.Type,
+			Count:     pool.pool.Count(),
 		}
 		data.Pools[id] = poolJSON
 	}

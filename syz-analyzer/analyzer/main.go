@@ -40,7 +40,6 @@ func main() {
 		var err error
 		pool := &PoolInfo{
 			vmStopChan: make(chan bool),
-			stop:       make(chan bool),
 		}
 		pool.config, err = mgrconfig.LoadFile(config)
 		if err != nil {

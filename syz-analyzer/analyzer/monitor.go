@@ -217,9 +217,10 @@ func (monitor *Monitor) runPool() http.Handler {
 		poolID, err := strconv.Atoi(request.FormValue("id"))
 		if err != nil {
 			http.Error(writer, "wrond id format. It should be number.", 500)
+			return
 		}
 
-		monitor.analyzer.RunPool(poolID)
+		go monitor.analyzer.RunPool(poolID)
 	})
 }
 
@@ -229,9 +230,10 @@ func (monitor *Monitor) stopPool() http.Handler {
 		poolID, err := strconv.Atoi(request.FormValue("id"))
 		if err != nil {
 			http.Error(writer, "wrond id format. It should be number.", 500)
+			return
 		}
 
-		monitor.analyzer.StopPool(poolID)
+		go monitor.analyzer.StopPool(poolID)
 	})
 }
 
