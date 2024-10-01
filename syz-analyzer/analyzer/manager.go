@@ -243,14 +243,16 @@ func (manager *Manager) buildKernel(link string, commit string) {
 		log.Fatalf("Error with checkout in repository: %v", err)
 	}
 
-	cmd = exec.Command("make", "defconfig")
+	outputDirectory := "kernel_build"
+
+	cmd = exec.Command("make", "O="+outputDirectory, "defconfig")
 	cmd.Dir = dir
 	err = manager.runAndMonitor(cmd)
 	if err != nil {
 		log.Fatalf("%v", err)
 	}
 
-	cmd = exec.Command("make", "kvm_guest.config")
+	cmd = exec.Command("make", "O="+outputDirectory, "kvm_guest.config")
 	cmd.Dir = dir
 	err = manager.runAndMonitor(cmd)
 	if err != nil {
@@ -259,15 +261,14 @@ func (manager *Manager) buildKernel(link string, commit string) {
 
 	// TODO: edit default config
 
-	cmd = exec.Command("make", "olddefconfig")
+	cmd = exec.Command("make", "O="+outputDirectory, "olddefconfig")
 	cmd.Dir = dir
 	err = manager.runAndMonitor(cmd)
 	if err != nil {
 		log.Fatalf("%v", err)
 	}
 
-	// "O=kernel_build"
-	cmd = exec.Command("make", "-j", "`nproc`")
+	cmd = exec.Command("make", "-j", "8", "O="+outputDirectory)
 	cmd.Dir = dir
 	err = manager.runAndMonitor(cmd)
 	if err != nil {

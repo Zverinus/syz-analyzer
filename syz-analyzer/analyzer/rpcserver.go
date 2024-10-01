@@ -1,9 +1,10 @@
 package main
 
 import (
+	"net"
+
 	"github.com/google/syzkaller/pkg/rpctype"
 	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
-	"net"
 )
 
 // RPCServer realises logic of communication with virtual machines.
