@@ -47,6 +47,7 @@ type Manager struct {
 	target        *prog.Target
 	workingDir    string
 	loadedKernels map[string]string
+	kernelsNumber map[string]int
 	port          int
 	executorBin   string
 	runnerBin     string
@@ -72,6 +73,7 @@ func NewManager(
 		target:        target,
 		workingDir:    workingDir,
 		loadedKernels: make(map[string]string),
+		kernelsNumber: make(map[string]int),
 		port:          port,
 		executorBin:   executorBin,
 		runnerBin:     runnerBin,
@@ -238,13 +240,13 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 		} else {
 			folder = "linux" + string(len(manager.loadedKernels))
 		}
-		// cmd := exec.Command("git", "clone", link, folder)
-		// log.Logf(0, cmd.String())
-		// cmd.Dir = manager.workingDir
-		// err := manager.runAndMonitor(cmd)
-		// if err != nil {
-		// 	log.Fatalf("Error with cloning repository: %v", err)
-		// }
+		cmd := exec.Command("git", "clone", link, folder)
+		log.Logf(0, cmd.String())
+		cmd.Dir = manager.workingDir
+		err := manager.runAndMonitor(cmd)
+		if err != nil {
+			log.Fatalf("Error with cloning repository: %v", err)
+		}
 		manager.loadedKernels[link] = folder
 
 	}
@@ -258,8 +260,22 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 		log.Fatalf("Error with checkout in repository: %v", err)
 	}
 
-	outputDirectory := "kernel_build"
+	number, ok := manager.kernelsNumber[folder]
+	if !ok {
+		manager.kernelsNumber[folder] = 0
+		number = 0
+	}
+	manager.kernelsNumber[folder]++
+
+	var outputDirectory string
+	if number == 0 {
+		outputDirectory = "kernel0"
+	} else {
+		outputDirectory = "kernel" + string(number)
+	}
+
 	kernel := dir + "/" + outputDirectory
+	log.Logf(0, "Kernel link: %s", kernel)
 
 	cmd = exec.Command("make", "O="+outputDirectory, "defconfig")
 	cmd.Dir = dir
