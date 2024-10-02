@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
@@ -13,6 +14,17 @@ import (
 	"github.com/google/syzkaller/prog"
 	"github.com/google/syzkaller/vm"
 )
+
+type NewPoolInfo struct {
+	name         string
+	link         string
+	commit       string
+	procs        int
+	count        int
+	cpu          int
+	memory       int
+	kernelConfig string
+}
 
 type PoolInfo struct {
 	config     *mgrconfig.Config
@@ -154,6 +166,7 @@ type PoolInfoJSON struct {
 	Procs     int    `json:"procs"`
 	Type      string `json:"type"`
 	Count     int    `json:"count"`
+	Name      string `json:"name"`
 }
 
 func (manager *Manager) JSON() ManagerJSON {
@@ -165,6 +178,7 @@ func (manager *Manager) JSON() ManagerJSON {
 			Procs:     pool.config.Procs,
 			Type:      pool.config.Type,
 			Count:     pool.pool.Count(),
+			Name:      pool.config.Name,
 		}
 		data.Pools[id] = poolJSON
 	}
@@ -216,7 +230,7 @@ func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
 }
 
 // TODO: finish build script
-func (manager *Manager) buildKernel(link string, commit string) {
+func (manager *Manager) buildKernel(link string, commit string, kernelConfig string) (string, string, error) {
 	folder, ok := manager.loadedKernels[link]
 	if !ok {
 		if len(manager.loadedKernels) == 0 {
@@ -237,6 +251,7 @@ func (manager *Manager) buildKernel(link string, commit string) {
 
 	cmd := exec.Command("git", "checkout", commit)
 	dir := manager.workingDir + "/" + folder
+	log.Logf(0, dir)
 	cmd.Dir = dir
 	err := manager.runAndMonitor(cmd)
 	if err != nil {
@@ -244,6 +259,7 @@ func (manager *Manager) buildKernel(link string, commit string) {
 	}
 
 	outputDirectory := "kernel_build"
+	kernel := dir + "/" + outputDirectory
 
 	cmd = exec.Command("make", "O="+outputDirectory, "defconfig")
 	cmd.Dir = dir
@@ -260,6 +276,17 @@ func (manager *Manager) buildKernel(link string, commit string) {
 	}
 
 	// TODO: edit default config
+	f, err := os.OpenFile(kernel+"/.config", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
+	if err != nil {
+		log.Fatal(err)
+	}
+	_, err = f.WriteString(kernelConfig)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		log.Fatal(err)
+	}
 
 	cmd = exec.Command("make", "O="+outputDirectory, "olddefconfig")
 	cmd.Dir = dir
@@ -274,4 +301,36 @@ func (manager *Manager) buildKernel(link string, commit string) {
 	if err != nil {
 		log.Fatalf("Error in building kernel: %v", err)
 	}
+
+	kernelImg := kernel + "/arch/x86/boot/bzImage"
+
+	return kernel, kernelImg, nil
+}
+
+func (manager *Manager) createPool(newPoolInfo *NewPoolInfo) {
+	pool := *manager.pools[0]
+	config := *pool.config
+
+	kernel, kernelImg, _ := manager.buildKernel(newPoolInfo.link, newPoolInfo.commit, newPoolInfo.kernelConfig)
+
+	config.Name = newPoolInfo.name
+	config.Procs = newPoolInfo.procs
+	config.KernelObj = kernel
+
+	var vmData map[string]interface{}
+	_ = json.Unmarshal(config.VM, &vmData)
+
+	vmData["count"] = newPoolInfo.count
+	vmData["cpu"] = newPoolInfo.cpu
+	vmData["mem"] = newPoolInfo.memory
+	vmData["kernel"] = kernelImg
+
+	vmJson, _ := json.Marshal(vmData)
+	config.VM = vmJson
+
+	pool.config = &config
+
+	pool.pool, _ = vm.Create(pool.config, false)
+	pool.reporter, _ = report.NewReporter(pool.config)
+	manager.createInstancesFromPool(&pool)
 }

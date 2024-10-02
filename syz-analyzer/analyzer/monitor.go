@@ -53,6 +53,7 @@ func (monitor *Monitor) initHandling() {
 	http.Handle("/api/get_pools", monitor.getPools())
 	http.Handle("/api/run_pool", monitor.runPool())
 	http.Handle("/api/stop_pool", monitor.stopPool())
+	http.Handle("/api/create_pool", monitor.createPool())
 
 	http.HandleFunc("/", func(writer http.ResponseWriter, _ *http.Request) {
 		writer.Write([]byte(baseStr))
@@ -255,6 +256,49 @@ func (monitor *Monitor) Stats() http.Handler {
 		}
 
 		writer.Write(response)
+	})
+}
+
+func (monitor *Monitor) createPool() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+
+		request.ParseMultipartForm(10 << 20)
+
+		log.Logf(0, "%s", request)
+		name := request.FormValue("name")
+		link := request.FormValue("link")
+		commit := request.FormValue("commit")
+		procs, _ := strconv.Atoi(request.FormValue("procs"))
+		count, _ := strconv.Atoi(request.FormValue("count"))
+		cpu, _ := strconv.Atoi(request.FormValue("cpu"))
+		memory, _ := strconv.Atoi(request.FormValue("memory"))
+		log.Logf(0, "\n%s %s %s %d %d %d %d\n", name, link, commit, procs, count, cpu, memory)
+		kernelConfig, _, err := request.FormFile("kernelConfig")
+		if err != nil {
+			http.Error(writer, err.Error(), 500)
+			return
+		}
+		defer kernelConfig.Close()
+
+		kernelConfigBuf := bytes.NewBuffer(nil)
+		if _, err := io.Copy(kernelConfigBuf, kernelConfig); err != nil {
+			http.Error(writer, err.Error(), 500)
+			return
+		}
+
+		newPoolInfo := &NewPoolInfo{
+			name:         name,
+			link:         link,
+			commit:       commit,
+			procs:        procs,
+			count:        count,
+			cpu:          cpu,
+			memory:       memory,
+			kernelConfig: kernelConfigBuf.String(),
+		}
+
+		monitor.analyzer.CreatePool(newPoolInfo)
 	})
 }
 

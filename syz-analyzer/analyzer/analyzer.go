@@ -153,6 +153,25 @@ func (analyzer *Analyzer) StopPool(poolID int) {
 	analyzer.manager.stopPool(poolID)
 }
 
+func (analyzer *Analyzer) CreatePool(newPoolInfo *NewPoolInfo) {
+	manager := analyzer.manager
+	manager.createPool(newPoolInfo)
+
+	poolID := manager.poolsCounter - 1
+	pool := manager.pools[poolID]
+	vmsCount := pool.pool.Count()
+
+	analyzer.tasksQueueMu.Lock()
+	tasks := analyzer.tasksQueue.getAnyTasksList()
+
+	for vmID := 0; vmID < vmsCount; vmID++ {
+		for _, task := range tasks {
+			analyzer.tasksQueue.push(vmKey(poolID, vmID), task)
+		}
+	}
+	analyzer.tasksQueueMu.Unlock()
+}
+
 // NextProgram returns next program for execution by virtual machine.
 func (analyzer *Analyzer) NextProgram(vmID int) (string, []byte, error) {
 	analyzer.tasksQueueMu.Lock()
@@ -168,7 +187,7 @@ func (analyzer *Analyzer) NextProgram(vmID int) (string, []byte, error) {
 
 	task, err := queue.getAndPop(vmID)
 
-	analyzer.Mutate(task.program)
+	// analyzer.Mutate(task.program)
 
 	if err != nil {
 		return "", nil, err

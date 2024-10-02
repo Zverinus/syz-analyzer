@@ -145,3 +145,10 @@ func (tq *TasksQueue) isEmpty(vmID int) bool {
 	}
 	return len(tq.queue[vmID].tasks) == 0
 }
+
+func (tq *TasksQueue) getAnyTasksList() []*Task {
+	for k := range tq.queue {
+		return tq.queue[k].tasks
+	}
+	return nil
+}
