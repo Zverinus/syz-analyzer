@@ -36,4 +36,11 @@ build-job:       # This job runs in the build stage, which runs first.
 test-job:       # This job runs in the build stage, which runs first.
   stage: test
   script:
+    - apt-get -yq update
+    - apt-get -yq install build-essential
+    - apt-get -yq install wget
+    - wget https://dl.google.com/go/go1.21.4.linux-amd64.tar.gz
+    - tar -xf go1.21.4.linux-amd64.tar.gz
+    - export GOROOT=`pwd`/go
+    - export PATH=$GOROOT/bin:$PATH
     - go test -timeout 30s github.com/google/syzkaller/syz-analyzer/analyzer
