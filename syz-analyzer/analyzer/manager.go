@@ -3,10 +3,12 @@ package main
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 
 	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/pkg/mgrconfig"
@@ -235,17 +237,13 @@ func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
 func (manager *Manager) buildKernel(link string, commit string, kernelConfig string) (string, string, error) {
 	folder, ok := manager.loadedKernels[link]
 	if !ok {
-		if len(manager.loadedKernels) == 0 {
-			folder = "linux0"
-		} else {
-			folder = "linux" + string(len(manager.loadedKernels))
-		}
+		folder = "linux" + strconv.Itoa(len(manager.loadedKernels))
 		cmd := exec.Command("git", "clone", link, folder)
 		log.Logf(0, cmd.String())
 		cmd.Dir = manager.workingDir
 		err := manager.runAndMonitor(cmd)
 		if err != nil {
-			log.Fatalf("Error with cloning repository: %v", err)
+			return "", "", errors.New("Error with cloning repository: " + err.Error())
 		}
 		manager.loadedKernels[link] = folder
 
@@ -257,7 +255,7 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 	cmd.Dir = dir
 	err := manager.runAndMonitor(cmd)
 	if err != nil {
-		log.Fatalf("Error with checkout in repository: %v", err)
+		return "", "", errors.New("Error with checkout in repository: " + err.Error())
 	}
 
 	number, ok := manager.kernelsNumber[folder]
@@ -267,12 +265,7 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 	}
 	manager.kernelsNumber[folder]++
 
-	var outputDirectory string
-	if number == 0 {
-		outputDirectory = "kernel0"
-	} else {
-		outputDirectory = "kernel" + string(number)
-	}
+	outputDirectory := "kernel" + strconv.Itoa(number)
 
 	kernel := dir + "/" + outputDirectory
 	log.Logf(0, "Kernel link: %s", kernel)
@@ -281,41 +274,41 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 	cmd.Dir = dir
 	err = manager.runAndMonitor(cmd)
 	if err != nil {
-		log.Fatalf("%v", err)
+		return "", "", errors.New("Error with kernel make: " + err.Error())
 	}
 
 	cmd = exec.Command("make", "O="+outputDirectory, "kvm_guest.config")
 	cmd.Dir = dir
 	err = manager.runAndMonitor(cmd)
 	if err != nil {
-		log.Fatalf("%v", err)
+		return "", "", errors.New("Error with kernel make: " + err.Error())
 	}
 
 	// TODO: edit default config
 	f, err := os.OpenFile(kernel+"/.config", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
 	if err != nil {
-		log.Fatal(err)
+		return "", "", errors.New("Error with kernel make: " + err.Error())
 	}
 	_, err = f.WriteString(kernelConfig)
 	if err != nil {
-		log.Fatal(err)
+		return "", "", errors.New("Error with kernel make: " + err.Error())
 	}
 	if err := f.Close(); err != nil {
-		log.Fatal(err)
+		return "", "", errors.New("Error with kernel make: " + err.Error())
 	}
 
 	cmd = exec.Command("make", "O="+outputDirectory, "olddefconfig")
 	cmd.Dir = dir
 	err = manager.runAndMonitor(cmd)
 	if err != nil {
-		log.Fatalf("%v", err)
+		return "", "", errors.New("Error with kernel make: " + err.Error())
 	}
 
 	cmd = exec.Command("make", "-j", "8", "O="+outputDirectory)
 	cmd.Dir = dir
 	err = manager.runAndMonitor(cmd)
 	if err != nil {
-		log.Fatalf("Error in building kernel: %v", err)
+		return "", "", errors.New("Error in building kernel: " + err.Error())
 	}
 
 	kernelImg := kernel + "/arch/x86/boot/bzImage"
@@ -323,11 +316,15 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 	return kernel, kernelImg, nil
 }
 
-func (manager *Manager) createPool(newPoolInfo *NewPoolInfo) {
+func (manager *Manager) createPool(newPoolInfo *NewPoolInfo) error {
 	pool := *manager.pools[0]
 	config := *pool.config
 
-	kernel, kernelImg, _ := manager.buildKernel(newPoolInfo.link, newPoolInfo.commit, newPoolInfo.kernelConfig)
+	kernel, kernelImg, err := manager.buildKernel(newPoolInfo.link, newPoolInfo.commit, newPoolInfo.kernelConfig)
+
+	if err != nil {
+		return err
+	}
 
 	config.Name = newPoolInfo.name
 	config.Procs = newPoolInfo.procs
@@ -349,4 +346,6 @@ func (manager *Manager) createPool(newPoolInfo *NewPoolInfo) {
 	pool.pool, _ = vm.Create(pool.config, false)
 	pool.reporter, _ = report.NewReporter(pool.config)
 	manager.createInstancesFromPool(&pool)
+
+	return nil
 }

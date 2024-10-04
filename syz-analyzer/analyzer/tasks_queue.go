@@ -3,9 +3,10 @@ package main
 import (
 	"errors"
 	"fmt"
-	"log"
+	"slices"
 	"sync"
 
+	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/prog"
 )
 
@@ -35,7 +36,12 @@ func (tq *TasksQueue) push(vmID int, task *Task) {
 			isWaiting: false,
 		}
 	}
+
 	info := tq.queue[vmID]
+
+	if slices.Contains(info.tasks, task) {
+		return
+	}
 
 	info.tasks = append(info.tasks, task)
 
@@ -50,6 +56,10 @@ func (tq *TasksQueue) pushAll(task *Task) {
 	for vmID := range tq.queue {
 		tq.push(vmID, task)
 	}
+}
+
+func (tq *TasksQueue) getAllTasks(vmID int) []*Task {
+	return tq.queue[vmID].tasks
 }
 
 func (tq *TasksQueue) back(vmID int) *Task {
@@ -77,25 +87,24 @@ func (tq *TasksQueue) contains(taskID string) bool {
 	return contains
 }
 
+func (tq *TasksQueue) removeIndex(tasks []*Task, index int) []*Task {
+	ret := make([]*Task, 0)
+	ret = append(ret, tasks[:index]...)
+	return append(ret, tasks[index+1:]...)
+}
+
 // stop deletes task from execution queue of every vm.
 func (tq *TasksQueue) stop(taskID string) error {
 	isStopped := false
-	for vmID, info := range tq.queue {
+	for _, info := range tq.queue {
+		tasks := info.tasks
 		for index, queueTask := range info.tasks {
 			if queueTask.id == taskID {
-				if index == 0 {
-					tq.queue[vmID].tasks = info.tasks[index+1:]
-				} else if index == len(info.tasks)-1 {
-					tq.queue[vmID].tasks = info.tasks[:index]
-				} else {
-					tasks := info.tasks
-					tq.queue[vmID].tasks = tasks[:index]
-					tq.queue[vmID].tasks = append(tq.queue[vmID].tasks, tasks[index+1:]...)
-				}
+				tasks = tq.removeIndex(tasks, index)
 				isStopped = true
-				// break
 			}
 		}
+		info.tasks = tasks
 	}
 	if !isStopped {
 		return errors.New("there is no such task in tasks queue")
@@ -110,7 +119,7 @@ func (tq *TasksQueue) getAndPop(vmID int) (*Task, error) {
 		return nil, err
 	}
 	task := tq.queue[vmID].tasks[0]
-	tq.queue[vmID].tasks = tq.queue[vmID].tasks[1:]
+	tq.queue[vmID].tasks = tq.removeIndex(tq.queue[vmID].tasks, 0)
 
 	if task.isInfinite {
 		tq.push(vmID, task)
@@ -118,7 +127,7 @@ func (tq *TasksQueue) getAndPop(vmID int) (*Task, error) {
 		task.repeat--
 		tq.push(vmID, task)
 	} else {
-		log.Printf("task %s is finished", task.id)
+		log.Logf(0, "task %s is finished", task.id)
 	}
 
 	return task, nil
@@ -133,8 +142,10 @@ func (tq *TasksQueue) wait(vmID int) {
 		}
 	}
 	info := tq.queue[vmID]
-	info.isWaiting = true
-	info.wg.Add(1)
+	if !info.isWaiting {
+		info.isWaiting = true
+		info.wg.Add(1)
+	}
 	info.wg.Wait()
 }
 

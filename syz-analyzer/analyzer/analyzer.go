@@ -3,8 +3,6 @@ package main
 import (
 	"errors"
 	"math/rand"
-	"os"
-	"os/signal"
 	"sync"
 
 	"github.com/google/syzkaller/prog"
@@ -25,26 +23,10 @@ type Analyzer struct {
 	tasksQueueMu sync.Mutex
 }
 
-// onInterruptListener asks Statistics object to report
-// execution statistics when an os.Interrupt occurs and Exit().
-func (analyzer *Analyzer) onInterruptListener() {
-	signalChan := make(chan os.Signal, 1)
-	signal.Notify(signalChan, os.Interrupt)
-
-	go func() {
-		<-signalChan
-		defer os.Exit(0)
-
-		//analyzer.statistics.Print()
-	}()
-}
-
 // initialiseStatistics creates Statistics object.
 func (analyzer *Analyzer) initialiseStatistics(flagData string) {
 	// TODO: Rewrite pools info in statistics
 	analyzer.statistics = MakeStatistics(100, flagData, &analyzer.programs)
-
-	analyzer.onInterruptListener()
 }
 
 // initialiseInstances initialises all virtual machines.
@@ -153,9 +135,12 @@ func (analyzer *Analyzer) StopPool(poolID int) {
 	analyzer.manager.stopPool(poolID)
 }
 
-func (analyzer *Analyzer) CreatePool(newPoolInfo *NewPoolInfo) {
+func (analyzer *Analyzer) CreatePool(newPoolInfo *NewPoolInfo) error {
 	manager := analyzer.manager
-	manager.createPool(newPoolInfo)
+	err := manager.createPool(newPoolInfo)
+	if err != nil {
+		return err
+	}
 
 	poolID := manager.poolsCounter - 1
 	pool := manager.pools[poolID]
@@ -170,6 +155,8 @@ func (analyzer *Analyzer) CreatePool(newPoolInfo *NewPoolInfo) {
 		}
 	}
 	analyzer.tasksQueueMu.Unlock()
+
+	return nil
 }
 
 // NextProgram returns next program for execution by virtual machine.

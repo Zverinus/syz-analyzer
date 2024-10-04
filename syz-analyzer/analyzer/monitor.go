@@ -265,7 +265,7 @@ func (monitor *Monitor) createPool() http.Handler {
 
 		request.ParseMultipartForm(10 << 20)
 
-		log.Logf(0, "%s", request)
+		log.Logf(0, "%v", request)
 		name := request.FormValue("name")
 		link := request.FormValue("link")
 		commit := request.FormValue("commit")
@@ -298,7 +298,10 @@ func (monitor *Monitor) createPool() http.Handler {
 			kernelConfig: kernelConfigBuf.String(),
 		}
 
-		monitor.analyzer.CreatePool(newPoolInfo)
+		err = monitor.analyzer.CreatePool(newPoolInfo)
+		if err != nil {
+			http.Error(writer, err.Error(), 500)
+		}
 	})
 }
 
