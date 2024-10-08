@@ -21,7 +21,6 @@ type Statistics struct {
 	programs        *map[string]*prog.Prog
 	results         map[string]*Result
 	statsWrite      io.Writer
-	pools           int
 	mu              sync.Mutex
 }
 
@@ -37,15 +36,14 @@ type Result struct {
 
 type ErrorInfo struct {
 	error string
-	pools []int
+	pools map[int]int
 	count int
 }
 
-func MakeStatistics(pools int, data string, programs *map[string]*prog.Prog) *Statistics {
+func NewStatistics(data string, programs *map[string]*prog.Prog) *Statistics {
 	stats := &Statistics{
 		results:  make(map[string]*Result),
 		programs: programs,
-		pools:    pools,
 	}
 
 	var sw io.Writer
@@ -126,6 +124,7 @@ func (stats *Statistics) LoadData(jsonFile string) {
 	}
 }
 
+// setRunning changes task's isRunning status.
 func (stats *Statistics) setRunning(id string, isRunning bool) {
 	if stats.results[id] != nil && stats.results[id].isRunning != isRunning {
 		if isRunning {
@@ -138,9 +137,13 @@ func (stats *Statistics) setRunning(id string, isRunning bool) {
 	}
 }
 
+// deleteTask delete task by id from the statistics.
 func (stats *Statistics) deleteTask(taskID string) {
 	stats.mu.Lock()
 	defer stats.mu.Unlock()
+	if stats.results[taskID] == nil {
+		return
+	}
 	stats.setRunning(taskID, false)
 	stats.totalRuns -= stats.results[taskID].totalRuns
 	stats.successfulRuns -= stats.results[taskID].successfulRuns
@@ -148,6 +151,7 @@ func (stats *Statistics) deleteTask(taskID string) {
 	delete(stats.results, taskID)
 }
 
+// createTask add new task by id to the statistics.
 func (stats *Statistics) createTask(programId string, program *prog.Prog, name string) {
 	if stats.results[programId] == nil {
 		stats.results[programId] = &Result{
@@ -188,14 +192,14 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 		if stats.results[programId].errors[errorId] == nil {
 			stats.results[programId].errors[errorId] = &ErrorInfo{
 				error: output,
-				pools: make([]int, stats.pools),
+				pools: make(map[int]int),
 				count: 0,
 			}
 		}
 		stats.errorRuns++
 		stats.results[programId].errorRuns++
 		if stats.results[programId].errors[errorId].pools == nil {
-			stats.results[programId].errors[errorId].pools = make([]int, stats.pools)
+			stats.results[programId].errors[errorId].pools = make(map[int]int)
 		}
 		stats.results[programId].errors[errorId].pools[result.Pool]++
 		stats.results[programId].errors[errorId].count++
@@ -242,7 +246,7 @@ type ResultJSON struct {
 
 type ErrorInfoJSON struct {
 	Error string
-	Pools []int
+	Pools map[int]int
 	Count int
 }
 

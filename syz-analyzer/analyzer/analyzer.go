@@ -26,7 +26,7 @@ type Analyzer struct {
 // initialiseStatistics creates Statistics object.
 func (analyzer *Analyzer) initialiseStatistics(flagData string) {
 	// TODO: Rewrite pools info in statistics
-	analyzer.statistics = MakeStatistics(100, flagData, &analyzer.programs)
+	analyzer.statistics = NewStatistics(flagData, &analyzer.programs)
 }
 
 // initialiseInstances initialises all virtual machines.
