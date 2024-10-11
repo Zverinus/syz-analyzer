@@ -86,7 +86,7 @@ func main() {
 	}
 	analyzer.server = server
 
-	analyzer.manager = NewManager(config.Target, "", analyzer.server.port, executorBin, runnerBin)
+	analyzer.manager = NewManager(analyzer, config.Target, "", analyzer.server.port, executorBin, runnerBin)
 
 	if len(flag.Args()) > 0 {
 		programs := loadPrograms(config.Target, flag.Args())

@@ -116,6 +116,8 @@ func (stats *Statistics) LoadData(jsonFile string) {
 			if currentResult.errors[errorId] == nil {
 				currentResult.errors[errorId] = &ErrorInfo{
 					error: info.Error,
+					pools: info.Pools,
+					count: info.Count,
 				}
 			}
 			currentError := currentResult.errors[errorId]

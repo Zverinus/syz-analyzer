@@ -44,6 +44,7 @@ type PoolInfo struct {
 // }
 
 type Manager struct {
+	analyzer      *Analyzer
 	pools         map[int]*PoolInfo
 	poolsCounter  int
 	target        *prog.Target
@@ -56,6 +57,7 @@ type Manager struct {
 }
 
 func NewManager(
+	analyzer *Analyzer,
 	target *prog.Target,
 	workingDir string,
 	port int,
@@ -70,6 +72,7 @@ func NewManager(
 		}
 	}
 	return &Manager{
+		analyzer:      analyzer,
 		pools:         make(map[int]*PoolInfo),
 		poolsCounter:  0,
 		target:        target,
@@ -148,6 +151,10 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 
 		// TODO: save errors after vm crash
 		if rep != nil {
+			tasks := manager.analyzer.tasksQueue.getAllTasks(vmKey(poolID, vmID))
+			for id, task := range tasks {
+				log.Logf(0, "task %d: %+v", id, task)
+			}
 			log.Logf(0, "%s ??\n?? %s !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n!! %s \n %+v", string(rep.Report), rep.GuiltyFile, rep.String(), rep)
 		}
 		log.Logf(0, "reboot the VM in pool %d", poolID)
@@ -193,12 +200,12 @@ func (manager *Manager) JSON() ManagerJSON {
 func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
-		log.Fatalf("Error getting stdout pipe: %v", err)
+		return errors.New("Error getting stdout pipe: " + err.Error())
 	}
 
 	stderr, err := cmd.StderrPipe()
 	if err != nil {
-		log.Fatalf("Error getting stderr pipe: %v", err)
+		return errors.New("Error getting stderr pipe: " + err.Error())
 	}
 
 	stdoutDone := make(chan struct{})
@@ -222,7 +229,7 @@ func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
 
 	log.Logf(0, "Run command: %s", cmd.String())
 	if err := cmd.Run(); err != nil {
-		log.Fatalf("Command run with error: %v", err)
+		return errors.New("Command run with error: " + err.Error())
 	}
 
 	<-stdoutDone
@@ -233,11 +240,11 @@ func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
 	return err
 }
 
-// TODO: finish build script
 func (manager *Manager) buildKernel(link string, commit string, kernelConfig string) (string, string, error) {
 	folder, ok := manager.loadedKernels[link]
 	if !ok {
 		folder = "linux" + strconv.Itoa(len(manager.loadedKernels))
+		manager.loadedKernels[link] = folder
 		cmd := exec.Command("git", "clone", link, folder)
 		log.Logf(0, cmd.String())
 		cmd.Dir = manager.workingDir
@@ -245,8 +252,6 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 		if err != nil {
 			return "", "", errors.New("Error with cloning repository: " + err.Error())
 		}
-		manager.loadedKernels[link] = folder
-
 	}
 
 	cmd := exec.Command("git", "checkout", commit)
@@ -284,7 +289,6 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 		return "", "", errors.New("Error with kernel make: " + err.Error())
 	}
 
-	// TODO: edit default config
 	f, err := os.OpenFile(kernel+"/.config", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
 	if err != nil {
 		return "", "", errors.New("Error with kernel make: " + err.Error())

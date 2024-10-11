@@ -2,14 +2,15 @@ package main
 
 import (
 	"flag"
+	"runtime"
+
 	"github.com/google/syzkaller/pkg/ipc"
 	"github.com/google/syzkaller/pkg/ipc/ipcconfig"
 	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/pkg/rpctype"
 	"github.com/google/syzkaller/prog"
 	_ "github.com/google/syzkaller/sys"
-	"github.com/google/syzkaller/syz-analyzer"
-	"runtime"
+	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
 )
 
 // Runner realises logic of program execution on a virtual machine.
@@ -72,13 +73,14 @@ func (runner *Runner) Run(firstProgram []byte, taskID string) {
 	for {
 		program, err := runner.target.Deserialize(rawProgram, prog.NonStrict)
 		if err != nil {
-			log.Fatalf("%v", err)
+			log.Fatalf("%s: %v", id, err)
 		}
 
 		output, info, hanged, err := env.Exec(runner.opts, program)
 		if err != nil {
-			log.Logf(0, "%v\n", err)
+			log.Logf(0, "%s: %v\n", id, err)
 		}
+		log.Logf(0, "Results %s: %s", id, output)
 
 		args := &syz_analyzer.ProgramArgs{
 			Pool:   runner.pool,

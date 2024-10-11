@@ -5,6 +5,7 @@ import (
 	"math/rand"
 	"sync"
 
+	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/prog"
 	_ "github.com/google/syzkaller/sys"
 	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
@@ -139,6 +140,7 @@ func (analyzer *Analyzer) CreatePool(newPoolInfo *NewPoolInfo) error {
 	manager := analyzer.manager
 	err := manager.createPool(newPoolInfo)
 	if err != nil {
+		log.Logf(0, "%v", err)
 		return err
 	}
 
