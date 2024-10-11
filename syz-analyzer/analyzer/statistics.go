@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+	"time"
 
 	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/prog"
@@ -20,7 +21,8 @@ type Statistics struct {
 	runningPrograms int
 	programs        *map[string]*prog.Prog
 	results         map[string]*Result
-	statsWrite      io.Writer
+	dataPath        string
+	update          int
 	mu              sync.Mutex
 }
 
@@ -40,37 +42,38 @@ type ErrorInfo struct {
 	count int
 }
 
-func NewStatistics(data string, programs *map[string]*prog.Prog) *Statistics {
+func NewStatistics(data string, programs *map[string]*prog.Prog, update int) *Statistics {
 	stats := &Statistics{
 		results:  make(map[string]*Result),
 		programs: programs,
+		update:   update,
+		dataPath: "",
 	}
 
-	var sw io.Writer
-
-	if data == "" {
-		sw = os.Stdout
-	} else {
+	if data != "" {
 		currentDir, err := filepath.Abs(filepath.Dir(os.Args[0]))
 		if err != nil {
 			log.Fatalf("failed to create stats file: %v", err)
 		}
 		file := filepath.Join(currentDir, data)
+		stats.dataPath = file
 		if _, err = os.Stat(file); err != nil {
-			sw, err = os.Create(file)
+			_, err = os.Create(file)
 			if err != nil {
 				log.Fatalf("failed to create stats file: %v", err)
 			}
 		} else {
 			stats.LoadData(file)
-			sw, err = os.OpenFile(file, os.O_WRONLY, 0666)
-			if err != nil {
-				log.Fatalf("failed to open stats file: %v", err)
-			}
 		}
 	}
 
-	stats.statsWrite = sw
+	if update > 0 {
+		go func() {
+			for range time.Tick(time.Duration(update) * time.Second) {
+				stats.Save()
+			}
+		}()
+	}
 
 	return stats
 }
@@ -84,6 +87,7 @@ func (stats *Statistics) LoadData(jsonFile string) {
 	defer file.Close()
 
 	byteValue, _ := io.ReadAll(file)
+	file.Close()
 
 	var jsonStats StatisticsJSON
 	err = json.Unmarshal(byteValue, &jsonStats)
@@ -211,8 +215,8 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 	}
 }
 
-// Print prints analyse results to the io.Writer.
-func (stats *Statistics) Print() {
+// Save saves analyse results to the file.
+func (stats *Statistics) Save() {
 	data := stats.JSON()
 	jsonData, err := json.MarshalIndent(data, "", "\t")
 	if err != nil {
@@ -222,10 +226,16 @@ func (stats *Statistics) Print() {
 	stats.mu.Lock()
 	defer stats.mu.Unlock()
 
-	_, err = stats.statsWrite.Write(jsonData)
+	sw, err := os.Create(stats.dataPath)
 	if err != nil {
 		log.Errorf("%v", err)
 	}
+
+	_, err = sw.Write(jsonData)
+	if err != nil {
+		log.Errorf("%v", err)
+	}
+	sw.Close()
 }
 
 type StatisticsJSON struct {

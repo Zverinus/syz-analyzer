@@ -7,7 +7,7 @@ import (
 )
 
 func TestCreateTask(t *testing.T) {
-	stats := NewStatistics("", nil)
+	stats := NewStatistics("", nil, 0)
 	want := Result{name: "1"}
 
 	stats.createTask("1", &prog.Prog{}, "1")
@@ -18,7 +18,7 @@ func TestCreateTask(t *testing.T) {
 }
 
 func TestDeleteTask(t *testing.T) {
-	stats := NewStatistics("", nil)
+	stats := NewStatistics("", nil, 0)
 
 	stats.createTask("1", &prog.Prog{}, "1")
 
@@ -34,7 +34,7 @@ func TestDeleteTask(t *testing.T) {
 }
 
 func TestSetRunning(t *testing.T) {
-	stats := NewStatistics("", nil)
+	stats := NewStatistics("", nil, 0)
 
 	stats.createTask("1", &prog.Prog{}, "1")
 

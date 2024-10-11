@@ -27,6 +27,7 @@ func main() {
 	flagRepeats := flag.Int("repeat", InfinityFlag, "how many times reproducers will be run on each virtual machine (infinite if empty)")
 	flagAddress := flag.String("address", "10.10.2.95:8080", "address for the http server.")
 	flagData := flag.String("data", "", "path current data in json file, if exists")
+	flagUpdateData := flag.Int("update", 0, "automatic data saving each x seconds (never if 0)")
 	flag.Parse()
 
 	if len(configs) == 0 {
@@ -93,7 +94,7 @@ func main() {
 		analyzer.AddTasks(programs, "", *flagRepeats)
 	}
 
-	analyzer.initialiseStatistics(*flagData)
+	analyzer.initialiseStatistics(*flagData, *flagUpdateData)
 
 	analyzer.initialiseInstances(pools)
 
