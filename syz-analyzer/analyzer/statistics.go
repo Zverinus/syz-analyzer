@@ -105,6 +105,7 @@ func (stats *Statistics) LoadData(jsonFile string) {
 		if stats.results[programId] == nil {
 			stats.results[programId] = &Result{
 				program:   result.Program,
+				name:      result.Name,
 				isRunning: false,
 			}
 		}
