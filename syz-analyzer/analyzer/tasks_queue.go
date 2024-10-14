@@ -3,7 +3,6 @@ package main
 import (
 	"errors"
 	"fmt"
-	"slices"
 	"sync"
 
 	"github.com/google/syzkaller/pkg/log"
@@ -39,8 +38,11 @@ func (tq *TasksQueue) push(vmID int, task *Task) {
 
 	info := tq.queue[vmID]
 
-	if slices.Contains(info.tasks, task) {
-		return
+	// check whether this task already exists
+	for _, data := range info.tasks {
+		if data.id == task.id {
+			return
+		}
 	}
 
 	info.tasks = append(info.tasks, task)

@@ -41,7 +41,8 @@ func TestPushTwice(t *testing.T) {
 	for _, task := range tasks {
 		tq.push(0, task)
 	}
-	tq.push(0, tasks[0])
+	newTask := *tasks[0]
+	tq.push(0, &newTask)
 
 	result := tq.getAllTasks(0)
 	if result == nil {
