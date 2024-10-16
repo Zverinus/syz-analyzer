@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"math/rand"
 	"sync"
 
@@ -140,6 +141,7 @@ func (analyzer *Analyzer) CreatePool(newPoolInfo *NewPoolInfo) error {
 	manager := analyzer.manager
 	err := manager.createPool(newPoolInfo)
 	if err != nil {
+		manager.sharedLogger.writeMessage(fmt.Sprintf("%v", err))
 		log.Logf(0, "%v", err)
 		return err
 	}

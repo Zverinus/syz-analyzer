@@ -36,6 +36,8 @@ func main() {
 		os.Exit(-1)
 	}
 
+	sharedLogger := NewSharedLogger()
+
 	pools := make(map[int]*PoolInfo)
 	for idx, config := range configs {
 		var err error
@@ -87,7 +89,7 @@ func main() {
 	}
 	analyzer.server = server
 
-	analyzer.manager = NewManager(analyzer, config.Target, "", analyzer.server.port, executorBin, runnerBin)
+	analyzer.manager = NewManager(analyzer, config.Target, "", analyzer.server.port, executorBin, runnerBin, sharedLogger)
 
 	if len(flag.Args()) > 0 {
 		programs := loadPrograms(config.Target, flag.Args())

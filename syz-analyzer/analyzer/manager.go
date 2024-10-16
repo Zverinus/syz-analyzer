@@ -54,6 +54,7 @@ type Manager struct {
 	port          int
 	executorBin   string
 	runnerBin     string
+	sharedLogger  *SharedLogger
 }
 
 func NewManager(
@@ -63,6 +64,7 @@ func NewManager(
 	port int,
 	executorBin string,
 	runnerBin string,
+	sharedLogger *SharedLogger,
 ) *Manager {
 	if workingDir == "" {
 		var err error
@@ -82,6 +84,7 @@ func NewManager(
 		port:          port,
 		executorBin:   executorBin,
 		runnerBin:     runnerBin,
+		sharedLogger:  sharedLogger,
 	}
 }
 
@@ -200,11 +203,13 @@ func (manager *Manager) JSON() ManagerJSON {
 func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
+		manager.sharedLogger.writeMessage(fmt.Sprintf("Error getting stdout pipe: " + err.Error()))
 		return errors.New("Error getting stdout pipe: " + err.Error())
 	}
 
 	stderr, err := cmd.StderrPipe()
 	if err != nil {
+		manager.sharedLogger.writeMessage(fmt.Sprintf("Error getting stderr pipe: " + err.Error()))
 		return errors.New("Error getting stderr pipe: " + err.Error())
 	}
 
@@ -215,6 +220,7 @@ func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
 		scanner := bufio.NewScanner(stdout)
 		for scanner.Scan() {
 			log.Logf(0, "[stdout] %s", scanner.Text())
+			manager.sharedLogger.writeMessage("[stdout] " + scanner.Text())
 		}
 		close(stdoutDone)
 	}()
@@ -223,18 +229,22 @@ func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
 		scanner := bufio.NewScanner(stderr)
 		for scanner.Scan() {
 			log.Logf(0, "[stderr] %s", scanner.Text())
+			manager.sharedLogger.writeMessage("[stderr] " + scanner.Text())
 		}
 		close(stderrDone)
 	}()
 
 	log.Logf(0, "Run command: %s", cmd.String())
+	manager.sharedLogger.writeMessage(fmt.Sprintf("Run command: %s", cmd.String()))
 	if err := cmd.Run(); err != nil {
+		manager.sharedLogger.writeMessage(fmt.Sprintf("Command run with error: " + err.Error()))
 		return errors.New("Command run with error: " + err.Error())
 	}
 
 	<-stdoutDone
 	<-stderrDone
 
+	manager.sharedLogger.writeMessage(fmt.Sprintf("Finish command: %s", cmd.String()))
 	log.Logf(0, "Finish command: %s", cmd.String())
 
 	return err
@@ -247,6 +257,7 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 		manager.loadedKernels[link] = folder
 		cmd := exec.Command("git", "clone", link, folder)
 		log.Logf(0, cmd.String())
+		manager.sharedLogger.writeMessage(cmd.String())
 		cmd.Dir = manager.workingDir
 		err := manager.runAndMonitor(cmd)
 		if err != nil {
@@ -257,6 +268,7 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 	cmd := exec.Command("git", "checkout", commit)
 	dir := manager.workingDir + "/" + folder
 	log.Logf(0, dir)
+	manager.sharedLogger.writeMessage(dir)
 	cmd.Dir = dir
 	err := manager.runAndMonitor(cmd)
 	if err != nil {
@@ -273,8 +285,9 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 	outputDirectory := "kernel" + strconv.Itoa(number)
 
 	kernel := dir + "/" + outputDirectory
-	log.Logf(0, "Kernel link: %s", kernel)
 
+	log.Logf(0, "Kernel link: %s", kernel)
+	manager.sharedLogger.writeMessage(fmt.Sprintf("Kernel link: %s", kernel))
 	cmd = exec.Command("make", "O="+outputDirectory, "defconfig")
 	cmd.Dir = dir
 	err = manager.runAndMonitor(cmd)
