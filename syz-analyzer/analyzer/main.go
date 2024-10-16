@@ -25,7 +25,7 @@ func main() {
 	flag.Var(&configs, "configs", "list of configuration files for kernels divided by comma")
 	flagDebug := flag.Bool("debug", false, "Print debug info from virtual machines")
 	flagRepeats := flag.Int("repeat", InfinityFlag, "how many times reproducers will be run on each virtual machine (infinite if empty)")
-	flagAddress := flag.String("address", "10.10.2.95:8080", "address for the http server.")
+	flagAddress := flag.String("address", "127.0.0.1:8080", "address for the http server.")
 	flagData := flag.String("data", "", "path current data in json file, if exists")
 	flagUpdateData := flag.Int("update", 0, "automatic data saving each x seconds (never if 0)")
 	flag.Parse()

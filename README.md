@@ -105,7 +105,7 @@ Start `syz-analyzer` as:
 ```
 `syz-analyzer` also has some flags:
 * configs - list of paths to virtual machines config files.
-* address - address for the http server.
+* address - address for the http server (default: `127.0.0.1:8080`)
 * data - path to the current json file data (default: `empty`).
 * update - determines how often the data from `data` variable will be overwritten (in seconds) (for example: once in 30 seconds) (defaul: `never`).
 * repeat - determines how many times passed reproducers will be run on each virtual machine (default: `infinite`).
