@@ -127,4 +127,4 @@ There are some issues that we have found, but haven't fixed yet:
 - [ ] VM's configs which were added during runtime won't be saved after tool stop/restart.
 - [ ] You have added some configs during runtime. If you restart the tool and try to add them again, you will get an exception because kernel directory from previous run won't be deleted. Fix: delete all kernel's directories in working directory.
 - [ ] If you try to add a new config while the previous one hasn't been built, you will get an exception. We need some time (approximately 20 minutes) to build and run a new kernel image. Fix: wait until previous config has been built.
-- [ ] Terminal is cleared every time page is updated
+- [ ] Terminal is cleared every time page is updated.
