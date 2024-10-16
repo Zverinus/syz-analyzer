@@ -147,6 +147,7 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 		command := fmt.Sprintf("%s -os=%s -arch=%s -addr=%s -pool=%d -vm=%d", runnerBin, pool.config.TargetOS, pool.config.TargetArch, port, poolID, vmID)
 		outc, errc, err := instance.Run(pool.config.Timeouts.VMRunningTime, pool.vmStopChan, command)
 		if err != nil {
+			manager.sharedLogger.writeMessage(fmt.Sprintf("vm %d execution: %v", vmKey(poolID, vmID), err))
 			log.Fatalf("%v", err)
 		}
 
@@ -158,8 +159,10 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 			for id, task := range tasks {
 				log.Logf(0, "task %d: %+v", id, task)
 			}
-			log.Logf(0, "%s ??\n?? %s !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n!! %s \n %+v", string(rep.Report), rep.GuiltyFile, rep.String(), rep)
+			manager.sharedLogger.writeMessage(fmt.Sprintf("vm %d crash report: %s", vmKey(poolID, vmID), rep.String()))
+			log.Logf(0, "vm %d crash report: %s\n", vmKey(poolID, vmID), rep.String())
 		}
+		manager.sharedLogger.writeMessage(fmt.Sprintf("reboot the VM in pool %d", poolID))
 		log.Logf(0, "reboot the VM in pool %d", poolID)
 
 		instance.Close()
