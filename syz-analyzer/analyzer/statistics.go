@@ -29,6 +29,7 @@ type Statistics struct {
 type Result struct {
 	program        string
 	name           string
+	dateAdded      string
 	totalRuns      int
 	successfulRuns int
 	errorRuns      int
@@ -107,6 +108,7 @@ func (stats *Statistics) LoadData(jsonFile string) {
 				program:   result.Program,
 				name:      result.Name,
 				isRunning: false,
+				dateAdded: result.DateAdded,
 			}
 		}
 
@@ -165,6 +167,7 @@ func (stats *Statistics) createTask(programId string, program *prog.Prog, name s
 			program:   string(program.Serialize()),
 			name:      name,
 			isRunning: false,
+			dateAdded: time.Now().Format("15:04 02-01-2006"),
 		}
 	}
 }
@@ -180,7 +183,8 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 	programId := result.TaskID
 	if stats.results[programId] == nil {
 		stats.results[programId] = &Result{
-			program: string(program.Serialize()),
+			program:   string(program.Serialize()),
+			dateAdded: time.Now().Format("15:04 02-01-2006"),
 		}
 	}
 
@@ -250,6 +254,7 @@ type StatisticsJSON struct {
 type ResultJSON struct {
 	Program        string
 	Name           string
+	DateAdded      string
 	TotalRuns      int
 	SuccessfulRuns int
 	ErrorRuns      int
@@ -280,6 +285,7 @@ func (stats *Statistics) JSON() StatisticsJSON {
 		data.Results[programId] = &ResultJSON{
 			Program:        result.program,
 			Name:           result.name,
+			DateAdded:      result.dateAdded,
 			TotalRuns:      result.totalRuns,
 			SuccessfulRuns: result.successfulRuns,
 			ErrorRuns:      result.errorRuns,
