@@ -179,11 +179,12 @@ type ManagerJSON struct {
 }
 
 type PoolInfoJSON struct {
-	IsRunning bool   `json:"isRunning"`
-	Procs     int    `json:"procs"`
-	Type      string `json:"type"`
-	Count     int    `json:"count"`
-	Name      string `json:"name"`
+	IsRunning bool             `json:"isRunning"`
+	Procs     int              `json:"procs"`
+	Type      string           `json:"type"`
+	Count     int              `json:"count"`
+	Name      string           `json:"name"`
+	Config    mgrconfig.Config `json:"config"`
 }
 
 func (manager *Manager) JSON() ManagerJSON {
@@ -196,6 +197,7 @@ func (manager *Manager) JSON() ManagerJSON {
 			Type:      pool.config.Type,
 			Count:     pool.pool.Count(),
 			Name:      pool.config.Name,
+			Config:    *pool.config,
 		}
 		data.Pools[id] = poolJSON
 	}
