@@ -19,8 +19,8 @@ type Monitor struct {
 	stats    *Statistics
 }
 
-// MakeMonitor creates the Monitor instance with Statistics.
-func MakeMonitor(analyzer *Analyzer) *Monitor {
+// NewMonitor creates the Monitor instance with Statistics.
+func NewMonitor(analyzer *Analyzer) *Monitor {
 	monitor := &Monitor{
 		stats:    analyzer.statistics,
 		analyzer: analyzer,
@@ -240,7 +240,15 @@ func (monitor *Monitor) stopPool() http.Handler {
 	})
 }
 
-// Stats provides general response for statistics.
+// Stats godoc
+//
+//	@Summary		Tasks statistics
+//	@Description	get tasks execution statistics
+//	@Tags			statistics
+//	@Produce		json
+//	@Success		200		{object}	main.StatisticsJSON
+//	@Failure		500		{object}	string
+//	@Router			/api/get_pools	[get]
 func (monitor *Monitor) Stats() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
 		enableCors(&writer)
@@ -289,7 +297,7 @@ func (monitor *Monitor) createPool() http.Handler {
 			return
 		}
 
-		newPoolInfo := &NewPoolInfo{
+		newPoolInfo := &AddPoolInfo{
 			name:         name,
 			link:         link,
 			commit:       commit,

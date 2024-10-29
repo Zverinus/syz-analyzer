@@ -8,6 +8,7 @@ type ProgramArgs struct {
 	Info     *ipc.ProgInfo
 	Hanged   bool
 	Error    []byte
+	Report   []byte
 }
 
 type ProgramResults struct {

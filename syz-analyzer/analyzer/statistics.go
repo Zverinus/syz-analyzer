@@ -38,9 +38,10 @@ type Result struct {
 }
 
 type ErrorInfo struct {
-	error string
-	pools map[int]int
-	count int
+	error   string
+	reports map[int][]string
+	pools   map[int]int
+	count   int
 }
 
 func NewStatistics(data string, programs *map[string]*prog.Prog, update int) *Statistics {
@@ -122,13 +123,12 @@ func (stats *Statistics) LoadData(jsonFile string) {
 			}
 			if currentResult.errors[errorId] == nil {
 				currentResult.errors[errorId] = &ErrorInfo{
-					error: info.Error,
-					pools: info.Pools,
-					count: info.Count,
+					error:   info.Error,
+					reports: info.Reports,
+					pools:   info.Pools,
+					count:   info.Count,
 				}
 			}
-			currentError := currentResult.errors[errorId]
-			currentError.count += info.Count
 		}
 	}
 }
@@ -202,9 +202,10 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 
 		if stats.results[programId].errors[errorId] == nil {
 			stats.results[programId].errors[errorId] = &ErrorInfo{
-				error: output,
-				pools: make(map[int]int),
-				count: 0,
+				error:   output,
+				reports: make(map[int][]string),
+				pools:   make(map[int]int),
+				count:   0,
 			}
 		}
 		stats.errorRuns++
@@ -212,6 +213,10 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 		if stats.results[programId].errors[errorId].pools == nil {
 			stats.results[programId].errors[errorId].pools = make(map[int]int)
 		}
+		if stats.results[programId].errors[errorId].reports == nil {
+			stats.results[programId].errors[errorId].reports = make(map[int][]string)
+		}
+		stats.results[programId].errors[errorId].reports[result.Pool] = append(stats.results[programId].errors[errorId].reports[result.Pool], string(result.Report))
 		stats.results[programId].errors[errorId].pools[result.Pool]++
 		stats.results[programId].errors[errorId].count++
 	} else {
@@ -263,9 +268,10 @@ type ResultJSON struct {
 }
 
 type ErrorInfoJSON struct {
-	Error string
-	Pools map[int]int
-	Count int
+	Error   string
+	Reports map[int][]string
+	Pools   map[int]int
+	Count   int
 }
 
 // JSON renders the StatisticsJSON object.
@@ -294,9 +300,10 @@ func (stats *Statistics) JSON() StatisticsJSON {
 		}
 		for errorId, info := range result.errors {
 			data.Results[programId].Errors[errorId] = &ErrorInfoJSON{
-				Error: info.error,
-				Pools: info.pools,
-				Count: info.count,
+				Error:   info.error,
+				Reports: info.reports,
+				Pools:   info.pools,
+				Count:   info.count,
 			}
 		}
 	}

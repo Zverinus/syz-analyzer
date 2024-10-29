@@ -17,7 +17,7 @@ import (
 	"github.com/google/syzkaller/vm"
 )
 
-type NewPoolInfo struct {
+type AddPoolInfo struct {
 	name         string
 	link         string
 	commit       string
@@ -29,19 +29,14 @@ type NewPoolInfo struct {
 }
 
 type PoolInfo struct {
-	config     *mgrconfig.Config
-	reporter   *report.Reporter
-	pool       *vm.Pool
-	vmStopChan chan bool
-	isRunnig   bool
+	config           *mgrconfig.Config
+	reporter         *report.Reporter
+	pool             *vm.Pool
+	vmStopChan       chan bool
+	isWaitingCrashes bool
+	crashChan        chan *report.Report
+	isRunnig         bool
 }
-
-// type KernelConfig struct{}
-
-// type Kernel struct {
-//   config *KernelConfig
-//   commit *string
-// }
 
 type Manager struct {
 	analyzer      *Analyzer
@@ -88,6 +83,15 @@ func NewManager(
 	}
 }
 
+func NewPoolInfo() *PoolInfo {
+	return &PoolInfo{
+		vmStopChan:       make(chan bool),
+		crashChan:        make(chan *report.Report),
+		isRunnig:         false,
+		isWaitingCrashes: false,
+	}
+}
+
 func (manager *Manager) runPool(poolID int) {
 	pool := manager.pools[poolID]
 	pool.isRunnig = true
@@ -108,6 +112,7 @@ func (manager *Manager) stopPool(poolID int) {
 	}
 }
 
+// createInstancesFromPool starts vms of the given pool.
 func (manager *Manager) createInstancesFromPool(pool *PoolInfo) {
 	poolID := manager.poolsCounter
 	manager.poolsCounter++
@@ -121,9 +126,12 @@ func (manager *Manager) createInstancesFromPool(pool *PoolInfo) {
 	}
 }
 
+// createInstance starts a vm of the pool.
 func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 	for {
 		log.Logf(0, "Start vm: %d %d", poolID, vmID)
+		manager.sharedLogger.writeMessage(fmt.Sprintf("Start vm: %d %d", poolID, vmID))
+
 		instance, err := pool.pool.Create(vmID)
 		if err != nil {
 			log.Fatalf("%v", err)
@@ -157,11 +165,23 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 		if rep != nil {
 			tasks := manager.analyzer.tasksQueue.getAllTasks(vmKey(poolID, vmID))
 			for id, task := range tasks {
+				manager.sharedLogger.writeMessage(fmt.Sprintf("task %d: %+v", id, task))
 				log.Logf(0, "task %d: %+v", id, task)
 			}
 			manager.sharedLogger.writeMessage(fmt.Sprintf("vm %d crash report: %s", vmKey(poolID, vmID), rep.String()))
 			log.Logf(0, "vm %d crash report: %s\n", vmKey(poolID, vmID), rep.String())
+
 		}
+
+		// send crash report if we are waiting for it
+		if pool.isWaitingCrashes {
+			pool.crashChan <- rep
+		}
+
+		if !pool.isWaitingCrashes && rep != nil {
+			go manager.analyzer.findCrashProgram(poolID, vmID, rep.Title)
+		}
+
 		manager.sharedLogger.writeMessage(fmt.Sprintf("reboot the VM in pool %d", poolID))
 		log.Logf(0, "reboot the VM in pool %d", poolID)
 
@@ -205,6 +225,7 @@ func (manager *Manager) JSON() ManagerJSON {
 	return data
 }
 
+// runAndMonitor executes certain command and prints execution logs.
 func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
@@ -255,6 +276,7 @@ func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
 	return err
 }
 
+// buildKernel clones kernel git repository and builds it's commit with certain config.
 func (manager *Manager) buildKernel(link string, commit string, kernelConfig string) (string, string, error) {
 	folder, ok := manager.loadedKernels[link]
 	if !ok {
@@ -338,7 +360,8 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 	return kernel, kernelImg, nil
 }
 
-func (manager *Manager) createPool(newPoolInfo *NewPoolInfo) error {
+// createPool creates and starts a new pool. It builds a new kernel image with git repository and config and start vms.
+func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 	pool := *manager.pools[0]
 	config := *pool.config
 

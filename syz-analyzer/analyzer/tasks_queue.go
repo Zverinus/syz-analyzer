@@ -89,6 +89,10 @@ func (tq *TasksQueue) contains(taskID string) bool {
 	return contains
 }
 
+func (tq *TasksQueue) set(vmID int, tasks []*Task) {
+	tq.queue[vmID].tasks = tasks
+}
+
 func (tq *TasksQueue) removeIndex(tasks []*Task, index int) []*Task {
 	ret := make([]*Task, 0)
 	ret = append(ret, tasks[:index]...)

@@ -72,6 +72,7 @@ func (analyzer *Analyzer) AddTasksByID(vmID int, programs []*prog.Prog, name str
 	}
 }
 
+// StopTask stops existing task in statistics data.
 func (analyzer *Analyzer) StopTask(taskID string) error {
 	analyzer.tasksQueueMu.Lock()
 	defer analyzer.tasksQueueMu.Unlock()
@@ -114,10 +115,12 @@ func (analyzer *Analyzer) AddProgramResult(args *syz_analyzer.ProgramArgs) {
 	}
 }
 
+// IsRunning checks whether task is currently runnings.
 func (analyzer *Analyzer) IsRunning(taskID string) bool {
 	return analyzer.tasksQueue.contains(taskID)
 }
 
+// DeleteTask erases task from the statistics and stops all of it executions in vms.
 func (analyzer *Analyzer) DeleteTask(taskID string) {
 	if analyzer.tasksQueue.contains(taskID) {
 		analyzer.tasksQueue.stop(taskID)
@@ -125,19 +128,23 @@ func (analyzer *Analyzer) DeleteTask(taskID string) {
 	analyzer.statistics.deleteTask(taskID)
 }
 
+// GetPools return json file of current manager state.
 func (analyzer *Analyzer) GetPools() ManagerJSON {
 	return analyzer.manager.JSON()
 }
 
+// RunPool starts all vms of certain pool.
 func (analyzer *Analyzer) RunPool(poolID int) {
 	analyzer.manager.runPool(poolID)
 }
 
+// StopPool stops all vms of certain pool.
 func (analyzer *Analyzer) StopPool(poolID int) {
 	analyzer.manager.stopPool(poolID)
 }
 
-func (analyzer *Analyzer) CreatePool(newPoolInfo *NewPoolInfo) error {
+// CreatePool starts a new pool. It buils a new kernel and runs vms with given config.
+func (analyzer *Analyzer) CreatePool(newPoolInfo *AddPoolInfo) error {
 	manager := analyzer.manager
 	err := manager.createPool(newPoolInfo)
 	if err != nil {
@@ -196,4 +203,63 @@ func (analyzer *Analyzer) Mutate(program *prog.Prog) {
 		}
 		call.Props.FailNth = failNth
 	}
+}
+
+func (analyzer *Analyzer) findCrashProgram(poolID, vmID int, error string) {
+	manager := analyzer.manager
+	logger := manager.sharedLogger
+	pool := manager.pools[poolID]
+	logger.writeMessage(fmt.Sprintf("Start finding crash program in pool %d vm %d", poolID, vmID))
+	log.Logf(0, "Start finding crash program in pool %d vm %d", poolID, vmID)
+
+	analyzer.tasksQueueMu.Lock()
+	prevTasksQueue := analyzer.tasksQueue.getAllTasks(vmKey(poolID, vmID))
+	pool.isWaitingCrashes = true
+	analyzer.tasksQueueMu.Unlock()
+
+	isFinished := false
+	for index := range prevTasksQueue {
+		task := *prevTasksQueue[len(prevTasksQueue)-index-1]
+		cnt := 0
+
+		for i := 500; i > 0; i-- {
+			task.isInfinite = false
+			task.repeat = i
+			analyzer.tasksQueueMu.Lock()
+			analyzer.tasksQueue.set(vmKey(poolID, vmID), []*Task{&task})
+			analyzer.tasksQueueMu.Unlock()
+			rep := <-pool.crashChan
+			if rep != nil && rep.Title == error {
+				log.Logf(0, "Crash %s in pool: %d vm: %d has been found in task %s", error, poolID, vmID, task.id)
+				manager.sharedLogger.writeMessage(fmt.Sprintf("Crash %s in pool: %d vm: %d has been found in task %s", error, poolID, vmID, task.id))
+				analyzer.AddProgramResult(&syz_analyzer.ProgramArgs{
+					Pool:   poolID,
+					VM:     vmID,
+					TaskID: task.id,
+					Error:  []byte(rep.Title),
+					Report: rep.Report,
+				})
+				cnt++
+				if cnt > 10 {
+					prevTasksQueue = analyzer.tasksQueue.removeIndex(prevTasksQueue, len(prevTasksQueue)-index-1)
+					task.isInfinite = true
+					task.repeat = -1
+					prevTasksQueue = append(prevTasksQueue, &task)
+					isFinished = true
+					break
+				}
+			}
+		}
+		if isFinished {
+			break
+		}
+	}
+
+	analyzer.tasksQueueMu.Lock()
+	analyzer.tasksQueue.set(vmKey(poolID, vmID), prevTasksQueue)
+	analyzer.tasksQueueMu.Unlock()
+	pool.isWaitingCrashes = false
+
+	logger.writeMessage(fmt.Sprintf("Finish finding crash program in pool %d vm %d", poolID, vmID))
+	log.Logf(0, "Finish finding crash program in pool %d vm %d", poolID, vmID)
 }

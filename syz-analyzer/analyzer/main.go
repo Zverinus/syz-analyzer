@@ -41,9 +41,7 @@ func main() {
 	pools := make(map[int]*PoolInfo)
 	for idx, config := range configs {
 		var err error
-		pool := &PoolInfo{
-			vmStopChan: make(chan bool),
-		}
+		pool := NewPoolInfo()
 		pool.config, err = mgrconfig.LoadFile(config)
 		if err != nil {
 			log.Fatalf("%v", err)
@@ -100,10 +98,7 @@ func main() {
 
 	analyzer.initialiseInstances(pools)
 
-	monitor := MakeMonitor(analyzer)
-
-	// TEST
-	// analyzer.manager.buildKernel("https://github.com/torvalds/linux.git", "4003ba664bd16f5a969cc883295a9eb5a5aef19e")
+	monitor := NewMonitor(analyzer)
 
 	go monitor.listenAndServe(*flagAddress)
 
