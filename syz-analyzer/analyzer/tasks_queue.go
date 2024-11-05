@@ -129,7 +129,7 @@ func (tq *TasksQueue) getAndPop(vmID int) (*Task, error) {
 
 	if task.isInfinite {
 		tq.push(vmID, task)
-	} else if task.repeat > 0 {
+	} else if task.repeat > 1 {
 		task.repeat--
 		tq.push(vmID, task)
 	} else {

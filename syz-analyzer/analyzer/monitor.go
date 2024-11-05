@@ -155,6 +155,7 @@ func (monitor *Monitor) addTask() http.Handler {
 
 		file, _, err := request.FormFile("reproducer")
 		name := request.FormValue("name")
+		repeat, _ := strconv.Atoi(request.FormValue("repeat"))
 
 		if err != nil {
 			http.Error(writer, err.Error(), 500)
@@ -177,7 +178,7 @@ func (monitor *Monitor) addTask() http.Handler {
 			programs = append(programs, entry.P)
 		}
 
-		analyzer.AddTasks(programs, name, InfinityFlag)
+		analyzer.AddTasks(programs, name, repeat)
 		writer.Write([]byte(strconv.Itoa(len(programs))))
 	})
 }
