@@ -89,11 +89,6 @@ func main() {
 
 	analyzer.manager = NewManager(analyzer, config.Target, "", analyzer.server.port, executorBin, runnerBin, sharedLogger)
 
-	if len(flag.Args()) > 0 {
-		programs := loadPrograms(config.Target, flag.Args())
-		analyzer.AddTasks(programs, "", *flagRepeats)
-	}
-
 	analyzer.initialiseStatistics(*flagData, *flagUpdateData)
 
 	analyzer.initialiseInstances(pools)
@@ -101,6 +96,11 @@ func main() {
 	monitor := NewMonitor(analyzer)
 
 	go monitor.listenAndServe(*flagAddress)
+
+	if len(flag.Args()) > 0 {
+		programs := loadPrograms(config.Target, flag.Args())
+		analyzer.AddTasks(programs, "", *flagRepeats)
+	}
 
 	select {}
 }
