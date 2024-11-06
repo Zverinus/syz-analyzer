@@ -484,7 +484,7 @@ func (monitor *Monitor) getTerminal() http.Handler {
 		defer ws.Close()
 
 		ch := make(chan string)
-		monitor.analyzer.manager.sharedLogger.addListener(&ch)
+		shlogAdd(&ch)
 
 		for {
 			msg := <-ch

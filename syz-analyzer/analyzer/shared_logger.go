@@ -8,6 +8,8 @@ import (
 	"github.com/google/syzkaller/pkg/log"
 )
 
+var globalLogger *SharedLogger
+
 type SharedLogger struct {
 	sharedReader *os.File
 	sharedWriter *os.File
@@ -51,4 +53,20 @@ func (logger *SharedLogger) writeMessage(str string) {
 
 func (logger *SharedLogger) addListener(ls *chan string) {
 	logger.listeners = append(logger.listeners, ls)
+}
+
+func shlog(str string) {
+	if globalLogger == nil {
+		globalLogger = NewSharedLogger()
+	}
+
+	globalLogger.writeMessage(str)
+}
+
+func shlogAdd(ls *chan string) {
+	if globalLogger == nil {
+		globalLogger = NewSharedLogger()
+	}
+
+	globalLogger.addListener(ls)
 }
