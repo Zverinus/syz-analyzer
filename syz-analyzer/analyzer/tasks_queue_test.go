@@ -7,10 +7,10 @@ import (
 func Tasks(t *testing.T) []*Task {
 	return []*Task{
 		{id: "1", isInfinite: true},
-		{id: "2", isInfinite: false, repeat: 0},
+		{id: "2", isInfinite: false, repeat: 1},
 		{id: "3", isInfinite: true},
-		{id: "4", isInfinite: false, repeat: 1},
-		{id: "5", isInfinite: false, repeat: 2},
+		{id: "4", isInfinite: false, repeat: 2},
+		{id: "5", isInfinite: false, repeat: 3},
 	}
 }
 
