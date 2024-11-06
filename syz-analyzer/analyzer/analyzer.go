@@ -121,15 +121,15 @@ func (analyzer *Analyzer) IsRunning(taskID string) bool {
 }
 
 // DeleteTask erases task from the statistics and stops all of it executions in vms.
-func (analyzer *Analyzer) DeleteTask(taskID string) {
+func (analyzer *Analyzer) DeleteTask(taskID string) error {
 	if analyzer.tasksQueue.contains(taskID) {
 		analyzer.tasksQueue.stop(taskID)
 	}
-	analyzer.statistics.deleteTask(taskID)
+	return analyzer.statistics.deleteTask(taskID)
 }
 
-// GetPools return json file of current manager state.
-func (analyzer *Analyzer) GetPools() ManagerJSON {
+// Pools return json file of current manager state.
+func (analyzer *Analyzer) Pools() ManagerJSON {
 	return analyzer.manager.JSON()
 }
 

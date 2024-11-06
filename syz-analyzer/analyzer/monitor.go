@@ -43,201 +43,22 @@ func (monitor *Monitor) listenAndServe(addr string) error {
 // initHandling registers handles for the monitoring.
 func (monitor *Monitor) initHandling() {
 	http.Handle("/api/stats.json", monitor.Stats())
-	http.Handle("/api/add_task", monitor.addTask())
-	http.Handle("/api/stop_task", monitor.stopTask())
-	http.Handle("/api/run_task", monitor.runTask())
-	http.Handle("/api/stop_tasks", monitor.stopTasks())
-	http.Handle("/api/run_tasks", monitor.runTasks())
-	http.Handle("/api/delete_task", monitor.deleteTask())
-	http.Handle("/api/delete_tasks", monitor.deleteTasks())
-	http.Handle("/api/is_running", monitor.isRunning())
-	http.Handle("/api/get_pools", monitor.getPools())
-	http.Handle("/api/run_pool", monitor.runPool())
-	http.Handle("/api/stop_pool", monitor.stopPool())
-	http.Handle("/api/create_pool", monitor.createPool())
+	http.Handle("/api/add_task", monitor.AddTask())
+	http.Handle("/api/stop_task", monitor.StopTask())
+	http.Handle("/api/run_task", monitor.RunTask())
+	http.Handle("/api/stop_tasks", monitor.StopTasks())
+	http.Handle("/api/run_tasks", monitor.RunTasks())
+	http.Handle("/api/delete_task", monitor.DeleteTask())
+	http.Handle("/api/delete_tasks", monitor.DeleteTasks())
+	http.Handle("/api/is_running", monitor.IsRunning())
+	http.Handle("/api/get_pools", monitor.Pools())
+	http.Handle("/api/run_pool", monitor.RunPool())
+	http.Handle("/api/stop_pool", monitor.StopPool())
+	http.Handle("/api/create_pool", monitor.CreatePool())
 	http.Handle("/api/terminal", monitor.getTerminal())
 
 	http.HandleFunc("/", func(writer http.ResponseWriter, _ *http.Request) {
 		writer.Write([]byte(baseStr))
-	})
-}
-
-func (monitor *Monitor) deleteTask() http.Handler {
-	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-		enableCors(&writer)
-		id := request.FormValue("id")
-		analyzer := monitor.analyzer
-
-		analyzer.DeleteTask(id)
-	})
-}
-
-func (monitor *Monitor) stopTask() http.Handler {
-	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-		enableCors(&writer)
-		id := request.FormValue("id")
-		analyzer := monitor.analyzer
-
-		err := analyzer.StopTask(id)
-		if err != nil {
-			http.Error(writer, err.Error(), 500)
-		}
-	})
-}
-
-func (monitor *Monitor) runTask() http.Handler {
-	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-		enableCors(&writer)
-		id := request.FormValue("id")
-		analyzer := monitor.analyzer
-		err := analyzer.RunTask(id)
-		if err != nil {
-			http.Error(writer, err.Error(), 500)
-		}
-	})
-}
-
-func (monitor *Monitor) stopTasks() http.Handler {
-	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-		enableCors(&writer)
-		var tasks []string
-		err := json.NewDecoder(request.Body).Decode(&tasks)
-		if err != nil {
-			http.Error(writer, err.Error(), http.StatusBadRequest)
-			return
-		}
-		log.Logf(0, "tasks: %+v", tasks)
-		analyzer := monitor.analyzer
-		for _, id := range tasks {
-			analyzer.StopTask(id)
-		}
-	})
-}
-
-func (monitor *Monitor) deleteTasks() http.Handler {
-	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-		enableCors(&writer)
-		var tasks []string
-		err := json.NewDecoder(request.Body).Decode(&tasks)
-		if err != nil {
-			http.Error(writer, err.Error(), http.StatusBadRequest)
-			return
-		}
-		log.Logf(0, "tasks: %+v", tasks)
-		analyzer := monitor.analyzer
-		for _, id := range tasks {
-			analyzer.DeleteTask(id)
-		}
-	})
-}
-
-func (monitor *Monitor) runTasks() http.Handler {
-	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-		enableCors(&writer)
-		var tasks []string
-		err := json.NewDecoder(request.Body).Decode(&tasks)
-		if err != nil {
-			http.Error(writer, err.Error(), http.StatusBadRequest)
-			return
-		}
-		log.Logf(0, "tasks: %+v", tasks)
-		analyzer := monitor.analyzer
-		for _, id := range tasks {
-			analyzer.RunTask(id)
-		}
-	})
-}
-
-func (monitor *Monitor) addTask() http.Handler {
-	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-		enableCors(&writer)
-		request.ParseMultipartForm(10 << 20)
-
-		file, _, err := request.FormFile("reproducer")
-		name := request.FormValue("name")
-		repeat, _ := strconv.Atoi(request.FormValue("repeat"))
-
-		if err != nil {
-			http.Error(writer, err.Error(), 500)
-			return
-		}
-
-		defer file.Close()
-
-		buf := bytes.NewBuffer(nil)
-		if _, err := io.Copy(buf, file); err != nil {
-			http.Error(writer, err.Error(), 500)
-			return
-		}
-		analyzer := monitor.analyzer
-
-		entries := analyzer.target.ParseLog(buf.Bytes())
-		programs := make([]*prog.Prog, 0)
-
-		for _, entry := range entries {
-			programs = append(programs, entry.P)
-		}
-
-		analyzer.AddTasks(programs, name, repeat)
-		writer.Write([]byte(strconv.Itoa(len(programs))))
-	})
-}
-
-func (monitor *Monitor) isRunning() http.Handler {
-	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-		enableCors(&writer)
-		taskID := request.FormValue("id")
-		isRunning := monitor.analyzer.IsRunning(taskID)
-		_, err := fmt.Fprintf(writer, "%t", isRunning)
-		if err != nil {
-			log.Errorf("%v", err)
-		}
-	})
-}
-
-func (monitor *Monitor) getPools() http.Handler {
-	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-		enableCors(&writer)
-		writer.Header().Set("Content-Type", "application/json")
-		data := monitor.analyzer.GetPools()
-
-		response, err := json.MarshalIndent(
-			data,
-			"",
-			"\t",
-		)
-		if err != nil {
-			http.Error(writer, err.Error(), 500)
-			return
-		}
-
-		writer.Write(response)
-	})
-}
-
-func (monitor *Monitor) runPool() http.Handler {
-	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-		enableCors(&writer)
-		poolID, err := strconv.Atoi(request.FormValue("id"))
-		if err != nil {
-			http.Error(writer, "wrond id format. It should be number.", 500)
-			return
-		}
-
-		go monitor.analyzer.RunPool(poolID)
-	})
-}
-
-func (monitor *Monitor) stopPool() http.Handler {
-	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-		enableCors(&writer)
-		poolID, err := strconv.Atoi(request.FormValue("id"))
-		if err != nil {
-			http.Error(writer, "wrond id format. It should be number.", 500)
-			return
-		}
-
-		go monitor.analyzer.StopPool(poolID)
 	})
 }
 
@@ -249,7 +70,7 @@ func (monitor *Monitor) stopPool() http.Handler {
 //	@Produce		json
 //	@Success		200		{object}	main.StatisticsJSON
 //	@Failure		500		{object}	string
-//	@Router			/api/get_pools	[get]
+//	@Router			/api/stats.json		[get]
 func (monitor *Monitor) Stats() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
 		enableCors(&writer)
@@ -270,7 +91,332 @@ func (monitor *Monitor) Stats() http.Handler {
 	})
 }
 
-func (monitor *Monitor) createPool() http.Handler {
+// DeleteTask godoc
+//
+//	@Summary		Delete task
+//	@Description	Delete task from statistics and execution queues
+//	@Tags			tasks
+//	@Param			id		query		string		true	"Task ID"
+//	@Success		200		{object}	string
+//	@Failure		500		{object}	string
+//	@Router			/api/delete_task	[delete]
+func (monitor *Monitor) DeleteTask() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		id := request.FormValue("id")
+		analyzer := monitor.analyzer
+
+		err := analyzer.DeleteTask(id)
+		if err != nil {
+			http.Error(writer, err.Error(), 500)
+			return
+		}
+
+		writer.Write([]byte("ok"))
+	})
+}
+
+// DeleteTasks godoc
+//
+//	@Summary		Delete tasks
+//	@Description	Delete tasks from statistics and execution queues
+//	@Tags			tasks
+//	@Param			tasks	body		[string]	true	"Task ID"
+//	@Success		200		{object}	string
+//	@Failure		500		{object}	string
+//	@Router			/api/delete_tasks	[delete]
+func (monitor *Monitor) DeleteTasks() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		var tasks []string
+		err := json.NewDecoder(request.Body).Decode(&tasks)
+		if err != nil {
+			http.Error(writer, err.Error(), http.StatusBadRequest)
+			return
+		}
+		log.Logf(0, "tasks: %+v", tasks)
+		analyzer := monitor.analyzer
+		for _, id := range tasks {
+			analyzer.DeleteTask(id)
+		}
+
+		writer.Write([]byte("ok"))
+	})
+}
+
+// StopTask godoc
+//
+//	@Summary		Stop task
+//	@Description	Stop task execution and remove it from execution queues
+//	@Tags			tasks
+//	@Param			id		query		string		true	"Task ID"
+//	@Success		200		{object}	string
+//	@Failure		500		{object}	string
+//	@Router			/api/stop_task	[patch]
+func (monitor *Monitor) StopTask() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		id := request.FormValue("id")
+		analyzer := monitor.analyzer
+
+		err := analyzer.StopTask(id)
+		if err != nil {
+			http.Error(writer, err.Error(), 500)
+			return
+		}
+
+		writer.Write([]byte("ok"))
+	})
+}
+
+// StopTasks godoc
+//
+//	@Summary		Stops task
+//	@Description	Stops task execution and remove it from execution queues
+//	@Tags			tasks
+//	@Param			tasks	body		[string]	true	"Task ID"
+//	@Success		200		{object}	string
+//	@Failure		500		{object}	string
+//	@Router			/api/stop_tasks	[patch]
+func (monitor *Monitor) StopTasks() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		var tasks []string
+		err := json.NewDecoder(request.Body).Decode(&tasks)
+		if err != nil {
+			http.Error(writer, err.Error(), http.StatusBadRequest)
+			return
+		}
+		log.Logf(0, "tasks: %+v", tasks)
+		analyzer := monitor.analyzer
+		for _, id := range tasks {
+			analyzer.StopTask(id)
+		}
+
+		writer.Write([]byte("ok"))
+	})
+}
+
+// RunTask godoc
+//
+//	@Summary		Run task
+//	@Description	Run task from statistics
+//	@Tags			tasks
+//	@Param			id		query		string		true	"Task ID"
+//	@Success		200		{object}	string
+//	@Failure		500		{object}	string
+//	@Router			/api/run_task	[patch]
+func (monitor *Monitor) RunTask() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		id := request.FormValue("id")
+		analyzer := monitor.analyzer
+
+		err := analyzer.RunTask(id)
+		if err != nil {
+			http.Error(writer, err.Error(), 500)
+			return
+		}
+
+		writer.Write([]byte("ok"))
+	})
+}
+
+// RunTasks godoc
+//
+//	@Summary		Run tasks
+//	@Description	Run tasks from statistics
+//	@Tags			tasks
+//	@Param			tasks	body		[string]	true	"Task's IDs"
+//	@Success		200		{object}	string
+//	@Failure		500		{object}	string
+//	@Router			/api/run_tasks	[patch]
+func (monitor *Monitor) RunTasks() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		var tasks []string
+		err := json.NewDecoder(request.Body).Decode(&tasks)
+		if err != nil {
+			http.Error(writer, err.Error(), http.StatusBadRequest)
+			return
+		}
+		log.Logf(0, "tasks: %+v", tasks)
+		analyzer := monitor.analyzer
+		for _, id := range tasks {
+			analyzer.RunTask(id)
+		}
+
+		writer.Write([]byte("ok"))
+	})
+}
+
+// AddTask godoc
+//
+//	@Summary		Add task
+//	@Description	Add a new task to all virtual machines
+//	@Tags			tasks
+//	@Param			reproducer	formData	file	true	"Reproducer file"
+//	@Param			name		formData	string	true	"Task name"
+//	@Param			repeat		formData	integer	true	"Determines how many times the task should be executed"
+//	@Success		200		{object}	integer
+//	@Failure		500		{object}	string
+//	@Router			/api/add_task	[post]
+func (monitor *Monitor) AddTask() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		request.ParseMultipartForm(10 << 20)
+
+		file, _, err := request.FormFile("reproducer")
+
+		if err != nil {
+			http.Error(writer, err.Error(), 500)
+			return
+		}
+
+		defer file.Close()
+
+		name := request.FormValue("name")
+		repeat, err := strconv.Atoi(request.FormValue("repeat"))
+
+		if err != nil {
+			http.Error(writer, err.Error(), 500)
+			return
+		}
+
+		buf := bytes.NewBuffer(nil)
+		if _, err := io.Copy(buf, file); err != nil {
+			http.Error(writer, err.Error(), 500)
+			return
+		}
+		analyzer := monitor.analyzer
+
+		entries := analyzer.target.ParseLog(buf.Bytes())
+		programs := make([]*prog.Prog, 0)
+
+		for _, entry := range entries {
+			programs = append(programs, entry.P)
+		}
+
+		analyzer.AddTasks(programs, name, repeat)
+		writer.Write([]byte(strconv.Itoa(len(programs))))
+	})
+}
+
+// IsRunning godoc
+//
+//	@Summary		Is task running
+//	@Description	Check whether the task is running on virtual machines
+//	@Tags			tasks
+//	@Param			id		query		string		true	"Task ID"
+//	@Success		200		{object}	boolean
+//	@Router			/api/is_running	[get]
+func (monitor *Monitor) IsRunning() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		taskID := request.FormValue("id")
+		isRunning := monitor.analyzer.IsRunning(taskID)
+
+		_, err := fmt.Fprintf(writer, "%t", isRunning)
+		if err != nil {
+			log.Errorf("%v", err)
+		}
+	})
+}
+
+// Pools godoc
+//
+//	@Summary		Pools information
+//	@Description	get current pools information
+//	@Tags			pools
+//	@Produce		json
+//	@Success		200		{object}	main.ManagerJSON
+//	@Failure		500		{object}	string
+//	@Router			/api/get_pools	[get]
+func (monitor *Monitor) Pools() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		writer.Header().Set("Content-Type", "application/json")
+		data := monitor.analyzer.Pools()
+
+		response, err := json.MarshalIndent(
+			data,
+			"",
+			"\t",
+		)
+		if err != nil {
+			http.Error(writer, err.Error(), 500)
+			return
+		}
+
+		writer.Write(response)
+	})
+}
+
+// RunPool godoc
+//
+//	@Summary		Run pool
+//	@Description	Run existing pool
+//	@Tags			pools
+//	@Param			id		query		integer		true	"Pool ID"
+//	@Success		200		{object}	string
+//	@Failure		500		{object}	string
+//	@Router			/api/run_pool	[patch]
+func (monitor *Monitor) RunPool() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		poolID, err := strconv.Atoi(request.FormValue("id"))
+		if err != nil {
+			http.Error(writer, "Wrong id format. Number should be provided.", 500)
+			return
+		}
+
+		monitor.analyzer.RunPool(poolID)
+
+		writer.Write([]byte("ok"))
+	})
+}
+
+// StopPool godoc
+//
+//	@Summary		Stop pool
+//	@Description	Stop existing pool
+//	@Tags			pools
+//	@Param			id		query		integer		true	"Pool ID"
+//	@Success		200		{object}	string
+//	@Failure		500		{object}	string
+//	@Router			/api/stop_pool	[patch]
+func (monitor *Monitor) StopPool() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		poolID, err := strconv.Atoi(request.FormValue("id"))
+		if err != nil {
+			http.Error(writer, "Wrong id format. Number should be provided.", 500)
+			return
+		}
+
+		monitor.analyzer.StopPool(poolID)
+
+		writer.Write([]byte("ok"))
+	})
+}
+
+// CreatePool godoc
+//
+//	@Summary		Create pool
+//	@Description	Create a new pool
+//	@Tags			pools
+//	@Param			name				query		string	true	"Pool's name"
+//	@Param			link				query		string	true	"Kernel repository link"
+//	@Param			commit				query		string	true	"Commit hashcode"
+//	@Param			procs				query		integer	true	"Number of proccesses"
+//	@Param			count				query		integer	true	"Number of virtual machines"
+//	@Param			cpu					query		integer	true	"Number of cpus per machine"
+//	@Param			memory				query		integer	true	"Size of memory per machine"
+//	@Param			kernelConfig		formData	file	true	"Kernel config file"
+//	@Success		200		{object}	string
+//	@Failure		500		{object}	string
+//	@Router			/api/stop_pool	[post]
+func (monitor *Monitor) CreatePool() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		enableCors(&writer)
 
@@ -312,7 +458,10 @@ func (monitor *Monitor) createPool() http.Handler {
 		err = monitor.analyzer.CreatePool(newPoolInfo)
 		if err != nil {
 			http.Error(writer, err.Error(), 500)
+			return
 		}
+
+		writer.Write([]byte("ok"))
 	})
 }
 

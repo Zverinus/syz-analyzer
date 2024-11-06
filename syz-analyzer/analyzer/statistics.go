@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
@@ -147,17 +148,18 @@ func (stats *Statistics) setRunning(id string, isRunning bool) {
 }
 
 // deleteTask delete task by id from the statistics.
-func (stats *Statistics) deleteTask(taskID string) {
+func (stats *Statistics) deleteTask(taskID string) error {
 	stats.mu.Lock()
 	defer stats.mu.Unlock()
 	if stats.results[taskID] == nil {
-		return
+		return errors.New("Wrong task id. This task doesn't exist.")
 	}
 	stats.setRunning(taskID, false)
 	stats.totalRuns -= stats.results[taskID].totalRuns
 	stats.successfulRuns -= stats.results[taskID].successfulRuns
 	stats.errorRuns -= stats.results[taskID].errorRuns
 	delete(stats.results, taskID)
+	return nil
 }
 
 // createTask add new task by id to the statistics.
