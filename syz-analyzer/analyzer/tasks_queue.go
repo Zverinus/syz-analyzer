@@ -61,6 +61,13 @@ func (tq *TasksQueue) pushAll(task *Task) {
 }
 
 func (tq *TasksQueue) getAllTasks(vmID int) []*Task {
+	if tq.queue[vmID] == nil {
+		tq.queue[vmID] = &VMInfo{
+			tasks:     make([]*Task, 0),
+			isWaiting: false,
+		}
+	}
+
 	return tq.queue[vmID].tasks
 }
 

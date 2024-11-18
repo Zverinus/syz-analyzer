@@ -484,7 +484,7 @@ func (monitor *Monitor) getTerminal() http.Handler {
 		defer ws.Close()
 
 		ch := make(chan string)
-		shlogAdd(&ch)
+		go shlogAdd(&ch)
 
 		for {
 			msg := <-ch
