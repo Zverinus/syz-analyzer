@@ -10,6 +10,7 @@ import (
 
 	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/prog"
+	"github.com/google/syzkaller/syz-analyzer/shlogger"
 	"github.com/gorilla/websocket"
 )
 
@@ -484,7 +485,7 @@ func (monitor *Monitor) getTerminal() http.Handler {
 		defer ws.Close()
 
 		ch := make(chan string)
-		go shlogAdd(&ch)
+		go shlogger.Add(&ch)
 
 		for {
 			msg := <-ch

@@ -14,6 +14,7 @@ import (
 	"github.com/google/syzkaller/pkg/mgrconfig"
 	"github.com/google/syzkaller/pkg/report"
 	"github.com/google/syzkaller/prog"
+	"github.com/google/syzkaller/syz-analyzer/shlogger"
 	"github.com/google/syzkaller/vm"
 )
 
@@ -127,7 +128,7 @@ func (manager *Manager) createInstancesFromPool(pool *PoolInfo) {
 func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 	for {
 		log.Logf(0, "Start vm: %d %d", poolID, vmID)
-		shlog(fmt.Sprintf("Start vm: %d %d", poolID, vmID))
+		shlogger.Log(fmt.Sprintf("Start vm: %d %d", poolID, vmID))
 
 		instance, err := pool.pool.Create(vmID)
 		if err != nil {
@@ -152,7 +153,7 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 		command := fmt.Sprintf("%s -os=%s -arch=%s -addr=%s -pool=%d -vm=%d", runnerBin, pool.config.TargetOS, pool.config.TargetArch, port, poolID, vmID)
 		outc, errc, err := instance.Run(pool.config.Timeouts.VMRunningTime, pool.vmStopChan, command)
 		if err != nil {
-			shlog(fmt.Sprintf("vm %d execution: %v", vmKey(poolID, vmID), err))
+			shlogger.Log(fmt.Sprintf("vm %d execution: %v", vmKey(poolID, vmID), err))
 			log.Fatalf("%v", err)
 		}
 
@@ -162,10 +163,10 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 		if rep != nil {
 			tasks := manager.analyzer.tasksQueue.getAllTasks(vmKey(poolID, vmID))
 			for id, task := range tasks {
-				shlog(fmt.Sprintf("task %d: %+v", id, task))
+				shlogger.Log(fmt.Sprintf("task %d: %+v", id, task))
 				log.Logf(0, "task %d: %+v", id, task)
 			}
-			shlog(fmt.Sprintf("vm %d crash report: %s", vmKey(poolID, vmID), rep.String()))
+			shlogger.Log(fmt.Sprintf("vm %d crash report: %s", vmKey(poolID, vmID), rep.String()))
 			log.Logf(0, "vm %d crash report: %s\n", vmKey(poolID, vmID), rep.String())
 
 		}
@@ -179,7 +180,7 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 			go manager.analyzer.findCrashProgram(poolID, vmID, rep.Title)
 		}
 
-		shlog(fmt.Sprintf("reboot the VM in pool %d", poolID))
+		shlogger.Log(fmt.Sprintf("reboot the VM in pool %d", poolID))
 		log.Logf(0, "reboot the VM in pool %d", poolID)
 
 		instance.Close()
@@ -226,13 +227,13 @@ func (manager *Manager) JSON() ManagerJSON {
 func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
-		shlog(fmt.Sprintf("Error getting stdout pipe: " + err.Error()))
+		shlogger.Log(fmt.Sprintf("Error getting stdout pipe: " + err.Error()))
 		return errors.New("Error getting stdout pipe: " + err.Error())
 	}
 
 	stderr, err := cmd.StderrPipe()
 	if err != nil {
-		shlog(fmt.Sprintf("Error getting stderr pipe: " + err.Error()))
+		shlogger.Log(fmt.Sprintf("Error getting stderr pipe: " + err.Error()))
 		return errors.New("Error getting stderr pipe: " + err.Error())
 	}
 
@@ -243,7 +244,7 @@ func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
 		scanner := bufio.NewScanner(stdout)
 		for scanner.Scan() {
 			log.Logf(0, "[stdout] %s", scanner.Text())
-			shlog("[stdout] " + scanner.Text())
+			shlogger.Log("[stdout] " + scanner.Text())
 		}
 		close(stdoutDone)
 	}()
@@ -252,22 +253,22 @@ func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
 		scanner := bufio.NewScanner(stderr)
 		for scanner.Scan() {
 			log.Logf(0, "[stderr] %s", scanner.Text())
-			shlog("[stderr] " + scanner.Text())
+			shlogger.Log("[stderr] " + scanner.Text())
 		}
 		close(stderrDone)
 	}()
 
 	log.Logf(0, "Run command: %s", cmd.String())
-	shlog(fmt.Sprintf("Run command: %s", cmd.String()))
+	shlogger.Log(fmt.Sprintf("Run command: %s", cmd.String()))
 	if err := cmd.Run(); err != nil {
-		shlog(fmt.Sprintf("Command run with error: " + err.Error()))
+		shlogger.Log(fmt.Sprintf("Command run with error: " + err.Error()))
 		return errors.New("Command run with error: " + err.Error())
 	}
 
 	<-stdoutDone
 	<-stderrDone
 
-	shlog(fmt.Sprintf("Finish command: %s", cmd.String()))
+	shlogger.Log(fmt.Sprintf("Finish command: %s", cmd.String()))
 	log.Logf(0, "Finish command: %s", cmd.String())
 
 	return err
@@ -281,7 +282,7 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 		manager.loadedKernels[link] = folder
 		cmd := exec.Command("git", "clone", link, folder)
 		log.Logf(0, cmd.String())
-		shlog(cmd.String())
+		shlogger.Log(cmd.String())
 		cmd.Dir = manager.workingDir
 		err := manager.runAndMonitor(cmd)
 		if err != nil {
@@ -292,7 +293,7 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 	cmd := exec.Command("git", "checkout", commit)
 	dir := manager.workingDir + "/" + folder
 	log.Logf(0, dir)
-	shlog(dir)
+	shlogger.Log(dir)
 	cmd.Dir = dir
 	err := manager.runAndMonitor(cmd)
 	if err != nil {
@@ -311,7 +312,7 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 	kernel := dir + "/" + outputDirectory
 
 	log.Logf(0, "Kernel link: %s", kernel)
-	shlog(fmt.Sprintf("Kernel link: %s", kernel))
+	shlogger.Log(fmt.Sprintf("Kernel link: %s", kernel))
 	cmd = exec.Command("make", "O="+outputDirectory, "defconfig")
 	cmd.Dir = dir
 	err = manager.runAndMonitor(cmd)

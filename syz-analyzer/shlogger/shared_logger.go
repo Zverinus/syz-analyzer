@@ -1,4 +1,4 @@
-package main
+package shlogger
 
 import (
 	"bufio"
@@ -18,7 +18,7 @@ type SharedLogger struct {
 	msgBufferSize int
 }
 
-func NewSharedLogger() *SharedLogger {
+func newSharedLogger() *SharedLogger {
 	sharedReader, sharedWriter, err := os.Pipe()
 	if err != nil {
 		log.Fatalf("failed to open os pipe")
@@ -81,25 +81,25 @@ func (logger *SharedLogger) addMsg(str string) {
 	logger.fitMsgBuffer()
 }
 
-func shlog(str string) {
+func Log(str string) {
 	if globalLogger == nil {
-		globalLogger = NewSharedLogger()
+		globalLogger = newSharedLogger()
 	}
 
 	globalLogger.writeMessage(str)
 }
 
-func shlogAdd(ls *chan string) {
+func Add(ls *chan string) {
 	if globalLogger == nil {
-		globalLogger = NewSharedLogger()
+		globalLogger = newSharedLogger()
 	}
 
 	globalLogger.addListener(ls)
 }
 
-func shlogSetBufSz(sz int) {
+func SetBufSz(sz int) {
 	if globalLogger == nil {
-		globalLogger = NewSharedLogger()
+		globalLogger = newSharedLogger()
 	}
 
 	globalLogger.setMsgBufferSize(sz)

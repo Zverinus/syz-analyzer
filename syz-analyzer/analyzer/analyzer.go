@@ -10,6 +10,7 @@ import (
 	"github.com/google/syzkaller/prog"
 	_ "github.com/google/syzkaller/sys"
 	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
+	"github.com/google/syzkaller/syz-analyzer/shlogger"
 )
 
 type Analyzer struct {
@@ -148,7 +149,7 @@ func (analyzer *Analyzer) CreatePool(newPoolInfo *AddPoolInfo) error {
 	manager := analyzer.manager
 	err := manager.createPool(newPoolInfo)
 	if err != nil {
-		shlog(fmt.Sprintf("%v", err))
+		shlogger.Log(fmt.Sprintf("%v", err))
 		log.Logf(0, "%v", err)
 		return err
 	}
@@ -208,7 +209,7 @@ func (analyzer *Analyzer) Mutate(program *prog.Prog) {
 func (analyzer *Analyzer) findCrashProgram(poolID, vmID int, error string) {
 	manager := analyzer.manager
 	pool := manager.pools[poolID]
-	shlog(fmt.Sprintf("Start finding crash program in pool %d vm %d", poolID, vmID))
+	shlogger.Log(fmt.Sprintf("Start finding crash program in pool %d vm %d", poolID, vmID))
 	log.Logf(0, "Start finding crash program in pool %d vm %d", poolID, vmID)
 
 	analyzer.tasksQueueMu.Lock()
@@ -230,7 +231,7 @@ func (analyzer *Analyzer) findCrashProgram(poolID, vmID int, error string) {
 			rep := <-pool.crashChan
 			if rep != nil && rep.Title == error {
 				log.Logf(0, "Crash %s in pool: %d vm: %d has been found in task %s", error, poolID, vmID, task.id)
-				shlog(fmt.Sprintf("Crash %s in pool: %d vm: %d has been found in task %s", error, poolID, vmID, task.id))
+				shlogger.Log(fmt.Sprintf("Crash %s in pool: %d vm: %d has been found in task %s", error, poolID, vmID, task.id))
 				analyzer.AddProgramResult(&syz_analyzer.ProgramArgs{
 					Pool:   poolID,
 					VM:     vmID,
@@ -259,6 +260,6 @@ func (analyzer *Analyzer) findCrashProgram(poolID, vmID int, error string) {
 	analyzer.tasksQueueMu.Unlock()
 	pool.isWaitingCrashes = false
 
-	shlog(fmt.Sprintf("Finish finding crash program in pool %d vm %d", poolID, vmID))
+	shlogger.Log(fmt.Sprintf("Finish finding crash program in pool %d vm %d", poolID, vmID))
 	log.Logf(0, "Finish finding crash program in pool %d vm %d", poolID, vmID)
 }
