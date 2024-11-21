@@ -15,6 +15,7 @@ import (
 	"github.com/google/syzkaller/pkg/report"
 	"github.com/google/syzkaller/prog"
 	"github.com/google/syzkaller/syz-analyzer/shlogger"
+	"github.com/google/syzkaller/syz-analyzer/classfier"
 	"github.com/google/syzkaller/vm"
 )
 
@@ -176,7 +177,7 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 			pool.crashChan <- rep
 		}
 
-		if !pool.isWaitingCrashes && rep != nil {
+		if !pool.isWaitingCrashes && rep != nil && !classfier.IsTrashError(rep.Title) {
 			go manager.analyzer.findCrashProgram(poolID, vmID, rep.Title)
 		}
 

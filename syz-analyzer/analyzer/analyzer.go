@@ -123,6 +123,8 @@ func (analyzer *Analyzer) IsRunning(taskID string) bool {
 
 // DeleteTask erases task from the statistics and stops all of it executions in vms.
 func (analyzer *Analyzer) DeleteTask(taskID string) error {
+	analyzer.statistics.mu.Lock()
+	defer analyzer.statistics.mu.Unlock()
 	if analyzer.tasksQueue.contains(taskID) {
 		analyzer.tasksQueue.stop(taskID)
 	}
@@ -240,7 +242,7 @@ func (analyzer *Analyzer) findCrashProgram(poolID, vmID int, error string) {
 					Report: rep.Report,
 				})
 				cnt++
-				if cnt > 10 {
+				if cnt >= 20 {
 					prevTasksQueue = analyzer.tasksQueue.removeIndex(prevTasksQueue, len(prevTasksQueue)-index-1)
 					task.isInfinite = true
 					task.repeat = -1
