@@ -85,6 +85,10 @@ func main() {
 	}
 	analyzer.server = server
 
+	// Delete directory for custom kernels and create a new one
+	os.RemoveAll("./kernels/")
+	os.MkdirAll("./kernels/", os.ModePerm)
+
 	analyzer.manager = NewManager(analyzer, config.Target, "", analyzer.server.port, executorBin, runnerBin)
 
 	analyzer.initialiseStatistics(*flagData, *flagUpdateData)

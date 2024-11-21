@@ -14,8 +14,8 @@ import (
 	"github.com/google/syzkaller/pkg/mgrconfig"
 	"github.com/google/syzkaller/pkg/report"
 	"github.com/google/syzkaller/prog"
-	"github.com/google/syzkaller/syz-analyzer/shlogger"
 	"github.com/google/syzkaller/syz-analyzer/classfier"
+	"github.com/google/syzkaller/syz-analyzer/shlogger"
 	"github.com/google/syzkaller/vm"
 )
 
@@ -67,6 +67,7 @@ func NewManager(
 		if err != nil {
 			log.Fatalf("%v", err)
 		}
+		workingDir += "/kernels"
 	}
 	return &Manager{
 		analyzer:      analyzer,

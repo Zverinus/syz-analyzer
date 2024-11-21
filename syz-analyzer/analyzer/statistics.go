@@ -216,6 +216,10 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 		isTrash := classfier.IsTrashError(output)
 
 		if isTrash {
+			if stats.results[programId].trashErrors == nil {
+				stats.results[programId].trashErrors = make(map[string]*ErrorInfo)
+			}
+
 			if stats.results[programId].trashErrors[errorId] == nil {
 				stats.results[programId].trashErrors[errorId] = NewErrorInfo(output)
 			}
@@ -231,6 +235,10 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 			stats.results[programId].trashErrors[errorId].pools[result.Pool]++
 			stats.results[programId].trashErrors[errorId].count++
 		} else {
+			if stats.results[programId].errors == nil {
+				stats.results[programId].errors = make(map[string]*ErrorInfo)
+			}
+
 			if stats.results[programId].errors[errorId] == nil {
 				stats.results[programId].errors[errorId] = NewErrorInfo(output)
 			}

@@ -1,16 +1,18 @@
 package classfier
 
+import "strings"
+
 var (
-	trashErrors = []string {
+	trashErrors = []string{
 		"lost connection to test machine",
 		"loop exited with status 11",
 		"no output from test machine",
 	}
 )
 
-func contains[T comparable](s []T, e T) bool {
+func contains(s []string, e string) bool {
 	for _, v := range s {
-		if v == e {
+		if strings.Contains(v, e) {
 			return true
 		}
 	}
