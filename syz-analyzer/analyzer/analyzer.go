@@ -123,8 +123,6 @@ func (analyzer *Analyzer) IsRunning(taskID string) bool {
 
 // DeleteTask erases task from the statistics and stops all of it executions in vms.
 func (analyzer *Analyzer) DeleteTask(taskID string) error {
-	analyzer.statistics.mu.Lock()
-	defer analyzer.statistics.mu.Unlock()
 	if analyzer.tasksQueue.contains(taskID) {
 		analyzer.tasksQueue.stop(taskID)
 	}
