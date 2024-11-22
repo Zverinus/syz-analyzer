@@ -127,6 +127,7 @@ func (stats *Statistics) LoadData(jsonFile string) {
 
 	stats.totalRuns += jsonStats.TotalRuns
 	stats.successfulRuns += jsonStats.SuccessfulRuns
+	stats.trashRuns += jsonStats.TrashRuns
 	stats.errorRuns += jsonStats.ErrorRuns
 	for programId, result := range jsonStats.Results {
 		if stats.results[programId] == nil {
@@ -182,6 +183,7 @@ func (stats *Statistics) deleteTask(taskID string) error {
 	stats.totalRuns -= stats.results[taskID].totalRuns
 	stats.successfulRuns -= stats.results[taskID].successfulRuns
 	stats.errorRuns -= stats.results[taskID].errorRuns
+	stats.trashRuns -= stats.results[taskID].trashRuns
 	delete(stats.results, taskID)
 	return nil
 }
@@ -191,6 +193,7 @@ func (stats *Statistics) createTask(programId string, program *prog.Prog, name s
 	if stats.results[programId] == nil {
 		stats.results[programId] = NewResult(program, name)
 	}
+	stats.setRunning(programId, true)
 }
 
 // addResult processes the result of program execution.
@@ -200,13 +203,14 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 
 	stats.totalRuns++
 
-	program := (*stats.programs)[result.TaskID]
 	programId := result.TaskID
 	if stats.results[programId] == nil {
+		program := (*stats.programs)[result.TaskID]
+		if program == nil {
+			return
+		}
 		stats.results[programId] = NewResult(program, "")
 	}
-
-	stats.setRunning(programId, true)
 
 	stats.results[programId].totalRuns++
 
