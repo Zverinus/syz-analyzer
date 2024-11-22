@@ -44,6 +44,7 @@ func (monitor *Monitor) listenAndServe(addr string) error {
 // initHandling registers handles for the monitoring.
 func (monitor *Monitor) initHandling() {
 	http.Handle("/api/stats.json", monitor.Stats())
+	http.Handle("/api/get_task", monitor.GetTask())
 	http.Handle("/api/add_task", monitor.AddTask())
 	http.Handle("/api/stop_task", monitor.StopTask())
 	http.Handle("/api/run_task", monitor.RunTask())
@@ -195,6 +196,41 @@ func (monitor *Monitor) StopTasks() http.Handler {
 		}
 
 		writer.Write([]byte("ok"))
+	})
+}
+
+// GetTask godoc
+//
+//	@Summary		Get task
+//	@Description	Get task from statistics by id
+//	@Tags			tasks
+//	@Param			id		query		string		true	"Task ID"
+//	@Success		200		{object}	main.ResultJSON
+//	@Failure		500		{object}	string
+//	@Router			/api/get_task	[get]
+func (monitor *Monitor) GetTask() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		enableCors(&writer)
+		id := request.FormValue("id")
+		analyzer := monitor.analyzer
+
+		data, err := analyzer.GetTask(id)
+		if err != nil {
+			http.Error(writer, err.Error(), 500)
+			return
+		}
+
+		response, err := json.MarshalIndent(
+			data,
+			"",
+			"\t",
+		)
+		if err != nil {
+			http.Error(writer, err.Error(), 500)
+			return
+		}
+
+		writer.Write(response)
 	})
 }
 

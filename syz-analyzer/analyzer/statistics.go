@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"sync"
 	"time"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/google/syzkaller/prog"
 	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
 	"github.com/google/syzkaller/syz-analyzer/classfier"
+	"github.com/google/syzkaller/syz-analyzer/shlogger"
 )
 
 // Statistics realises logic of obtaining and storing data from executions.
@@ -218,6 +220,7 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 		output := string(result.Error[:])
 		errorId := Hash(output)
 		isTrash := classfier.IsTrashError(output)
+		shlogger.Log("ERROR! " + output + " IsTrash: " + strconv.FormatBool(isTrash))
 
 		if isTrash {
 			if stats.results[programId].trashErrors == nil {
@@ -330,35 +333,44 @@ func (stats *Statistics) JSON() StatisticsJSON {
 	}
 
 	for programId, result := range stats.results {
-		data.Results[programId] = &ResultJSON{
-			Program:        result.program,
-			Name:           result.name,
-			DateAdded:      result.dateAdded,
-			TotalRuns:      result.totalRuns,
-			SuccessfulRuns: result.successfulRuns,
-			ErrorRuns:      result.errorRuns,
-			Errors:         make(map[string]*ErrorInfoJSON),
-			TrashRuns:      result.trashRuns,
-			TrashErrors:    make(map[string]*ErrorInfoJSON),
-			IsRunning:      result.isRunning,
-		}
-		for errorId, info := range result.errors {
-			data.Results[programId].Errors[errorId] = &ErrorInfoJSON{
-				Error:   info.error,
-				Reports: info.reports,
-				Pools:   info.pools,
-				Count:   info.count,
-			}
-		}
-		for errorId, info := range result.trashErrors {
-			data.Results[programId].TrashErrors[errorId] = &ErrorInfoJSON{
-				Error:   info.error,
-				Reports: info.reports,
-				Pools:   info.pools,
-				Count:   info.count,
-			}
-		}
+		json := result.JSON()
+		data.Results[programId] = &json
 	}
 
 	return data
+}
+
+// JSON renders the ResultJSON object.
+func (result *Result) JSON() ResultJSON {
+	res := ResultJSON{
+		Program:        result.program,
+		Name:           result.name,
+		DateAdded:      result.dateAdded,
+		TotalRuns:      result.totalRuns,
+		SuccessfulRuns: result.successfulRuns,
+		ErrorRuns:      result.errorRuns,
+		Errors:         make(map[string]*ErrorInfoJSON),
+		TrashRuns:      result.trashRuns,
+		TrashErrors:    make(map[string]*ErrorInfoJSON),
+		IsRunning:      result.isRunning,
+	}
+
+	for errorId, info := range result.errors {
+		res.Errors[errorId] = &ErrorInfoJSON{
+			Error:   info.error,
+			Reports: info.reports,
+			Pools:   info.pools,
+			Count:   info.count,
+		}
+	}
+	for errorId, info := range result.trashErrors {
+		res.TrashErrors[errorId] = &ErrorInfoJSON{
+			Error:   info.error,
+			Reports: info.reports,
+			Pools:   info.pools,
+			Count:   info.count,
+		}
+	}
+
+	return res
 }

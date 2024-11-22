@@ -81,6 +81,14 @@ func (analyzer *Analyzer) StopTask(taskID string) error {
 	return analyzer.tasksQueue.stop(taskID)
 }
 
+func (analyzer *Analyzer) GetTask(taskID string) (*ResultJSON, error) {
+	if analyzer.statistics.results[taskID] == nil {
+		return nil, errors.New("this task doesn't exist")
+	}
+	data := analyzer.statistics.results[taskID].JSON()
+	return &data, nil
+}
+
 // RunTask runs existing task in statistics data.
 func (analyzer *Analyzer) RunTask(taskID string) error {
 	analyzer.tasksQueueMu.Lock()
