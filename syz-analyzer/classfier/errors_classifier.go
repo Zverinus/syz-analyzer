@@ -12,7 +12,7 @@ var (
 
 func contains(s []string, e string) bool {
 	for _, v := range s {
-		if strings.Contains(v, e) {
+		if strings.Contains(e, v) {
 			return true
 		}
 	}

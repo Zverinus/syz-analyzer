@@ -220,7 +220,7 @@ func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
 		output := string(result.Error[:])
 		errorId := Hash(output)
 		isTrash := classfier.IsTrashError(output)
-		shlogger.Log("ERROR! " + output + " IsTrash: " + strconv.FormatBool(isTrash))
+		shlogger.Log("ERROR! " + output + " IsTrash: " + strconv.FormatBool(isTrash) + " string length: " + strconv.Itoa(len(output)))
 
 		if isTrash {
 			if stats.results[programId].trashErrors == nil {
