@@ -120,8 +120,8 @@ func (manager *Manager) createInstancesFromPool(pool *PoolInfo) {
 	pool.isRunnig = true
 	manager.pools[poolID] = pool
 
-	vmsCount := pool.pool.Count()
-	for vmID := 0; vmID < vmsCount; vmID++ {
+	vmCount := pool.pool.Count()
+	for vmID := 0; vmID < vmCount; vmID++ {
 		go manager.createInstance(pool, poolID, vmID)
 	}
 }

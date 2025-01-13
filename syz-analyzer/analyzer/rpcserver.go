@@ -34,14 +34,15 @@ func (server *RPCServer) NextProgram(args *syz_analyzer.ProgramArgs, res *syz_an
 	log.Logf(0, "Get Result Next program from %d", vmKey(args.Pool, args.VM))
 	server.analyzer.AddProgramResult(args)
 
-	nextProgramID, nextProgram, err := server.analyzer.NextProgram(vmKey(args.Pool, args.VM))
+	nextProgramID, experimentID, nextProgram, err := server.analyzer.NextProgram(vmKey(args.Pool, args.VM))
 
 	if err != nil {
 		return err
 	}
 
 	log.Logf(0, "Next program %s for %d", nextProgramID, vmKey(args.Pool, args.VM))
-	res.ID = nextProgramID
+	res.TaskID = nextProgramID
+	res.ExperimentID = experimentID
 	res.Prog = nextProgram
 
 	return nil

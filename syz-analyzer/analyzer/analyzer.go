@@ -13,10 +13,20 @@ import (
 	"github.com/google/syzkaller/syz-analyzer/shlogger"
 )
 
+type Program struct {
+	name string
+	prog *prog.Prog
+}
+
+type ProgramJSON struct {
+	Name string `json:"name"`
+	Prog string `json:"prog"`
+}
+
 type Analyzer struct {
 	server       *RPCServer
 	manager      *Manager
-	programs     map[string]*prog.Prog
+	programs_old map[string]*prog.Prog
 	target       *prog.Target
 	addr         string
 	runnerBin    string
@@ -24,6 +34,9 @@ type Analyzer struct {
 	statistics   *Statistics
 	tasksQueue   *TasksQueue
 	tasksQueueMu sync.Mutex
+
+	programs    map[string]*Program
+	experiments map[string]*Experiment
 }
 
 // initialiseStatistics creates Statistics object.
@@ -43,34 +56,35 @@ func (analyzer *Analyzer) initialiseInstances(pools map[int]*PoolInfo) {
 func (analyzer *Analyzer) AddTasks(programs []*prog.Prog, name string, repeat int) {
 	for _, program := range programs {
 		programID := ProgramHash(program)
-		analyzer.programs[programID] = program
+		analyzer.programs_old[programID] = program
 	}
 
-	for poolID, pool := range analyzer.manager.pools {
-		count := pool.pool.Count()
-		for vmID := 0; vmID < count; vmID++ {
-			analyzer.AddTasksByID(vmKey(poolID, vmID), programs, name, repeat)
-		}
-	}
+	// TEMPORARY
+	// for poolID, pool := range analyzer.manager.pools {
+	// 	count := pool.pool.Count()
+	// 	for vmID := 0; vmID < count; vmID++ {
+	// 		analyzer.AddTasksByID(vmKey(poolID, vmID), programs, name, repeat)
+	// 	}
+	// }
 }
 
 // AddTasksByID adds list of programs to the certain virtual machine.
 func (analyzer *Analyzer) AddTasksByID(vmID int, programs []*prog.Prog, name string, repeat int) {
-	analyzer.tasksQueueMu.Lock()
-	defer analyzer.tasksQueueMu.Unlock()
+	// analyzer.tasksQueueMu.Lock()
+	// defer analyzer.tasksQueueMu.Unlock()
 
-	for _, program := range programs {
-		hash := ProgramHash(program)
-		analyzer.statistics.createTask(hash, program, name)
-		if !analyzer.tasksQueue.contains(hash) {
-			analyzer.tasksQueue.push(vmID, &Task{
-				program:    program,
-				id:         hash,
-				isInfinite: repeat == InfinityFlag,
-				repeat:     repeat,
-			})
-		}
-	}
+	// for _, program := range programs {
+	// 	hash := ProgramHash(program)
+	// 	analyzer.statistics.createTask(hash, program, name)
+	// 	if !analyzer.tasksQueue.contains(hash) {
+	// 		analyzer.tasksQueue.push(vmID, &Task{
+	// 			program:    program,
+	// 			id:         hash,
+	// 			isInfinite: repeat == InfinityFlag,
+	// 			repeat:     repeat,
+	// 		})
+	// 	}
+	// }
 }
 
 // StopTask stops existing task in statistics data.
@@ -91,29 +105,29 @@ func (analyzer *Analyzer) GetTask(taskID string) (*ResultJSON, error) {
 
 // RunTask runs existing task in statistics data.
 func (analyzer *Analyzer) RunTask(taskID string) error {
-	analyzer.tasksQueueMu.Lock()
-	defer analyzer.tasksQueueMu.Unlock()
-	data, ok := analyzer.statistics.results[taskID]
-	if !ok {
-		return errors.New("there is no such task")
-	}
+	// analyzer.tasksQueueMu.Lock()
+	// defer analyzer.tasksQueueMu.Unlock()
+	// data, ok := analyzer.statistics.results[taskID]
+	// if !ok {
+	// 	return errors.New("there is no such task")
+	// }
 
-	entry := analyzer.target.ParseLog([]byte(data.program))
-	// We should parse only one program
-	if len(entry) != 1 {
-		return errors.New("wrong program format")
-	}
+	// entry := analyzer.target.ParseLog([]byte(data.program))
+	// // We should parse only one program
+	// if len(entry) != 1 {
+	// 	return errors.New("wrong program format")
+	// }
 
-	analyzer.statistics.setRunning(taskID, true)
+	// analyzer.statistics.setRunning(taskID, true)
 
-	program := entry[0].P
-	task := &Task{
-		id:         taskID,
-		program:    program,
-		isInfinite: true,
-	}
+	// program := entry[0].P
+	// task := &Task{
+	// 	id:         taskID,
+	// 	program:    program,
+	// 	isInfinite: true,
+	// }
 
-	analyzer.tasksQueue.pushAll(task)
+	// analyzer.tasksQueue.pushAll(task)
 	return nil
 }
 
@@ -127,14 +141,6 @@ func (analyzer *Analyzer) AddProgramResult(args *syz_analyzer.ProgramArgs) {
 // IsRunning checks whether task is currently runnings.
 func (analyzer *Analyzer) IsRunning(taskID string) bool {
 	return analyzer.tasksQueue.contains(taskID)
-}
-
-// DeleteTask erases task from the statistics and stops all of it executions in vms.
-func (analyzer *Analyzer) DeleteTask(taskID string) error {
-	if analyzer.tasksQueue.contains(taskID) {
-		analyzer.tasksQueue.stop(taskID)
-	}
-	return analyzer.statistics.deleteTask(taskID)
 }
 
 // Pools return json file of current manager state.
@@ -162,25 +168,11 @@ func (analyzer *Analyzer) CreatePool(newPoolInfo *AddPoolInfo) error {
 		return err
 	}
 
-	poolID := manager.poolsCounter - 1
-	pool := manager.pools[poolID]
-	vmsCount := pool.pool.Count()
-
-	analyzer.tasksQueueMu.Lock()
-	tasks := analyzer.tasksQueue.getAnyTasksList()
-
-	for vmID := 0; vmID < vmsCount; vmID++ {
-		for _, task := range tasks {
-			analyzer.tasksQueue.push(vmKey(poolID, vmID), task)
-		}
-	}
-	analyzer.tasksQueueMu.Unlock()
-
 	return nil
 }
 
 // NextProgram returns next program for execution by virtual machine.
-func (analyzer *Analyzer) NextProgram(vmID int) (string, []byte, error) {
+func (analyzer *Analyzer) NextProgram(vmID int) (string, string, []byte, error) {
 	analyzer.tasksQueueMu.Lock()
 
 	queue := analyzer.tasksQueue
@@ -197,10 +189,10 @@ func (analyzer *Analyzer) NextProgram(vmID int) (string, []byte, error) {
 	// analyzer.Mutate(task.program)
 
 	if err != nil {
-		return "", nil, err
+		return "", "", nil, err
 	}
 	nextProgram := task.program.Serialize()
-	return task.id, nextProgram, err
+	return task.id, task.experimentID, nextProgram, err
 }
 
 func (analyzer *Analyzer) Mutate(program *prog.Prog) {
@@ -270,4 +262,79 @@ func (analyzer *Analyzer) findCrashProgram(poolID, vmID int, error string) {
 
 	shlogger.Log(fmt.Sprintf("Finish finding crash program in pool %d vm %d", poolID, vmID))
 	log.Logf(0, "Finish finding crash program in pool %d vm %d", poolID, vmID)
+}
+
+// Experiments implementation functions
+
+func (analyzer *Analyzer) GetPrograms() map[string]ProgramJSON {
+	programs := analyzer.programs
+	answer := make(map[string]ProgramJSON, 0)
+
+	for hash, program := range programs {
+		answer[hash] = ProgramJSON{
+			Name: program.name,
+			Prog: string(program.prog.Serialize()),
+		}
+	}
+
+	return answer
+}
+
+func (analyzer *Analyzer) AddPrograms(programs []*prog.Prog, name string) {
+	for _, program := range programs {
+		programID := ProgramHash(program)
+		analyzer.programs[programID] = &Program{
+			prog: program,
+			name: name,
+		}
+	}
+}
+
+func (analyzer *Analyzer) CreateExperiment(name string, programs []string, repeats []int, pools []int, repeat int, algorithmFlag int) {
+	progs := make([]*ProgramRepeat, 0)
+	for i, programID := range programs {
+		progs = append(progs, &ProgramRepeat{
+			program: &Program{
+				prog: analyzer.programs[programID].prog,
+				name: analyzer.programs[programID].name,
+			},
+			repeat: repeats[i],
+		})
+	}
+	experiment := NewExperiment(analyzer, name, progs, pools, repeat, algorithmFlag)
+	analyzer.experiments[name] = experiment
+	analyzer.statistics.results[name] = NewResult(name, &ExperimentInfo{
+		programs:      progs,
+		pools:         pools,
+		repeat:        repeat,
+		algorithmFlag: algorithmFlag,
+	})
+}
+
+func (analyzer *Analyzer) RunExperiment(id string) error {
+	if experiment, ok := analyzer.experiments[id]; ok {
+		experiment.Run()
+		analyzer.statistics.setRunning(experiment.name, true)
+		return nil
+	} else {
+		return errors.New("This experiment doesn't exist")
+	}
+}
+
+func (analyzer *Analyzer) StopExperiment(id string) error {
+	if experiment, ok := analyzer.experiments[id]; ok {
+		experiment.Stop()
+		analyzer.statistics.setRunning(experiment.name, true)
+		return nil
+	} else {
+		return errors.New("This experiment doesn't exist")
+	}
+}
+
+func (analyzer *Analyzer) DeleteExperiment(id string) error {
+	err := analyzer.StopExperiment(id)
+	if err != nil {
+		return err
+	}
+	return analyzer.statistics.deleteExperiment(id)
 }
