@@ -9,7 +9,7 @@ import (
 	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/prog"
 	_ "github.com/google/syzkaller/sys"
-	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
+	"github.com/google/syzkaller/syz-analyzer/rpctypes"
 	"github.com/google/syzkaller/syz-analyzer/shlogger"
 )
 
@@ -132,7 +132,7 @@ func (analyzer *Analyzer) RunTask(taskID string) error {
 }
 
 // AddProgramResult gets result of program execution by virtual machine.
-func (analyzer *Analyzer) AddProgramResult(args *syz_analyzer.ProgramArgs) {
+func (analyzer *Analyzer) AddProgramResult(args *rpctypes.ProgramArgs) {
 	if args.TaskID != "" {
 		analyzer.statistics.addResult(args)
 	}
@@ -232,7 +232,7 @@ func (analyzer *Analyzer) findCrashProgram(poolID, vmID int, error string) {
 			if rep != nil && rep.Title == error {
 				log.Logf(0, "Crash %s in pool: %d vm: %d has been found in task %s", error, poolID, vmID, task.id)
 				shlogger.Log(fmt.Sprintf("Crash %s in pool: %d vm: %d has been found in task %s", error, poolID, vmID, task.id))
-				analyzer.AddProgramResult(&syz_analyzer.ProgramArgs{
+				analyzer.AddProgramResult(&rpctypes.ProgramArgs{
 					Pool:   poolID,
 					VM:     vmID,
 					TaskID: task.id,

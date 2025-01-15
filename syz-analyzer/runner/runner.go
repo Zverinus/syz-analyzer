@@ -10,7 +10,7 @@ import (
 	"github.com/google/syzkaller/pkg/rpctype"
 	"github.com/google/syzkaller/prog"
 	_ "github.com/google/syzkaller/sys"
-	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
+	"github.com/google/syzkaller/syz-analyzer/rpctypes"
 )
 
 // Runner realises logic of program execution on a virtual machine.
@@ -53,8 +53,8 @@ func main() {
 		vm:     *flagVM,
 	}
 
-	res := &syz_analyzer.ProgramResults{}
-	if err := runner.client.Call("Analyzer.NextProgram", &syz_analyzer.ProgramArgs{Pool: runner.pool, VM: runner.vm, TaskID: ""}, res); err != nil {
+	res := &rpctypes.ProgramResults{}
+	if err := runner.client.Call("Analyzer.NextProgram", &rpctypes.ProgramArgs{Pool: runner.pool, VM: runner.vm, TaskID: ""}, res); err != nil {
 		log.Fatalf("Can't get initial programm: %v", err)
 	}
 
@@ -82,7 +82,7 @@ func (runner *Runner) Run(firstProgram []byte, taskID string, experimentID strin
 		}
 		log.Logf(0, "Results task %s of experiment %s: %s", taskID, experimentID, output)
 
-		args := &syz_analyzer.ProgramArgs{
+		args := &rpctypes.ProgramArgs{
 			Pool:         runner.pool,
 			VM:           runner.vm,
 			TaskID:       taskID,
@@ -92,7 +92,7 @@ func (runner *Runner) Run(firstProgram []byte, taskID string, experimentID strin
 			Error:        output,
 		}
 
-		res := &syz_analyzer.ProgramResults{}
+		res := &rpctypes.ProgramResults{}
 
 		if err := runner.client.Call("Analyzer.NextProgram", args, res); err != nil {
 			log.Fatalf("Can't get next programm: %v", err)

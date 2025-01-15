@@ -11,8 +11,8 @@ import (
 	"time"
 
 	"github.com/google/syzkaller/pkg/log"
-	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
 	"github.com/google/syzkaller/syz-analyzer/classfier"
+	"github.com/google/syzkaller/syz-analyzer/rpctypes"
 	"github.com/google/syzkaller/syz-analyzer/shlogger"
 )
 
@@ -214,7 +214,7 @@ func (stats *Statistics) deleteExperiment(id string) error {
 }
 
 // addResult processes the result of program execution.
-func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
+func (stats *Statistics) addResult(result *rpctypes.ProgramArgs) {
 	stats.mu.Lock()
 	defer stats.mu.Unlock()
 

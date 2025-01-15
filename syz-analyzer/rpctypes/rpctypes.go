@@ -1,4 +1,4 @@
-package syz_analyzer
+package rpctypes
 
 import "github.com/google/syzkaller/pkg/ipc"
 

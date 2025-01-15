@@ -5,7 +5,7 @@ import (
 
 	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/pkg/rpctype"
-	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
+	"github.com/google/syzkaller/syz-analyzer/rpctypes"
 )
 
 // RPCServer realises logic of communication with virtual machines.
@@ -30,7 +30,7 @@ func createRPCServer(analyzer *Analyzer) (*RPCServer, error) {
 }
 
 // NextProgram gets result of previous execution and returns next program.
-func (server *RPCServer) NextProgram(args *syz_analyzer.ProgramArgs, res *syz_analyzer.ProgramResults) error {
+func (server *RPCServer) NextProgram(args *rpctypes.ProgramArgs, res *rpctypes.ProgramResults) error {
 	log.Logf(0, "Get Result Next program from %d", vmKey(args.Pool, args.VM))
 	server.analyzer.AddProgramResult(args)
 
