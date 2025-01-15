@@ -132,7 +132,7 @@ const docTemplate = `{
                 "summary": "Delete experiments",
                 "parameters": [
                     {
-                        "description": "Experiment ID",
+                        "description": "Experiment IDs",
                         "name": "experiments",
                         "in": "body",
                         "required": true,
@@ -294,7 +294,7 @@ const docTemplate = `{
             }
         },
         "/api/run_experiment": {
-            "post": {
+            "patch": {
                 "description": "Run again stopped experiment",
                 "tags": [
                     "experiments"
@@ -453,7 +453,7 @@ const docTemplate = `{
             }
         },
         "/api/stop_experiment": {
-            "post": {
+            "patch": {
                 "description": "Stop running experiment",
                 "tags": [
                     "experiments"

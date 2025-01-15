@@ -125,7 +125,7 @@
                 "summary": "Delete experiments",
                 "parameters": [
                     {
-                        "description": "Experiment ID",
+                        "description": "Experiment IDs",
                         "name": "experiments",
                         "in": "body",
                         "required": true,
@@ -287,7 +287,7 @@
             }
         },
         "/api/run_experiment": {
-            "post": {
+            "patch": {
                 "description": "Run again stopped experiment",
                 "tags": [
                     "experiments"
@@ -446,7 +446,7 @@
             }
         },
         "/api/stop_experiment": {
-            "post": {
+            "patch": {
                 "description": "Stop running experiment",
                 "tags": [
                     "experiments"

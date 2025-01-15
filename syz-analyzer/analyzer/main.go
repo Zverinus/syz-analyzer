@@ -108,23 +108,28 @@ func main() {
 
 	if len(flag.Args()) > 0 {
 		programs := loadPrograms(config.Target, flag.Args())
-		analyzer.AddTasks(programs, "", *flagRepeats)
+		progs := make([]string, 0)
+		repeats := make([]int, 0)
+		for _, prog := range programs {
+			progs = append(progs, ProgramHash(prog))
+			repeats = append(repeats, 100)
+		}
+		poolIDs := make([]int, 0, len(pools))
+		for id := range pools {
+			poolIDs = append(poolIDs, id)
+		}
+		analyzer.AddPrograms(programs, "basic")
+		analyzer.CreateExperiment(
+			"basic",
+			progs,
+			repeats,
+			poolIDs,
+			*flagRepeats,
+			ALGO_BASIC,
+		)
+		analyzer.RunExperiment("basic")
 	}
 
-	// TEST BASIC EXPERIMENT
-	// pls := make([]int, 1)
-	// pls[0] = 0
-	// programRepeat := make([]*ProgramRepeat, 0)
-	// for _, program := range analyzer.programs_old {
-	// 	programRepeat = append(programRepeat, &ProgramRepeat{program: program, repeat: 5})
-	// }
-	// experiment := NewExperiment(analyzer, "test", programRepeat, pls, -1, ALGO_BASIC)
-
-	// experiment.Run()
-	// go func() {
-	// 	time.Sleep(64 * time.Second)
-	// 	experiment.Stop()
-	// }()
 	select {}
 }
 

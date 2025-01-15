@@ -460,7 +460,7 @@ func (monitor *Monitor) CreateExperiment() http.Handler {
 //	@Param			id		query		string		true	"Experiment ID"
 //	@Success		200		{object}	string
 //	@Failure		500		{object}	string
-//	@Router			/api/run_experiment	[post]
+//	@Router			/api/run_experiment	[patch]
 func (monitor *Monitor) RunExperiment() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		enableCors(&w)
@@ -483,7 +483,7 @@ func (monitor *Monitor) RunExperiment() http.Handler {
 //	@Param			id		query			string		true		"Experiment ID"
 //	@Success		200		{object}		string
 //	@Failure		500		{object}		string
-//	@Router			/api/stop_experiment	[post]
+//	@Router			/api/stop_experiment	[patch]
 func (monitor *Monitor) StopExperiment() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		enableCors(&w)
@@ -528,7 +528,7 @@ func (monitor *Monitor) DeleteExperiment() http.Handler {
 //	@Summary		Delete experiments
 //	@Description	Delete experiments from statistics and execution queues
 //	@Tags			experiments
-//	@Param			experiments	body	[]string	true	"Experiment ID"
+//	@Param			experiments	body	[]string	true	"Experiment IDs"
 //	@Success		200		{object}	string
 //	@Failure		500		{object}	string
 //	@Router			/api/delete_experiments	[delete]
