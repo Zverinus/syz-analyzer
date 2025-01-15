@@ -1,0 +1,548 @@
+basePath: /
+definitions:
+  main.ErrorInfoJSON:
+    properties:
+      count:
+        type: integer
+      error:
+        type: string
+      pools:
+        additionalProperties:
+          type: integer
+        type: object
+      reports:
+        additionalProperties:
+          items:
+            type: string
+          type: array
+        type: object
+    type: object
+  main.ExperimentInfoJSON:
+    properties:
+      algorithmFlag:
+        type: integer
+      pools:
+        items:
+          type: integer
+        type: array
+      programs:
+        items:
+          $ref: '#/definitions/main.ProgramRepeatJSON'
+        type: array
+      repeat:
+        type: integer
+    type: object
+  main.ManagerJSON:
+    properties:
+      pools:
+        additionalProperties:
+          $ref: '#/definitions/main.PoolInfoJSON'
+        type: object
+    type: object
+  main.PoolInfoJSON:
+    properties:
+      count:
+        type: integer
+      isRunning:
+        type: boolean
+      name:
+        type: string
+      procs:
+        type: integer
+      type:
+        type: string
+    type: object
+  main.ProgramJSON:
+    properties:
+      name:
+        type: string
+      prog:
+        type: string
+    type: object
+  main.ProgramRepeatJSON:
+    properties:
+      program:
+        $ref: '#/definitions/main.ProgramJSON'
+      repeat:
+        type: integer
+    type: object
+  main.ResultJSON:
+    properties:
+      dateAdded:
+        type: string
+      errorRuns:
+        type: integer
+      errors:
+        additionalProperties:
+          $ref: '#/definitions/main.ErrorInfoJSON'
+        type: object
+      info:
+        $ref: '#/definitions/main.ExperimentInfoJSON'
+      isRunning:
+        type: boolean
+      name:
+        type: string
+      successfulRuns:
+        type: integer
+      totalRuns:
+        type: integer
+      trashErrors:
+        additionalProperties:
+          $ref: '#/definitions/main.ErrorInfoJSON'
+        type: object
+      trashRuns:
+        type: integer
+    type: object
+  main.StatisticsJSON:
+    properties:
+      errorRuns:
+        type: integer
+      results:
+        additionalProperties:
+          $ref: '#/definitions/main.ResultJSON'
+        type: object
+      runningExperiments:
+        type: integer
+      successfulRuns:
+        type: integer
+      totalRuns:
+        type: integer
+      trashRuns:
+        type: integer
+    type: object
+info:
+  contact: {}
+  description: This is a sample server for a syz-analyzer API.
+  title: Syz-analyzer API
+  version: "1.0"
+paths:
+  /api/add_experiment:
+    post:
+      description: Create a new experiment
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "422":
+          description: Unprocessable Entity
+          schema:
+            type: string
+      summary: Create experiment
+      tags:
+      - experiments
+  /api/add_program:
+    post:
+      description: Add a new program
+      parameters:
+      - description: Reproducer file
+        in: formData
+        name: reproducer
+        required: true
+        type: file
+      - description: Task name
+        in: formData
+        name: name
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: integer
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Add program
+      tags:
+      - programs
+  /api/add_task:
+    post:
+      description: Add a new task to all virtual machines
+      parameters:
+      - description: Reproducer file
+        in: formData
+        name: reproducer
+        required: true
+        type: file
+      - description: Task name
+        in: formData
+        name: name
+        required: true
+        type: string
+      - description: Determines how many times the task should be executed
+        in: formData
+        name: repeat
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: integer
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Add task
+      tags:
+      - tasks
+  /api/delete_experiments:
+    delete:
+      description: Delete experiments from statistics and execution queues
+      parameters:
+      - description: Experiment ID
+        in: body
+        name: experiments
+        required: true
+        schema:
+          items:
+            type: string
+          type: array
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Delete experiments
+      tags:
+      - experiments
+  /api/delete_experimnent:
+    delete:
+      description: Delete experiment from statistics and execution queues
+      parameters:
+      - description: Experiment ID
+        in: query
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Delete experiment
+      tags:
+      - experiments
+  /api/get_pools:
+    get:
+      description: get current pools information
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.ManagerJSON'
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Pools information
+      tags:
+      - pools
+  /api/get_programs:
+    get:
+      description: Get all added programs
+      responses:
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Get programs
+      tags:
+      - programs
+  /api/get_task:
+    get:
+      description: Get task from statistics by id
+      parameters:
+      - description: Task ID
+        in: query
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.ResultJSON'
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Get task
+      tags:
+      - tasks
+  /api/is_running:
+    get:
+      description: Check whether the task is running on virtual machines
+      parameters:
+      - description: Task ID
+        in: query
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: boolean
+      summary: Is task running
+      tags:
+      - tasks
+  /api/run_experiment:
+    post:
+      description: Run again stopped experiment
+      parameters:
+      - description: Experiment ID
+        in: query
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Run experiment
+      tags:
+      - experiments
+  /api/run_pool:
+    patch:
+      description: Run existing pool
+      parameters:
+      - description: Pool ID
+        in: query
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Run pool
+      tags:
+      - pools
+  /api/run_task:
+    patch:
+      description: Run task from statistics
+      parameters:
+      - description: Task ID
+        in: query
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Run task
+      tags:
+      - tasks
+  /api/run_tasks:
+    patch:
+      description: Run tasks from statistics
+      parameters:
+      - description: Task's IDs
+        in: body
+        name: tasks
+        required: true
+        schema:
+          items:
+            type: string
+          type: array
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Run tasks
+      tags:
+      - tasks
+  /api/stats.json:
+    get:
+      description: Get experiments execution statistics
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.StatisticsJSON'
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Experiments statistics
+      tags:
+      - statistics
+  /api/stop_experiment:
+    post:
+      description: Stop running experiment
+      parameters:
+      - description: Experiment ID
+        in: query
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Stop experiment
+      tags:
+      - experiments
+  /api/stop_pool:
+    patch:
+      description: Stop existing pool
+      parameters:
+      - description: Pool ID
+        in: query
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Stop pool
+      tags:
+      - pools
+    post:
+      description: Create a new pool
+      parameters:
+      - description: Pool's name
+        in: query
+        name: name
+        required: true
+        type: string
+      - description: Kernel repository link
+        in: query
+        name: link
+        required: true
+        type: string
+      - description: Commit hashcode
+        in: query
+        name: commit
+        required: true
+        type: string
+      - description: Number of proccesses
+        in: query
+        name: procs
+        required: true
+        type: integer
+      - description: Number of virtual machines
+        in: query
+        name: count
+        required: true
+        type: integer
+      - description: Number of cpus per machine
+        in: query
+        name: cpu
+        required: true
+        type: integer
+      - description: Size of memory per machine
+        in: query
+        name: memory
+        required: true
+        type: integer
+      - description: Kernel config file
+        in: formData
+        name: kernelConfig
+        required: true
+        type: file
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Create pool
+      tags:
+      - pools
+  /api/stop_task:
+    patch:
+      description: Stop task execution and remove it from execution queues
+      parameters:
+      - description: Task ID
+        in: query
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Stop task
+      tags:
+      - tasks
+  /api/stop_tasks:
+    patch:
+      description: Stops task execution and remove it from execution queues
+      parameters:
+      - description: Task ID
+        in: body
+        name: tasks
+        required: true
+        schema:
+          items:
+            type: string
+          type: array
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Stops task
+      tags:
+      - tasks
+swagger: "2.0"

@@ -177,6 +177,7 @@ syz-runner: descriptions
 
 .PHONY: syz-analyze
 syz-analyze: descriptions
+	cd syz-analyzer/analyzer; swag init
 	GOOS=$(TARGETGOOS) GOARCH=$(TARGETGOARCH) $(GO) build $(GOTARGETFLAGS) -o ./bin/$(TARGETOS)_$(TARGETVMARCH)/syz-analyze$(EXE) github.com/google/syzkaller/syz-analyzer/analyzer
 
 execprog: descriptions

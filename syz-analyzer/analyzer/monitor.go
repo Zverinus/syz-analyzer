@@ -12,6 +12,9 @@ import (
 	"github.com/google/syzkaller/prog"
 	"github.com/google/syzkaller/syz-analyzer/shlogger"
 	"github.com/gorilla/websocket"
+
+	_ "github.com/google/syzkaller/syz-analyzer/analyzer/docs"
+	httpSwagger "github.com/swaggo/http-swagger" // http-swagger middleware
 )
 
 // Monitor provides json data of the syz-analyze results.
@@ -38,6 +41,10 @@ func enableCors(writer *http.ResponseWriter) {
 // listenAndServe starts the server.
 func (monitor *Monitor) listenAndServe(addr string) error {
 	log.Logf(0, "Monitor the results at http://%s", addr)
+	log.Logf(0, "Swagger docs at http://%s/swagger/index.html", addr)
+	http.Handle("/swagger/", httpSwagger.Handler(
+		httpSwagger.URL("http://"+addr+"/swagger/doc.json"),
+	))
 	return http.ListenAndServe(addr, nil)
 }
 
@@ -101,7 +108,7 @@ func (monitor *Monitor) StopTask() http.Handler {
 //	@Summary		Stops task
 //	@Description	Stops task execution and remove it from execution queues
 //	@Tags			tasks
-//	@Param			tasks	body		[string]	true	"Task ID"
+//	@Param			tasks	body		[]string	true	"Task ID"
 //	@Success		200		{object}	string
 //	@Failure		500		{object}	string
 //	@Router			/api/stop_tasks	[patch]
@@ -189,7 +196,7 @@ func (monitor *Monitor) RunTask() http.Handler {
 //	@Summary		Run tasks
 //	@Description	Run tasks from statistics
 //	@Tags			tasks
-//	@Param			tasks	body		[string]	true	"Task's IDs"
+//	@Param			tasks	body		[]string	true	"Task's IDs"
 //	@Success		200		{object}	string
 //	@Failure		500		{object}	string
 //	@Router			/api/run_tasks	[patch]
@@ -271,7 +278,7 @@ func (monitor *Monitor) AddTask() http.Handler {
 //	@Tags			tasks
 //	@Param			id		query		string		true	"Task ID"
 //	@Success		200		{object}	boolean
-//	@Router			/api/is_running	[get]
+//	@Router			/api/is_running		[get]
 func (monitor *Monitor) IsRunning() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		enableCors(&writer)
@@ -293,7 +300,7 @@ func (monitor *Monitor) IsRunning() http.Handler {
 //	@Produce		json
 //	@Success		200		{object}	main.ManagerJSON
 //	@Failure		500		{object}	string
-//	@Router			/api/get_pools	[get]
+//	@Router			/api/get_pools		[get]
 func (monitor *Monitor) Pools() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		enableCors(&writer)
@@ -322,7 +329,7 @@ func (monitor *Monitor) Pools() http.Handler {
 //	@Param			id		query		integer		true	"Pool ID"
 //	@Success		200		{object}	string
 //	@Failure		500		{object}	string
-//	@Router			/api/run_pool	[patch]
+//	@Router			/api/run_pool		[patch]
 func (monitor *Monitor) RunPool() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		enableCors(&writer)
@@ -346,7 +353,7 @@ func (monitor *Monitor) RunPool() http.Handler {
 //	@Param			id		query		integer		true	"Pool ID"
 //	@Success		200		{object}	string
 //	@Failure		500		{object}	string
-//	@Router			/api/stop_pool	[patch]
+//	@Router			/api/stop_pool		[patch]
 func (monitor *Monitor) StopPool() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		enableCors(&writer)
@@ -400,7 +407,7 @@ func (monitor *Monitor) Stats() http.Handler {
 //	@Tags			experiments
 //	@Success		200		{object}	string
 //	@Failure		422		{object}	string
-//	@Router			/api/add_experiment		[post]
+//	@Router			/api/add_experiment	[post]
 func (monitor *Monitor) CreateExperiment() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		enableCors(&w)
@@ -521,7 +528,7 @@ func (monitor *Monitor) DeleteExperiment() http.Handler {
 //	@Summary		Delete experiments
 //	@Description	Delete experiments from statistics and execution queues
 //	@Tags			experiments
-//	@Param			experiments	body	[string]	true	"Experiment ID"
+//	@Param			experiments	body	[]string	true	"Experiment ID"
 //	@Success		200		{object}	string
 //	@Failure		500		{object}	string
 //	@Router			/api/delete_experiments	[delete]
@@ -550,7 +557,6 @@ func (monitor *Monitor) DeleteExperiments() http.Handler {
 //	@Summary		Get programs
 //	@Description	Get all added programs
 //	@Tags			programs
-//	@Success		200		{object}	map[string](main.ProgramJSON)
 //	@Failure		500		{object}	string
 //	@Router			/api/get_programs	[get]
 func (monitor *Monitor) GetPrograms() http.Handler {
@@ -633,7 +639,7 @@ func (monitor *Monitor) AddProgram() http.Handler {
 //	@Param			kernelConfig		formData	file	true	"Kernel config file"
 //	@Success		200		{object}	string
 //	@Failure		500		{object}	string
-//	@Router			/api/stop_pool	[post]
+//	@Router			/api/stop_pool		[post]
 func (monitor *Monitor) CreatePool() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		enableCors(&writer)

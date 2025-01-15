@@ -20,6 +20,11 @@ import (
 
 const InfinityFlag = -1
 
+// @title Syz-analyzer API
+// @version 1.0
+// @description This is a sample server for a syz-analyzer API.
+// @BasePath /
+
 func main() {
 	var configs tool.CfgsFlag
 	flag.Var(&configs, "configs", "list of configuration files for kernels divided by comma")

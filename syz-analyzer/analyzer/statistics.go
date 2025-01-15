@@ -139,12 +139,28 @@ func (stats *Statistics) LoadData(jsonFile string) {
 	stats.errorRuns += jsonStats.ErrorRuns
 	for experimentID, result := range jsonStats.Results {
 		if stats.results[experimentID] == nil {
-			// TODO: add experimentInfo parsing
+			info := jsonStats.Results[experimentID].ExperimentInfo
+			programs := make([]*ProgramRepeat, 0)
+			for _, prog := range info.Programs {
+				programs = append(programs, &ProgramRepeat{
+					// TODO: add program code
+					program: &Program{
+						name: prog.Program.Name,
+						prog: nil,
+					},
+					repeat: prog.Repeat,
+				})
+			}
 			stats.results[experimentID] = &Result{
-				name:           result.Name,
-				experimentInfo: &ExperimentInfo{},
-				isRunning:      false,
-				dateAdded:      result.DateAdded,
+				name: result.Name,
+				experimentInfo: &ExperimentInfo{
+					programs:      nil,
+					pools:         info.Pools,
+					repeat:        info.Repeat,
+					algorithmFlag: info.AlgorithmFlag,
+				},
+				isRunning: false,
+				dateAdded: result.DateAdded,
 			}
 		}
 
