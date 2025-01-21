@@ -317,7 +317,7 @@ func (analyzer *Analyzer) RunExperiment(id string) error {
 		analyzer.statistics.setRunning(experiment.name, true)
 		return nil
 	} else {
-		return errors.New("This experiment doesn't exist")
+		return errors.New("this experiment doesn't exist")
 	}
 }
 
@@ -327,7 +327,7 @@ func (analyzer *Analyzer) StopExperiment(id string) error {
 		analyzer.statistics.setRunning(experiment.name, true)
 		return nil
 	} else {
-		return errors.New("This experiment doesn't exist")
+		return errors.New("this experiment doesn't exist")
 	}
 }
 

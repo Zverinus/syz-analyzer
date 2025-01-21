@@ -22,6 +22,62 @@ const docTemplate = `{
                     "experiments"
                 ],
                 "summary": "Create experiment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Experiment ID",
+                        "name": "name",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "How many times to repeat the Experiment execution",
+                        "name": "repeat",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Determines what algorithms should be used",
+                        "name": "algorithmFlag",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "collectionFormat": "csv",
+                        "description": "Program IDs",
+                        "name": "programs",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "collectionFormat": "csv",
+                        "description": "How many times each program should be run",
+                        "name": "repeats",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "collectionFormat": "csv",
+                        "description": "What pools should be used",
+                        "name": "pools",
+                        "in": "formData",
+                        "required": true
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -77,414 +133,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/add_task": {
-            "post": {
-                "description": "Add a new task to all virtual machines",
-                "tags": [
-                    "tasks"
-                ],
-                "summary": "Add task",
-                "parameters": [
-                    {
-                        "type": "file",
-                        "description": "Reproducer file",
-                        "name": "reproducer",
-                        "in": "formData",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "Task name",
-                        "name": "name",
-                        "in": "formData",
-                        "required": true
-                    },
-                    {
-                        "type": "integer",
-                        "description": "Determines how many times the task should be executed",
-                        "name": "repeat",
-                        "in": "formData",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/delete_experiments": {
-            "delete": {
-                "description": "Delete experiments from statistics and execution queues",
-                "tags": [
-                    "experiments"
-                ],
-                "summary": "Delete experiments",
-                "parameters": [
-                    {
-                        "description": "Experiment IDs",
-                        "name": "experiments",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/delete_experimnent": {
-            "delete": {
-                "description": "Delete experiment from statistics and execution queues",
-                "tags": [
-                    "experiments"
-                ],
-                "summary": "Delete experiment",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Experiment ID",
-                        "name": "id",
-                        "in": "query",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/get_pools": {
-            "get": {
-                "description": "get current pools information",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "pools"
-                ],
-                "summary": "Pools information",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/main.ManagerJSON"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/get_programs": {
-            "get": {
-                "description": "Get all added programs",
-                "tags": [
-                    "programs"
-                ],
-                "summary": "Get programs",
-                "responses": {
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/get_task": {
-            "get": {
-                "description": "Get task from statistics by id",
-                "tags": [
-                    "tasks"
-                ],
-                "summary": "Get task",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Task ID",
-                        "name": "id",
-                        "in": "query",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/main.ResultJSON"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/is_running": {
-            "get": {
-                "description": "Check whether the task is running on virtual machines",
-                "tags": [
-                    "tasks"
-                ],
-                "summary": "Is task running",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Task ID",
-                        "name": "id",
-                        "in": "query",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "boolean"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/run_experiment": {
-            "patch": {
-                "description": "Run again stopped experiment",
-                "tags": [
-                    "experiments"
-                ],
-                "summary": "Run experiment",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Experiment ID",
-                        "name": "id",
-                        "in": "query",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/run_pool": {
-            "patch": {
-                "description": "Run existing pool",
-                "tags": [
-                    "pools"
-                ],
-                "summary": "Run pool",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "Pool ID",
-                        "name": "id",
-                        "in": "query",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/run_task": {
-            "patch": {
-                "description": "Run task from statistics",
-                "tags": [
-                    "tasks"
-                ],
-                "summary": "Run task",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Task ID",
-                        "name": "id",
-                        "in": "query",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/run_tasks": {
-            "patch": {
-                "description": "Run tasks from statistics",
-                "tags": [
-                    "tasks"
-                ],
-                "summary": "Run tasks",
-                "parameters": [
-                    {
-                        "description": "Task's IDs",
-                        "name": "tasks",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/stats.json": {
-            "get": {
-                "description": "Get experiments execution statistics",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "statistics"
-                ],
-                "summary": "Experiments statistics",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/main.StatisticsJSON"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/stop_experiment": {
-            "patch": {
-                "description": "Stop running experiment",
-                "tags": [
-                    "experiments"
-                ],
-                "summary": "Stop experiment",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Experiment ID",
-                        "name": "id",
-                        "in": "query",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/stop_pool": {
+        "/api/create_pool": {
             "post": {
                 "description": "Create a new pool",
                 "tags": [
@@ -563,13 +212,159 @@ const docTemplate = `{
                         }
                     }
                 }
-            },
-            "patch": {
-                "description": "Stop existing pool",
+            }
+        },
+        "/api/delete_experiment": {
+            "delete": {
+                "description": "Delete experiment from statistics and execution queues",
+                "tags": [
+                    "experiments"
+                ],
+                "summary": "Delete experiment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Experiment ID",
+                        "name": "id",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/delete_experiments": {
+            "delete": {
+                "description": "Delete experiments from statistics and execution queues",
+                "tags": [
+                    "experiments"
+                ],
+                "summary": "Delete experiments",
+                "parameters": [
+                    {
+                        "description": "Experiment IDs",
+                        "name": "experiments",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/get_pools": {
+            "get": {
+                "description": "get current pools information",
+                "produces": [
+                    "application/json"
+                ],
                 "tags": [
                     "pools"
                 ],
-                "summary": "Stop pool",
+                "summary": "Pools information",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/main.ManagerJSON"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/get_programs": {
+            "get": {
+                "description": "Get all added programs",
+                "tags": [
+                    "programs"
+                ],
+                "summary": "Get programs",
+                "responses": {
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/run_experiment": {
+            "patch": {
+                "description": "Run again stopped experiment",
+                "tags": [
+                    "experiments"
+                ],
+                "summary": "Run experiment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Experiment ID",
+                        "name": "id",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/run_pool": {
+            "patch": {
+                "description": "Run existing pool",
+                "tags": [
+                    "pools"
+                ],
+                "summary": "Run pool",
                 "parameters": [
                     {
                         "type": "integer",
@@ -595,17 +390,43 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/stop_task": {
-            "patch": {
-                "description": "Stop task execution and remove it from execution queues",
-                "tags": [
-                    "tasks"
+        "/api/stats.json": {
+            "get": {
+                "description": "Get experiments execution statistics",
+                "produces": [
+                    "application/json"
                 ],
-                "summary": "Stop task",
+                "tags": [
+                    "statistics"
+                ],
+                "summary": "Experiments statistics",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/main.StatisticsJSON"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/stop_experiment": {
+            "patch": {
+                "description": "Stop running experiment",
+                "tags": [
+                    "experiments"
+                ],
+                "summary": "Stop experiment",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "Task ID",
+                        "description": "Experiment ID",
                         "name": "id",
                         "in": "query",
                         "required": true
@@ -627,25 +448,20 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/stop_tasks": {
+        "/api/stop_pool": {
             "patch": {
-                "description": "Stops task execution and remove it from execution queues",
+                "description": "Stop existing pool",
                 "tags": [
-                    "tasks"
+                    "pools"
                 ],
-                "summary": "Stops task",
+                "summary": "Stop pool",
                 "parameters": [
                     {
-                        "description": "Task ID",
-                        "name": "tasks",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "type": "string"
-                            }
-                        }
+                        "type": "integer",
+                        "description": "Pool ID",
+                        "name": "id",
+                        "in": "query",
+                        "required": true
                     }
                 ],
                 "responses": {
