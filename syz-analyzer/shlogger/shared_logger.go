@@ -2,7 +2,9 @@ package shlogger
 
 import (
 	"bufio"
+	"fmt"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/google/syzkaller/pkg/log"
@@ -87,6 +89,17 @@ func Log(str string) {
 	}
 
 	globalLogger.writeMessage(str)
+}
+
+func Logf(str string, args ...interface{}) {
+	if globalLogger == nil {
+		globalLogger = newSharedLogger()
+	}
+	var sb strings.Builder
+	fmt.Fprintf(&sb, str, args...)
+
+	res := sb.String()
+	globalLogger.writeMessage(res)
 }
 
 func Add(ls *chan string) {

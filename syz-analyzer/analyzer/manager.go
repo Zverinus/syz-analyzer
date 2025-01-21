@@ -229,13 +229,13 @@ func (manager *Manager) JSON() ManagerJSON {
 func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
-		shlogger.Log(fmt.Sprintf("Error getting stdout pipe: " + err.Error()))
+		shlogger.Logf("Error getting stdout pipe: %s", err.Error())
 		return errors.New("Error getting stdout pipe: " + err.Error())
 	}
 
 	stderr, err := cmd.StderrPipe()
 	if err != nil {
-		shlogger.Log(fmt.Sprintf("Error getting stderr pipe: " + err.Error()))
+		shlogger.Logf("Error getting stderr pipe: %s", err.Error())
 		return errors.New("Error getting stderr pipe: " + err.Error())
 	}
 
@@ -263,7 +263,7 @@ func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
 	log.Logf(0, "Run command: %s", cmd.String())
 	shlogger.Log(fmt.Sprintf("Run command: %s", cmd.String()))
 	if err := cmd.Run(); err != nil {
-		shlogger.Log(fmt.Sprintf("Command run with error: " + err.Error()))
+		shlogger.Logf("Command run with error: %s", err.Error())
 		return errors.New("Command run with error: " + err.Error())
 	}
 
