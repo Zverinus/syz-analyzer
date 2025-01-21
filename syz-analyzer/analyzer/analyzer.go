@@ -290,6 +290,15 @@ func (analyzer *Analyzer) AddPrograms(programs []*prog.Prog, name string) {
 	}
 }
 
+func (analyzer *Analyzer) DeleteProgram(id string) error {
+	if _, ok := analyzer.programs[id]; ok {
+		delete(analyzer.programs, id)
+		return nil
+	} else {
+		return errors.New("program " + id + " doesn't exist")
+	}
+}
+
 func (analyzer *Analyzer) CreateExperiment(name string, programs []string, repeats []int, pools []int, repeat int, algorithmFlag int) {
 	progs := make([]*ProgramRepeat, 0)
 	for i, programID := range programs {

@@ -111,7 +111,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "Task name",
+                        "description": "Program name",
                         "name": "name",
                         "in": "formData",
                         "required": true
@@ -276,6 +276,75 @@ const docTemplate = `{
                     },
                     "500": {
                         "description": "Internal Server Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/delete_program": {
+            "delete": {
+                "description": "Delete program from program's list",
+                "tags": [
+                    "programs"
+                ],
+                "summary": "Delete program",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Program ID",
+                        "name": "id",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/delete_programs": {
+            "delete": {
+                "description": "Delete programs from program's list",
+                "tags": [
+                    "programs"
+                ],
+                "summary": "Delete programs",
+                "parameters": [
+                    {
+                        "description": "Program ID",
+                        "name": "programs",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
                         "schema": {
                             "type": "string"
                         }

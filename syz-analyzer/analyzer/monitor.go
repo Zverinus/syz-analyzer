@@ -60,6 +60,8 @@ func (monitor *Monitor) initHandling() {
 	http.Handle("/api/delete_experiments", monitor.DeleteExperiments())
 	http.Handle("/api/get_programs", monitor.GetPrograms())
 	http.Handle("/api/add_program", monitor.AddProgram())
+	http.Handle("/api/delete_program", monitor.DeleteProgram())
+	http.Handle("/api/delete_programs", monitor.DeletePrograms())
 	http.Handle("/api/create_pool", monitor.CreatePool())
 	http.Handle("/api/terminal", monitor.getTerminal())
 
@@ -310,9 +312,9 @@ func (monitor *Monitor) DeleteExperiment() http.Handler {
 //	@Summary		Delete experiments
 //	@Description	Delete experiments from statistics and execution queues
 //	@Tags			experiments
-//	@Param			experiments	body	[]string	true	"Experiment IDs"
-//	@Success		200		{object}	string
-//	@Failure		500		{object}	string
+//	@Param			experiments	body		[]string	true	"Experiment IDs"
+//	@Success		200		{object}		string
+//	@Failure		500		{object}		string
 //	@Router			/api/delete_experiments	[delete]
 func (monitor *Monitor) DeleteExperiments() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
@@ -367,7 +369,7 @@ func (monitor *Monitor) GetPrograms() http.Handler {
 //	@Description	Add a new program
 //	@Tags			programs
 //	@Param			reproducer	formData	file	true	"Reproducer file"
-//	@Param			name		formData	string	true	"Task name"
+//	@Param			name		formData	string	true	"Program name"
 //	@Success		200			{object}	integer
 //	@Failure		500			{object}	string
 //	@Router			/api/add_program		[post]
@@ -406,6 +408,59 @@ func (monitor *Monitor) AddProgram() http.Handler {
 	})
 }
 
+// DeleteProgram godoc
+//
+//	@Summary		Delete program
+//	@Description	Delete program from program's list
+//	@Tags			programs
+//	@Param			id			query		string	true	"Program ID"
+//	@Success		200			{object}	string
+//	@Failure		422			{object}	string
+//	@Router			/api/delete_program		[delete]
+func (monitor *Monitor) DeleteProgram() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		enableCors(&w)
+		id := r.FormValue("id")
+		err := monitor.analyzer.DeleteProgram(id)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+
+		w.Write([]byte("ok"))
+	})
+}
+
+// DeletePrograms godoc
+//
+//	@Summary		Delete programs
+//	@Description	Delete programs from program's list
+//	@Tags			programs
+//	@Param			programs	body		[]string	true	"Program ID"
+//	@Success		200			{object}	string
+//	@Failure		422			{object}	string
+//	@Router			/api/delete_programs	[delete]
+func (monitor *Monitor) DeletePrograms() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		enableCors(&w)
+		var progs []string
+		err := json.NewDecoder(r.Body).Decode(&progs)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+		for _, id := range progs {
+			err := monitor.analyzer.DeleteProgram(id)
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusUnprocessableEntity)
+				return
+			}
+		}
+
+		w.Write([]byte("ok"))
+	})
+}
+
 // CreatePool godoc
 //
 //	@Summary		Create pool
@@ -421,7 +476,7 @@ func (monitor *Monitor) AddProgram() http.Handler {
 //	@Param			kernelConfig		formData	file	true	"Kernel config file"
 //	@Success		200		{object}	string
 //	@Failure		500		{object}	string
-//	@Router			/api/create_pool		[post]
+//	@Router			/api/create_pool	[post]
 func (monitor *Monitor) CreatePool() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		enableCors(&writer)

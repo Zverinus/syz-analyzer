@@ -180,7 +180,7 @@ paths:
         name: reproducer
         required: true
         type: file
-      - description: Task name
+      - description: Program name
         in: formData
         name: name
         required: true
@@ -298,6 +298,51 @@ paths:
       summary: Delete experiments
       tags:
       - experiments
+  /api/delete_program:
+    delete:
+      description: Delete program from program's list
+      parameters:
+      - description: Program ID
+        in: query
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "422":
+          description: Unprocessable Entity
+          schema:
+            type: string
+      summary: Delete program
+      tags:
+      - programs
+  /api/delete_programs:
+    delete:
+      description: Delete programs from program's list
+      parameters:
+      - description: Program ID
+        in: body
+        name: programs
+        required: true
+        schema:
+          items:
+            type: string
+          type: array
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "422":
+          description: Unprocessable Entity
+          schema:
+            type: string
+      summary: Delete programs
+      tags:
+      - programs
   /api/get_pools:
     get:
       description: get current pools information
