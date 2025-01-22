@@ -197,6 +197,23 @@ func (stats *Statistics) setRunning(id string, isRunning bool) {
 	}
 }
 
+// addExperiment creates a new experiment in statistics
+func (stats *Statistics) addExperiment(name string, programs []*ProgramRepeat, pools []int, repeat int, algorithmFlag int) error {
+	if stats.results[name] != nil {
+		log.Errorf("experiment %s has been already added to the statistics", name)
+		shlogger.Logf("[ERROR] experiment %s has been already added to the statistics", name)
+		return errors.New("experiment " + name + " has been already added to the statistics")
+	}
+
+	stats.results[name] = NewResult(name, &ExperimentInfo{
+		programs:      programs,
+		pools:         pools,
+		repeat:        repeat,
+		algorithmFlag: algorithmFlag,
+	})
+	return nil
+}
+
 // deleteExperiment delete task by id from the statistics.
 func (stats *Statistics) deleteExperiment(id string) error {
 	stats.mu.Lock()

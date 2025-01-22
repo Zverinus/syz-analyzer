@@ -8,7 +8,7 @@ func TestCreateTask(t *testing.T) {
 	// stats := NewStatistics("", nil, 0)
 	// want := Result{name: "1"}
 
-	// stats.createTask("1", &prog.Prog{}, "1")
+	// stats.create("1", &prog.Prog{}, "1")
 
 	// if stats.results["1"].name != want.name {
 	// 	t.Errorf("Result was incorrect, got: %v, want: %v", stats.results["1"].name, want.name)

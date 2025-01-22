@@ -52,85 +52,6 @@ func (analyzer *Analyzer) initialiseInstances(pools map[int]*PoolInfo) {
 	}
 }
 
-// AddTasks adds list of programs to every virtual machine.
-func (analyzer *Analyzer) AddTasks(programs []*prog.Prog, name string, repeat int) {
-	for _, program := range programs {
-		programID := ProgramHash(program)
-		analyzer.programs_old[programID] = program
-	}
-
-	// TEMPORARY
-	// for poolID, pool := range analyzer.manager.pools {
-	// 	count := pool.pool.Count()
-	// 	for vmID := 0; vmID < count; vmID++ {
-	// 		analyzer.AddTasksByID(vmKey(poolID, vmID), programs, name, repeat)
-	// 	}
-	// }
-}
-
-// AddTasksByID adds list of programs to the certain virtual machine.
-func (analyzer *Analyzer) AddTasksByID(vmID int, programs []*prog.Prog, name string, repeat int) {
-	// analyzer.tasksQueueMu.Lock()
-	// defer analyzer.tasksQueueMu.Unlock()
-
-	// for _, program := range programs {
-	// 	hash := ProgramHash(program)
-	// 	analyzer.statistics.createTask(hash, program, name)
-	// 	if !analyzer.tasksQueue.contains(hash) {
-	// 		analyzer.tasksQueue.push(vmID, &Task{
-	// 			program:    program,
-	// 			id:         hash,
-	// 			isInfinite: repeat == InfinityFlag,
-	// 			repeat:     repeat,
-	// 		})
-	// 	}
-	// }
-}
-
-// StopTask stops existing task in statistics data.
-func (analyzer *Analyzer) StopTask(taskID string) error {
-	analyzer.tasksQueueMu.Lock()
-	defer analyzer.tasksQueueMu.Unlock()
-	analyzer.statistics.setRunning(taskID, false)
-	return analyzer.tasksQueue.stop(taskID)
-}
-
-func (analyzer *Analyzer) GetTask(taskID string) (*ResultJSON, error) {
-	if analyzer.statistics.results[taskID] == nil {
-		return nil, errors.New("this task doesn't exist")
-	}
-	data := analyzer.statistics.results[taskID].JSON()
-	return &data, nil
-}
-
-// RunTask runs existing task in statistics data.
-func (analyzer *Analyzer) RunTask(taskID string) error {
-	// analyzer.tasksQueueMu.Lock()
-	// defer analyzer.tasksQueueMu.Unlock()
-	// data, ok := analyzer.statistics.results[taskID]
-	// if !ok {
-	// 	return errors.New("there is no such task")
-	// }
-
-	// entry := analyzer.target.ParseLog([]byte(data.program))
-	// // We should parse only one program
-	// if len(entry) != 1 {
-	// 	return errors.New("wrong program format")
-	// }
-
-	// analyzer.statistics.setRunning(taskID, true)
-
-	// program := entry[0].P
-	// task := &Task{
-	// 	id:         taskID,
-	// 	program:    program,
-	// 	isInfinite: true,
-	// }
-
-	// analyzer.tasksQueue.pushAll(task)
-	return nil
-}
-
 // AddProgramResult gets result of program execution by virtual machine.
 func (analyzer *Analyzer) AddProgramResult(args *rpctypes.ProgramArgs) {
 	if args.TaskID != "" {
@@ -231,7 +152,7 @@ func (analyzer *Analyzer) findCrashProgram(poolID, vmID int, error string) {
 			rep := <-pool.crashChan
 			if rep != nil && rep.Title == error {
 				log.Logf(0, "Crash %s in pool: %d vm: %d has been found in task %s", error, poolID, vmID, task.id)
-				shlogger.Log(fmt.Sprintf("Crash %s in pool: %d vm: %d has been found in task %s", error, poolID, vmID, task.id))
+				shlogger.Logf("Crash %s in pool: %d vm: %d has been found in task %s", error, poolID, vmID, task.id)
 				analyzer.AddProgramResult(&rpctypes.ProgramArgs{
 					Pool:   poolID,
 					VM:     vmID,
@@ -260,7 +181,7 @@ func (analyzer *Analyzer) findCrashProgram(poolID, vmID int, error string) {
 	analyzer.tasksQueueMu.Unlock()
 	pool.isWaitingCrashes = false
 
-	shlogger.Log(fmt.Sprintf("Finish finding crash program in pool %d vm %d", poolID, vmID))
+	shlogger.Logf("Finish finding crash program in pool %d vm %d", poolID, vmID)
 	log.Logf(0, "Finish finding crash program in pool %d vm %d", poolID, vmID)
 }
 
@@ -299,7 +220,7 @@ func (analyzer *Analyzer) DeleteProgram(id string) error {
 	}
 }
 
-func (analyzer *Analyzer) CreateExperiment(name string, programs []string, repeats []int, pools []int, repeat int, algorithmFlag int) {
+func (analyzer *Analyzer) CreateExperiment(name string, programs []string, repeats []int, pools []int, repeat int, algorithmFlag int) error {
 	progs := make([]*ProgramRepeat, 0)
 	for i, programID := range programs {
 		progs = append(progs, &ProgramRepeat{
@@ -311,13 +232,11 @@ func (analyzer *Analyzer) CreateExperiment(name string, programs []string, repea
 		})
 	}
 	experiment := NewExperiment(analyzer, name, progs, pools, repeat, algorithmFlag)
+	if _, ok := analyzer.experiments[name]; ok {
+		return errors.New("experiment " + name + " is already exists")
+	}
 	analyzer.experiments[name] = experiment
-	analyzer.statistics.results[name] = NewResult(name, &ExperimentInfo{
-		programs:      progs,
-		pools:         pools,
-		repeat:        repeat,
-		algorithmFlag: algorithmFlag,
-	})
+	return analyzer.statistics.addExperiment(name, progs, pools, repeat, algorithmFlag)
 }
 
 func (analyzer *Analyzer) RunExperiment(id string) error {
@@ -326,7 +245,7 @@ func (analyzer *Analyzer) RunExperiment(id string) error {
 		analyzer.statistics.setRunning(experiment.name, true)
 		return nil
 	} else {
-		return errors.New("this experiment doesn't exist")
+		return errors.New("experiment" + id + " doesn't exist")
 	}
 }
 
@@ -336,7 +255,7 @@ func (analyzer *Analyzer) StopExperiment(id string) error {
 		analyzer.statistics.setRunning(experiment.name, true)
 		return nil
 	} else {
-		return errors.New("this experiment doesn't exist")
+		return errors.New("experiment " + id + " doesn't exist")
 	}
 }
 
