@@ -130,7 +130,7 @@ func (manager *Manager) createInstancesFromPool(pool *PoolInfo) {
 func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 	for {
 		log.Logf(0, "Start vm: %d %d", poolID, vmID)
-		shlogger.Log(fmt.Sprintf("Start vm: %d %d", poolID, vmID))
+		shlogger.Logf("Start vm: %d %d", poolID, vmID)
 
 		instance, err := pool.pool.Create(vmID)
 		if err != nil {
@@ -155,7 +155,7 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 		command := fmt.Sprintf("%s -os=%s -arch=%s -addr=%s -pool=%d -vm=%d", runnerBin, pool.config.TargetOS, pool.config.TargetArch, port, poolID, vmID)
 		outc, errc, err := instance.Run(pool.config.Timeouts.VMRunningTime, pool.vmStopChan, command)
 		if err != nil {
-			shlogger.Log(fmt.Sprintf("vm %d execution: %v", vmKey(poolID, vmID), err))
+			shlogger.Logf("vm %d execution: %v", vmKey(poolID, vmID), err)
 			log.Fatalf("%v", err)
 		}
 
@@ -165,10 +165,10 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 		if rep != nil {
 			tasks := manager.analyzer.tasksQueue.getAllTasks(vmKey(poolID, vmID))
 			for id, task := range tasks {
-				shlogger.Log(fmt.Sprintf("task %d: %+v", id, task))
+				shlogger.Logf("task %d: %+v", id, task)
 				log.Logf(0, "task %d: %+v", id, task)
 			}
-			shlogger.Log(fmt.Sprintf("vm %d crash report: %s", vmKey(poolID, vmID), rep.String()))
+			shlogger.Logf("vm %d crash report: %s", vmKey(poolID, vmID), rep.String())
 			log.Logf(0, "vm %d crash report: %s\n", vmKey(poolID, vmID), rep.String())
 
 		}
@@ -182,7 +182,7 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 			go manager.analyzer.findCrashProgram(poolID, vmID, rep.Title)
 		}
 
-		shlogger.Log(fmt.Sprintf("reboot the VM in pool %d", poolID))
+		shlogger.Logf("reboot the VM in pool %d", poolID)
 		log.Logf(0, "reboot the VM in pool %d", poolID)
 
 		instance.Close()
@@ -261,7 +261,7 @@ func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
 	}()
 
 	log.Logf(0, "Run command: %s", cmd.String())
-	shlogger.Log(fmt.Sprintf("Run command: %s", cmd.String()))
+	shlogger.Logf("Run command: %s", cmd.String())
 	if err := cmd.Run(); err != nil {
 		shlogger.Logf("Command run with error: %s", err.Error())
 		return errors.New("Command run with error: " + err.Error())
@@ -270,7 +270,7 @@ func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
 	<-stdoutDone
 	<-stderrDone
 
-	shlogger.Log(fmt.Sprintf("Finish command: %s", cmd.String()))
+	shlogger.Logf("Finish command: %s", cmd.String())
 	log.Logf(0, "Finish command: %s", cmd.String())
 
 	return err
@@ -314,7 +314,7 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 	kernel := dir + "/" + outputDirectory
 
 	log.Logf(0, "Kernel link: %s", kernel)
-	shlogger.Log(fmt.Sprintf("Kernel link: %s", kernel))
+	shlogger.Logf("Kernel link: %s", kernel)
 	cmd = exec.Command("make", "O="+outputDirectory, "defconfig")
 	cmd.Dir = dir
 	err = manager.runAndMonitor(cmd)

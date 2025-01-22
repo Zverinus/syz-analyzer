@@ -2,7 +2,6 @@ package main
 
 import (
 	"errors"
-	"fmt"
 	"math/rand"
 	"sync"
 
@@ -84,7 +83,7 @@ func (analyzer *Analyzer) CreatePool(newPoolInfo *AddPoolInfo) error {
 	manager := analyzer.manager
 	err := manager.createPool(newPoolInfo)
 	if err != nil {
-		shlogger.Log(fmt.Sprintf("%v", err))
+		shlogger.Logf("%v", err)
 		log.Logf(0, "%v", err)
 		return err
 	}
@@ -130,7 +129,7 @@ func (analyzer *Analyzer) Mutate(program *prog.Prog) {
 func (analyzer *Analyzer) findCrashProgram(poolID, vmID int, error string) {
 	manager := analyzer.manager
 	pool := manager.pools[poolID]
-	shlogger.Log(fmt.Sprintf("Start finding crash program in pool %d vm %d", poolID, vmID))
+	shlogger.Logf("Start finding crash program in pool %d vm %d", poolID, vmID)
 	log.Logf(0, "Start finding crash program in pool %d vm %d", poolID, vmID)
 
 	analyzer.tasksQueueMu.Lock()
