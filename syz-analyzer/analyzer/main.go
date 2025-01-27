@@ -76,14 +76,13 @@ func main() {
 	}
 
 	analyzer := &Analyzer{
-		programs_old: make(map[string]*prog.Prog),
-		target:       config.Target,
-		addr:         addr,
-		runnerBin:    runnerBin,
-		executorBin:  executorBin,
-		tasksQueue:   &TasksQueue{queue: make(map[int]*VMInfo)},
-		programs:     make(map[string]*Program),
-		experiments:  make(map[string]*Experiment),
+		target:      config.Target,
+		addr:        addr,
+		runnerBin:   runnerBin,
+		executorBin: executorBin,
+		tasksQueue:  &TasksQueue{queue: make(map[int]*VMInfo)},
+		programs:    make(map[string]*Program),
+		experiments: make(map[string]*Experiment),
 	}
 
 	server, err := createRPCServer(analyzer)
@@ -125,7 +124,7 @@ func main() {
 			repeats,
 			poolIDs,
 			*flagRepeats,
-			ALGO_BASIC,
+			ALGO_BASIC|ALGO_MUTATE,
 		)
 		analyzer.RunExperiment("basic")
 	}

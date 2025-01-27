@@ -54,6 +54,8 @@ definitions:
     type: object
   main.ProgramJSON:
     properties:
+      id:
+        type: string
       name:
         type: string
       prog:

@@ -401,6 +401,7 @@ func (result *Result) JSON() ResultJSON {
 	for _, prog := range result.experimentInfo.programs {
 		programRepeats = append(programRepeats, &ProgramRepeatJSON{
 			Program: &ProgramJSON{
+				ID:   prog.program.id,
 				Name: prog.program.name,
 				Prog: string(prog.program.prog.Serialize()),
 			},

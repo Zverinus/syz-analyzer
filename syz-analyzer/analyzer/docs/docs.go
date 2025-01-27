@@ -634,6 +634,9 @@ const docTemplate = `{
         "main.ProgramJSON": {
             "type": "object",
             "properties": {
+                "id": {
+                    "type": "string"
+                },
                 "name": {
                     "type": "string"
                 },

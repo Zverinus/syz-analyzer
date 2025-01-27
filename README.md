@@ -1,5 +1,5 @@
 # syz-analyzer - analyzing tool for syzkaller
-
+sudo ./syz-analyze -address=10.10.2.95:8000 -configs=my2.cfg -data=data8,json
 [![CI Status](https://gitlab.ispras.ru/p.nikulshin/syz-analyzer//badges/master/pipeline.svg)](https://gitlab.ispras.ru/p.nikulshin/syz-analyzer//badges/master/pipeline.svg)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 

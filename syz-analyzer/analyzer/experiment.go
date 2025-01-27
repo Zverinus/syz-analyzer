@@ -1,6 +1,8 @@
 package main
 
 import (
+	"fmt"
+
 	"github.com/google/syzkaller/pkg/log"
 )
 
@@ -20,9 +22,9 @@ type Experiment struct {
 }
 
 const (
-	ALGO_BASIC   int = 0x1
-	ALGO_MUTATE  int = 0x2
-	ALGO_REGRESS int = 0x4
+	ALGO_BASIC  int = 0x1
+	ALGO_MUTATE int = 0x2
+	ALGO_ALL    int = 0x3
 )
 
 func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, pools []int, repeat int, algorithmFlag int) *Experiment {
@@ -40,6 +42,20 @@ func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, p
 				repeat:          repeat,
 			}
 			tasks = append(tasks, task)
+		}
+		if algorithmFlag&ALGO_MUTATE != 0 {
+			for i := range 10 {
+				task := Task{
+					program:         analyzer.Mutate(data.program).prog,
+					id:              name + ":" + data.program.name + "mutated-" + fmt.Sprint(i),
+					experimentID:    name,
+					localRepeat:     data.repeat,
+					localRepeatBase: data.repeat,
+					isInfinite:      repeat == -1,
+					repeat:          repeat,
+				}
+				tasks = append(tasks, task)
+			}
 		}
 	}
 

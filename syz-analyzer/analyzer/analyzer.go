@@ -13,11 +13,13 @@ import (
 )
 
 type Program struct {
+	id   string
 	name string
 	prog *prog.Prog
 }
 
 type ProgramJSON struct {
+	ID   string `json:"id"`
 	Name string `json:"name"`
 	Prog string `json:"prog"`
 }
@@ -25,7 +27,6 @@ type ProgramJSON struct {
 type Analyzer struct {
 	server       *RPCServer
 	manager      *Manager
-	programs_old map[string]*prog.Prog
 	target       *prog.Target
 	addr         string
 	runnerBin    string
@@ -33,9 +34,8 @@ type Analyzer struct {
 	statistics   *Statistics
 	tasksQueue   *TasksQueue
 	tasksQueueMu sync.Mutex
-
-	programs    map[string]*Program
-	experiments map[string]*Experiment
+	programs     map[string]*Program
+	experiments  map[string]*Experiment
 }
 
 // initialiseStatistics creates Statistics object.
@@ -115,17 +115,6 @@ func (analyzer *Analyzer) NextProgram(vmID int) (string, string, []byte, error) 
 	return task.id, task.experimentID, nextProgram, err
 }
 
-func (analyzer *Analyzer) Mutate(program *prog.Prog) {
-	// TODO: rewrite failNth mutation
-	for _, call := range program.Calls {
-		failNth := call.Props.FailNth
-		if failNth > 0 {
-			failNth = rand.Intn(20) + 10
-		}
-		call.Props.FailNth = failNth
-	}
-}
-
 func (analyzer *Analyzer) findCrashProgram(poolID, vmID int, error string) {
 	manager := analyzer.manager
 	pool := manager.pools[poolID]
@@ -192,6 +181,7 @@ func (analyzer *Analyzer) GetPrograms() map[string]ProgramJSON {
 
 	for hash, program := range programs {
 		answer[hash] = ProgramJSON{
+			ID:   program.id,
 			Name: program.name,
 			Prog: string(program.prog.Serialize()),
 		}
@@ -204,6 +194,7 @@ func (analyzer *Analyzer) AddPrograms(programs []*prog.Prog, name string) {
 	for _, program := range programs {
 		programID := ProgramHash(program)
 		analyzer.programs[programID] = &Program{
+			id:   programID,
 			prog: program,
 			name: name,
 		}
@@ -264,4 +255,17 @@ func (analyzer *Analyzer) DeleteExperiment(id string) error {
 		return err
 	}
 	return analyzer.statistics.deleteExperiment(id)
+}
+
+func (analyzer *Analyzer) Mutate(program *Program) Program {
+	newProgram := *program
+	// TODO: make it normal distributed
+	for i, call := range program.prog.Calls {
+		failNth := call.Props.FailNth
+		if failNth > 0 {
+			failNth = int(rand.Intn(2 * failNth))
+		}
+		newProgram.prog.Calls[i].Props.FailNth = failNth
+	}
+	return newProgram
 }
