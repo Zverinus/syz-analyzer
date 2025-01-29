@@ -53,7 +53,7 @@ func (analyzer *Analyzer) initialiseInstances(pools map[int]*PoolInfo) {
 
 // AddProgramResult gets result of program execution by virtual machine.
 func (analyzer *Analyzer) AddProgramResult(args *rpctypes.ProgramArgs) {
-	if args.TaskID != "" {
+	if _, ok := analyzer.experiments[args.ExperimentID]; ok && args.TaskID != "" {
 		analyzer.statistics.addResult(args)
 	}
 }
@@ -242,7 +242,7 @@ func (analyzer *Analyzer) RunExperiment(id string) error {
 func (analyzer *Analyzer) StopExperiment(id string) error {
 	if experiment, ok := analyzer.experiments[id]; ok {
 		experiment.Stop()
-		analyzer.statistics.setRunning(experiment.name, true)
+		analyzer.statistics.setRunning(experiment.name, false)
 		return nil
 	} else {
 		return errors.New("experiment " + id + " doesn't exist")
@@ -254,6 +254,7 @@ func (analyzer *Analyzer) DeleteExperiment(id string) error {
 	if err != nil {
 		return err
 	}
+	delete(analyzer.experiments, id)
 	return analyzer.statistics.deleteExperiment(id)
 }
 

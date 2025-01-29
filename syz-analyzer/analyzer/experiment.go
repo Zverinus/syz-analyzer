@@ -47,7 +47,7 @@ func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, p
 			for i := range 10 {
 				task := Task{
 					program:         analyzer.Mutate(data.program).prog,
-					id:              name + ":" + data.program.name + "mutated-" + fmt.Sprint(i),
+					id:              name + ":" + data.program.name + "-mutated-" + fmt.Sprint(i),
 					experimentID:    name,
 					localRepeat:     data.repeat,
 					localRepeatBase: data.repeat,

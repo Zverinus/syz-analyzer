@@ -137,30 +137,30 @@ paths:
         name: algorithmFlag
         required: true
         type: integer
-      - collectionFormat: csv
-        description: Program IDs
-        in: formData
-        items:
-          type: string
+      - description: Program IDs
+        in: body
         name: programs
         required: true
-        type: array
-      - collectionFormat: csv
-        description: How many times each program should be run
-        in: formData
-        items:
-          type: integer
+        schema:
+          items:
+            type: string
+          type: array
+      - description: How many times each program should be run
+        in: body
         name: repeats
         required: true
-        type: array
-      - collectionFormat: csv
-        description: What pools should be used
-        in: formData
-        items:
-          type: integer
+        schema:
+          items:
+            type: integer
+          type: array
+      - description: What pools should be used
+        in: body
         name: pools
         required: true
-        type: array
+        schema:
+          items:
+            type: integer
+          type: array
       responses:
         "200":
           description: OK
