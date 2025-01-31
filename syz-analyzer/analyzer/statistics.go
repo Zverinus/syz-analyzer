@@ -6,7 +6,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"strconv"
 	"sync"
 	"time"
 
@@ -239,9 +238,9 @@ func (stats *Statistics) addResult(result *rpctypes.ProgramArgs) {
 
 	programID := result.TaskID
 	experimentID := result.ExperimentID
-	log.Logf(0, "NEW RESULT "+programID+" of "+experimentID)
+	log.Logf(0, "NEW RESULT %s of %s", programID, experimentID)
 	if stats.results[experimentID] == nil {
-		log.Errorf("Statistics: " + experimentID + " doesn't exist")
+		log.Errorf("Statistics: %s doesn't exist", experimentID)
 		return
 	}
 
@@ -251,7 +250,7 @@ func (stats *Statistics) addResult(result *rpctypes.ProgramArgs) {
 		output := string(result.Error[:])
 		errorID := Hash(output)
 		isTrash := classfier.IsTrashError(output)
-		shlogger.Log("ERROR! " + output + " IsTrash: " + strconv.FormatBool(isTrash) + " string length: " + strconv.Itoa(len(output)))
+		shlogger.Logf("ERROR! %s | IsTrash: %t | string length: %d", output, isTrash, len(output))
 
 		if isTrash {
 			if stats.results[experimentID].trashErrors == nil {
