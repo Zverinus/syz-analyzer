@@ -60,7 +60,6 @@ func (logger *SharedLogger) writeMessage(str string) {
 
 func (logger *SharedLogger) addListener(ls *chan string) {
 	for i := 0; i < len(logger.msgBuffer); i++ {
-		log.Logf(0, logger.msgBuffer[i])
 		*ls <- logger.msgBuffer[i]
 	}
 

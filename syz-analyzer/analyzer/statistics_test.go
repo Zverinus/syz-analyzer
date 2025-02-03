@@ -5,7 +5,7 @@ import (
 )
 
 func TestAddExperiment(t *testing.T) {
-	stats := NewStatistics("", nil, 0)
+	stats := NewStatistics(nil, "", nil, 0)
 	want := Result{name: "test", experimentInfo: &ExperimentInfo{
 		programs:      []*ProgramRepeat{{program: nil, repeat: 1}},
 		pools:         []int{1, 2, 3},
@@ -38,7 +38,7 @@ func TestAddExperiment(t *testing.T) {
 }
 
 func TestDeleteExperiment(t *testing.T) {
-	stats := NewStatistics("", nil, 0)
+	stats := NewStatistics(nil, "", nil, 0)
 
 	stats.addExperiment("test1", []*ProgramRepeat{{program: nil, repeat: 1}}, []int{1, 2, 3}, 1, 1)
 	stats.addExperiment("test2", []*ProgramRepeat{{program: nil, repeat: 1}}, []int{1, 2, 3}, 1, 1)
@@ -55,7 +55,7 @@ func TestDeleteExperiment(t *testing.T) {
 }
 
 func TestSetRunning(t *testing.T) {
-	stats := NewStatistics("", nil, 0)
+	stats := NewStatistics(nil, "", nil, 0)
 
 	stats.addExperiment("test", []*ProgramRepeat{{program: nil, repeat: 1}}, []int{1, 2, 3}, 1, 1)
 

@@ -97,9 +97,9 @@ func main() {
 
 	analyzer.manager = NewManager(analyzer, config.Target, "", analyzer.server.port, executorBin, runnerBin)
 
-	analyzer.initialiseStatistics(*flagData, *flagUpdateData)
-
 	analyzer.initialiseInstances(pools)
+
+	analyzer.initialiseStatistics(*flagData, *flagUpdateData)
 
 	monitor := NewMonitor(analyzer)
 
@@ -124,7 +124,7 @@ func main() {
 			repeats,
 			poolIDs,
 			*flagRepeats,
-			ALGO_BASIC|ALGO_MUTATE,
+			ALGO_BASIC,
 		)
 		analyzer.RunExperiment("basic")
 	}
@@ -143,6 +143,15 @@ func loadPrograms(target *prog.Target, files []string) []*prog.Prog {
 		for _, entry := range target.ParseLog(data) {
 			progs = append(progs, entry.P)
 		}
+	}
+	log.Logf(0, "number of loaded programs: %d", len(progs))
+	return progs
+}
+
+func loadProgramFromString(target *prog.Target, program string) []*prog.Prog {
+	var progs []*prog.Prog
+	for _, entry := range target.ParseLog([]byte(program)) {
+		progs = append(progs, entry.P)
 	}
 	log.Logf(0, "number of loaded programs: %d", len(progs))
 	return progs

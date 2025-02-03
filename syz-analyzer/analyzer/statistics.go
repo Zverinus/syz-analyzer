@@ -17,6 +17,7 @@ import (
 
 // Statistics realises logic of obtaining and storing data from executions.
 type Statistics struct {
+	analyzer           *Analyzer
 	totalRuns          int
 	successfulRuns     int
 	errorRuns          int
@@ -76,8 +77,9 @@ func NewErrorInfo(error string) *ErrorInfo {
 	}
 }
 
-func NewStatistics(data string, programs *map[string]*Program, update int) *Statistics {
+func NewStatistics(analyzer *Analyzer, data string, programs *map[string]*Program, update int) *Statistics {
 	stats := &Statistics{
+		analyzer: analyzer,
 		results:  make(map[string]*Result),
 		programs: programs,
 		update:   update,
@@ -97,7 +99,7 @@ func NewStatistics(data string, programs *map[string]*Program, update int) *Stat
 				log.Fatalf("failed to create stats file: %v", err)
 			}
 		} else {
-			stats.LoadData(file)
+			stats.ParseData(file)
 		}
 	}
 
@@ -110,77 +112,6 @@ func NewStatistics(data string, programs *map[string]*Program, update int) *Stat
 	}
 
 	return stats
-}
-
-// LoadData converts and adds json file to current statistics.
-func (stats *Statistics) LoadData(jsonFile string) {
-	file, err := os.Open(jsonFile)
-	if err != nil {
-		log.Fatalf("%v", err)
-	}
-	defer file.Close()
-
-	byteValue, _ := io.ReadAll(file)
-	file.Close()
-
-	var jsonStats StatisticsJSON
-	err = json.Unmarshal(byteValue, &jsonStats)
-	if err != nil {
-		log.Fatalf("%v", err)
-	}
-
-	stats.mu.Lock()
-	defer stats.mu.Unlock()
-
-	stats.totalRuns += jsonStats.TotalRuns
-	stats.successfulRuns += jsonStats.SuccessfulRuns
-	stats.trashRuns += jsonStats.TrashRuns
-	stats.errorRuns += jsonStats.ErrorRuns
-	for experimentID, result := range jsonStats.Results {
-		if stats.results[experimentID] == nil {
-			info := jsonStats.Results[experimentID].ExperimentInfo
-			programs := make([]*ProgramRepeat, 0)
-			for _, prog := range info.Programs {
-				programs = append(programs, &ProgramRepeat{
-					// TODO: add program code
-					program: &Program{
-						name: prog.Program.Name,
-						prog: nil,
-					},
-					repeat: prog.Repeat,
-				})
-			}
-			stats.results[experimentID] = &Result{
-				name: result.Name,
-				experimentInfo: &ExperimentInfo{
-					programs:      nil,
-					pools:         info.Pools,
-					repeat:        info.Repeat,
-					algorithmFlag: info.AlgorithmFlag,
-				},
-				isRunning: false,
-				dateAdded: result.DateAdded,
-			}
-		}
-
-		currentResult := stats.results[experimentID]
-		currentResult.totalRuns += result.TotalRuns
-		currentResult.successfulRuns += result.SuccessfulRuns
-		currentResult.errorRuns += result.ErrorRuns
-		for errorId, info := range result.Errors {
-			if currentResult.errors == nil {
-				currentResult.errors = make(map[string]*ErrorInfo)
-			}
-			if currentResult.errors[errorId] == nil {
-				currentResult.errors[errorId] = &ErrorInfo{
-					error:   info.Error,
-					reports: info.Reports,
-					pools:   info.Pools,
-					count:   info.Count,
-				}
-			}
-		}
-	}
 }
 
 // setRunning changes task's isRunning status.
@@ -198,6 +129,7 @@ func (stats *Statistics) setRunning(id string, isRunning bool) {
 
 // addExperiment creates a new experiment in statistics
 func (stats *Statistics) addExperiment(name string, programs []*ProgramRepeat, pools []int, repeat int, algorithmFlag int) error {
+	log.Logf(0, "PARsE %++v", stats)
 	if stats.results[name] != nil {
 		log.Errorf("experiment %s has been already added to the statistics", name)
 		shlogger.Logf("[ERROR] experiment %s has been already added to the statistics", name)
@@ -294,29 +226,6 @@ func (stats *Statistics) addResult(result *rpctypes.ProgramArgs) {
 		stats.successfulRuns++
 		stats.results[experimentID].successfulRuns++
 	}
-}
-
-// Save saves analyse results to the file.
-func (stats *Statistics) Save() {
-	data := stats.JSON()
-	jsonData, err := json.MarshalIndent(data, "", "\t")
-	if err != nil {
-		log.Errorf("can't save data to json: %v", err)
-	}
-
-	stats.mu.Lock()
-	defer stats.mu.Unlock()
-
-	sw, err := os.Create(stats.dataPath)
-	if err != nil {
-		log.Errorf("%v", err)
-	}
-
-	_, err = sw.Write(jsonData)
-	if err != nil {
-		log.Errorf("%v", err)
-	}
-	sw.Close()
 }
 
 type StatisticsJSON struct {
@@ -432,4 +341,131 @@ func (result *Result) JSON() ResultJSON {
 	}
 
 	return res
+}
+
+type DataJSON struct {
+	Statistics StatisticsJSON `json:"statistics"`
+	Programs   []ProgramJSON  `json:"programs"`
+}
+
+func (stats *Statistics) ParseData(jsonFile string) {
+	// TODO: rewrite it
+	file, err := os.Open(jsonFile)
+	if err != nil {
+		log.Fatalf("%v", err)
+	}
+	defer file.Close()
+
+	byteValue, _ := io.ReadAll(file)
+	file.Close()
+
+	var data DataJSON
+	err = json.Unmarshal(byteValue, &data)
+	if err != nil {
+		log.Fatalf("%v", err)
+	}
+
+	stats.ParseStats(data.Statistics)
+	stats.ParsePrograms(data.Programs)
+}
+
+// ParseStats converts and adds json file to current statistics.
+func (stats *Statistics) ParseStats(jsonStats StatisticsJSON) {
+	stats.mu.Lock()
+	defer stats.mu.Unlock()
+
+	stats.totalRuns += jsonStats.TotalRuns
+	stats.successfulRuns += jsonStats.SuccessfulRuns
+	stats.trashRuns += jsonStats.TrashRuns
+	stats.errorRuns += jsonStats.ErrorRuns
+	for experimentID, result := range jsonStats.Results {
+		if stats.results[experimentID] == nil {
+			info := jsonStats.Results[experimentID].ExperimentInfo
+			programs := make([]*ProgramRepeat, 0)
+			for _, prog := range info.Programs {
+				programs = append(programs, &ProgramRepeat{
+					program: &Program{
+						name: prog.Program.Name,
+						prog: loadProgramFromString(stats.analyzer.target, prog.Program.Prog)[0],
+					},
+					repeat: prog.Repeat,
+				})
+			}
+			// TODO: rewrite it
+			experiment := NewExperiment(stats.analyzer, experimentID, programs, info.Pools, info.Repeat, info.AlgorithmFlag)
+			stats.analyzer.experiments[experimentID] = experiment
+			stats.results[experimentID] = &Result{
+				name: result.Name,
+				experimentInfo: &ExperimentInfo{
+					programs:      programs,
+					pools:         info.Pools,
+					repeat:        info.Repeat,
+					algorithmFlag: info.AlgorithmFlag,
+				},
+				isRunning: false,
+				dateAdded: result.DateAdded,
+			}
+		}
+
+		currentResult := stats.results[experimentID]
+		currentResult.totalRuns += result.TotalRuns
+		currentResult.successfulRuns += result.SuccessfulRuns
+		currentResult.errorRuns += result.ErrorRuns
+		for errorId, info := range result.Errors {
+			if currentResult.errors == nil {
+				currentResult.errors = make(map[string]*ErrorInfo)
+			}
+			if currentResult.errors[errorId] == nil {
+				currentResult.errors[errorId] = &ErrorInfo{
+					error:   info.Error,
+					reports: info.Reports,
+					pools:   info.Pools,
+					count:   info.Count,
+				}
+			}
+		}
+	}
+}
+
+func (stats *Statistics) ParsePrograms(programs []ProgramJSON) {
+	analyzer := stats.analyzer
+	for _, program := range programs {
+		progs := loadProgramFromString(analyzer.target, program.Prog)
+		analyzer.AddPrograms(progs, program.Name)
+	}
+}
+
+// Save saves analyse results to the file.
+func (stats *Statistics) Save() {
+	statistics := stats.JSON()
+	programs := make([]ProgramJSON, 0)
+	for _, prog := range *stats.programs {
+		programs = append(programs, ProgramJSON{
+			ID:   prog.id,
+			Name: prog.name,
+			Prog: string(prog.prog.Serialize()),
+		})
+	}
+	data := DataJSON{
+		Statistics: statistics,
+		Programs:   programs,
+	}
+	jsonData, err := json.MarshalIndent(data, "", "\t")
+	if err != nil {
+		log.Errorf("can't save data to json: %v", err)
+	}
+
+	stats.mu.Lock()
+	defer stats.mu.Unlock()
+
+	sw, err := os.Create(stats.dataPath)
+	if err != nil {
+		log.Errorf("%v", err)
+	}
+
+	_, err = sw.Write(jsonData)
+	if err != nil {
+		log.Errorf("%v", err)
+	}
+	sw.Close()
 }
