@@ -142,11 +142,12 @@ func (analyzer *Analyzer) findCrashProgram(poolID, vmID int, error string) {
 				log.Logf(0, "Crash %s in pool: %d vm: %d has been found in task %s", error, poolID, vmID, task.id)
 				shlogger.Logf("Crash %s in pool: %d vm: %d has been found in task %s", error, poolID, vmID, task.id)
 				analyzer.AddProgramResult(&rpctypes.ProgramArgs{
-					Pool:   poolID,
-					VM:     vmID,
-					TaskID: task.id,
-					Error:  []byte(rep.Title),
-					Report: rep.Report,
+					Pool:         poolID,
+					VM:           vmID,
+					TaskID:       task.id,
+					ExperimentID: task.experimentID,
+					Error:        []byte(rep.Title),
+					Report:       rep.Report,
 				})
 				cnt++
 				if cnt >= 20 {
