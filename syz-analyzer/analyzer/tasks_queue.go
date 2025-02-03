@@ -21,10 +21,13 @@ type VMInfo struct {
 }
 
 type Task struct {
-	program    *prog.Prog
-	id         string
-	isInfinite bool
-	repeat     int
+	program         *prog.Prog
+	id              string
+	experimentID    string
+	isInfinite      bool
+	repeat          int
+	localRepeat     int
+	localRepeatBase int
 }
 
 // push adds task to execution queue of vm.
@@ -132,15 +135,21 @@ func (tq *TasksQueue) getAndPop(vmID int) (*Task, error) {
 		return nil, err
 	}
 	task := tq.queue[vmID].tasks[0]
-	tq.queue[vmID].tasks = tq.removeIndex(tq.queue[vmID].tasks, 0)
 
-	if task.isInfinite {
-		tq.push(vmID, task)
-	} else if task.repeat > 1 {
-		task.repeat--
-		tq.push(vmID, task)
+	if task.localRepeat > 1 {
+		task.localRepeat--
 	} else {
-		log.Logf(0, "task %s is finished", task.id)
+		tq.queue[vmID].tasks = tq.removeIndex(tq.queue[vmID].tasks, 0)
+		task.localRepeat = task.localRepeatBase
+
+		if task.isInfinite {
+			tq.push(vmID, task)
+		} else if task.repeat > 1 {
+			task.repeat--
+			tq.push(vmID, task)
+		} else {
+			log.Logf(0, "task %s is finished", task.id)
+		}
 	}
 
 	return task, nil

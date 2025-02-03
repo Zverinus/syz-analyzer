@@ -20,6 +20,11 @@ import (
 
 const InfinityFlag = -1
 
+// @title Syz-analyzer API
+// @version 1.0
+// @description This is a sample server for a syz-analyzer API.
+// @BasePath /
+
 func main() {
 	var configs tool.CfgsFlag
 	flag.Var(&configs, "configs", "list of configuration files for kernels divided by comma")
@@ -71,12 +76,13 @@ func main() {
 	}
 
 	analyzer := &Analyzer{
-		programs:    make(map[string]*prog.Prog),
 		target:      config.Target,
 		addr:        addr,
 		runnerBin:   runnerBin,
 		executorBin: executorBin,
 		tasksQueue:  &TasksQueue{queue: make(map[int]*VMInfo)},
+		programs:    make(map[string]*Program),
+		experiments: make(map[string]*Experiment),
 	}
 
 	server, err := createRPCServer(analyzer)
@@ -101,7 +107,26 @@ func main() {
 
 	if len(flag.Args()) > 0 {
 		programs := loadPrograms(config.Target, flag.Args())
-		analyzer.AddTasks(programs, "", *flagRepeats)
+		progs := make([]string, 0)
+		repeats := make([]int, 0)
+		for _, prog := range programs {
+			progs = append(progs, ProgramHash(prog))
+			repeats = append(repeats, 100)
+		}
+		poolIDs := make([]int, 0, len(pools))
+		for id := range pools {
+			poolIDs = append(poolIDs, id)
+		}
+		analyzer.AddPrograms(programs, "basic")
+		analyzer.CreateExperiment(
+			"basic",
+			progs,
+			repeats,
+			poolIDs,
+			*flagRepeats,
+			ALGO_BASIC|ALGO_MUTATE,
+		)
+		analyzer.RunExperiment("basic")
 	}
 
 	select {}

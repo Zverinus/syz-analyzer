@@ -2,51 +2,72 @@ package main
 
 import (
 	"testing"
-
-	"github.com/google/syzkaller/prog"
 )
 
-func TestCreateTask(t *testing.T) {
+func TestAddExperiment(t *testing.T) {
 	stats := NewStatistics("", nil, 0)
-	want := Result{name: "1"}
+	want := Result{name: "test", experimentInfo: &ExperimentInfo{
+		programs:      []*ProgramRepeat{{program: nil, repeat: 1}},
+		pools:         []int{1, 2, 3},
+		repeat:        1,
+		algorithmFlag: 1,
+	}}
 
-	stats.createTask("1", &prog.Prog{}, "1")
+	stats.addExperiment("test", []*ProgramRepeat{{program: nil, repeat: 1}}, []int{1, 2, 3}, 1, 1)
 
-	if stats.results["1"].name != want.name {
-		t.Errorf("Result was incorrect, got: %v, want: %v", stats.results["1"].name, want.name)
+	got := stats.results["test"]
+	if got.name != want.name {
+		t.Errorf("Result was incorrect name, got: %v, want: %v", got.name, want.name)
+	}
+	if got.experimentInfo.algorithmFlag != want.experimentInfo.algorithmFlag {
+		t.Errorf("Result was incorrect algorithmFlag, got: %v, want: %v", got.experimentInfo.algorithmFlag, want.experimentInfo.algorithmFlag)
+	}
+	if got.experimentInfo.repeat != want.experimentInfo.repeat {
+		t.Errorf("Result was incorrect repeat, got: %v, want: %v", got.experimentInfo.repeat, want.experimentInfo.repeat)
+	}
+	for i := range len(got.experimentInfo.pools) {
+		if got.experimentInfo.pools[i] != want.experimentInfo.pools[i] {
+			t.Errorf("Result was incorrect pools, got: %+v, want: %+v", got.experimentInfo.pools, want.experimentInfo.pools)
+		}
+	}
+	for i := range len(got.experimentInfo.programs) {
+		if got.experimentInfo.programs[i].repeat != want.experimentInfo.programs[i].repeat {
+			t.Errorf("Result was incorrect pools, got: %+v, want: %+v", got.experimentInfo.programs, want.experimentInfo.programs)
+		}
 	}
 }
 
-func TestDeleteTask(t *testing.T) {
+func TestDeleteExperiment(t *testing.T) {
 	stats := NewStatistics("", nil, 0)
 
-	stats.createTask("1", &prog.Prog{}, "1")
+	stats.addExperiment("test1", []*ProgramRepeat{{program: nil, repeat: 1}}, []int{1, 2, 3}, 1, 1)
+	stats.addExperiment("test2", []*ProgramRepeat{{program: nil, repeat: 1}}, []int{1, 2, 3}, 1, 1)
 
-	stats.deleteTask("1")
-	stats.deleteTask("2")
+	stats.deleteExperiment("test1")
+	stats.deleteExperiment("test2")
 
-	if stats.results["1"] != nil {
-		t.Errorf("Result was incorrect, got: %v, want: %v", stats.results["1"].name, nil)
+	if stats.results["test1"] != nil {
+		t.Errorf("Result was incorrect, got: %v, want: %v", stats.results["test1"].name, nil)
 	}
-	if stats.results["2"] != nil {
-		t.Errorf("Result was incorrect, got: %v, want: %v", stats.results["2"].name, nil)
+	if stats.results["test2"] != nil {
+		t.Errorf("Result was incorrect, got: %v, want: %v", stats.results["test2"].name, nil)
 	}
 }
 
 func TestSetRunning(t *testing.T) {
 	stats := NewStatistics("", nil, 0)
 
-	stats.createTask("1", &prog.Prog{}, "1")
+	stats.addExperiment("test", []*ProgramRepeat{{program: nil, repeat: 1}}, []int{1, 2, 3}, 1, 1)
 
-	stats.setRunning("1", true)
+	stats.setRunning("test", true)
 
-	if stats.results["1"].isRunning != true {
+	if stats.results["test"].isRunning != true {
 		t.Errorf("Result was incorrect, got: %v, want: %v", stats.results["1"].isRunning, true)
 	}
 
-	stats.setRunning("1", false)
+	stats.setRunning("test", false)
 
-	if stats.results["1"].isRunning != false {
+	if stats.results["test"].isRunning != false {
 		t.Errorf("Result was incorrect, got: %v, want: %v", stats.results["1"].isRunning, false)
 	}
 }

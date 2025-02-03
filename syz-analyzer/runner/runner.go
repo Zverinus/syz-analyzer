@@ -10,7 +10,7 @@ import (
 	"github.com/google/syzkaller/pkg/rpctype"
 	"github.com/google/syzkaller/prog"
 	_ "github.com/google/syzkaller/sys"
-	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
+	"github.com/google/syzkaller/syz-analyzer/rpctypes"
 )
 
 // Runner realises logic of program execution on a virtual machine.
@@ -53,17 +53,17 @@ func main() {
 		vm:     *flagVM,
 	}
 
-	res := &syz_analyzer.ProgramResults{}
-	if err := runner.client.Call("Analyzer.NextProgram", &syz_analyzer.ProgramArgs{Pool: runner.pool, VM: runner.vm, TaskID: ""}, res); err != nil {
+	res := &rpctypes.ProgramResults{}
+	if err := runner.client.Call("Analyzer.NextProgram", &rpctypes.ProgramArgs{Pool: runner.pool, VM: runner.vm, TaskID: ""}, res); err != nil {
 		log.Fatalf("Can't get initial programm: %v", err)
 	}
 
-	runner.Run(res.Prog, res.ID)
+	runner.Run(res.Prog, res.TaskID, res.ExperimentID)
 }
 
 // Run returns results of task execution and gets next program.
-func (runner *Runner) Run(firstProgram []byte, taskID string) {
-	rawProgram, id := firstProgram, taskID
+func (runner *Runner) Run(firstProgram []byte, taskID string, experimentID string) {
+	rawProgram, taskID, experimentID := firstProgram, taskID, experimentID
 
 	env, err := ipc.MakeEnv(runner.config, 0)
 	if err != nil {
@@ -73,31 +73,32 @@ func (runner *Runner) Run(firstProgram []byte, taskID string) {
 	for {
 		program, err := runner.target.Deserialize(rawProgram, prog.NonStrict)
 		if err != nil {
-			log.Fatalf("%s: %v", id, err)
+			log.Fatalf("Task %s of experiment %s: %v", taskID, experimentID, err)
 		}
 
 		output, info, hanged, err := env.Exec(runner.opts, program)
 		if err != nil {
-			log.Logf(0, "%s: %v\n", id, err)
+			log.Logf(0, "Task %s of experiment %s: %v\n", taskID, experimentID, err)
 		}
-		log.Logf(0, "Results %s: %s", id, output)
+		log.Logf(0, "Results task %s of experiment %s: %s", taskID, experimentID, output)
 
-		args := &syz_analyzer.ProgramArgs{
-			Pool:   runner.pool,
-			VM:     runner.vm,
-			TaskID: id,
-			Info:   info,
-			Hanged: hanged,
-			Error:  output,
+		args := &rpctypes.ProgramArgs{
+			Pool:         runner.pool,
+			VM:           runner.vm,
+			TaskID:       taskID,
+			ExperimentID: experimentID,
+			Info:         info,
+			Hanged:       hanged,
+			Error:        output,
 		}
 
-		res := &syz_analyzer.ProgramResults{}
+		res := &rpctypes.ProgramResults{}
 
 		if err := runner.client.Call("Analyzer.NextProgram", args, res); err != nil {
 			log.Fatalf("Can't get next programm: %v", err)
 		}
 
-		rawProgram, id = res.Prog, res.ID
+		rawProgram, taskID, experimentID = res.Prog, res.TaskID, res.ExperimentID
 		if rawProgram == nil {
 			return
 		}

@@ -6,34 +6,32 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"strconv"
 	"sync"
 	"time"
 
 	"github.com/google/syzkaller/pkg/log"
-	"github.com/google/syzkaller/prog"
-	syz_analyzer "github.com/google/syzkaller/syz-analyzer"
 	"github.com/google/syzkaller/syz-analyzer/classfier"
+	"github.com/google/syzkaller/syz-analyzer/rpctypes"
 	"github.com/google/syzkaller/syz-analyzer/shlogger"
 )
 
 // Statistics realises logic of obtaining and storing data from executions.
 type Statistics struct {
-	totalRuns       int
-	successfulRuns  int
-	errorRuns       int
-	trashRuns       int
-	runningPrograms int
-	programs        *map[string]*prog.Prog
-	results         map[string]*Result
-	dataPath        string
-	update          int
-	mu              sync.Mutex
+	totalRuns          int
+	successfulRuns     int
+	errorRuns          int
+	trashRuns          int
+	runningExperiments int
+	programs           *map[string]*Program
+	results            map[string]*Result
+	dataPath           string
+	update             int
+	mu                 sync.Mutex
 }
 
 type Result struct {
-	program        string
 	name           string
+	experimentInfo *ExperimentInfo
 	dateAdded      string
 	totalRuns      int
 	successfulRuns int
@@ -44,6 +42,13 @@ type Result struct {
 	isRunning      bool
 }
 
+type ExperimentInfo struct {
+	programs      []*ProgramRepeat
+	pools         []int
+	repeat        int
+	algorithmFlag int
+}
+
 type ErrorInfo struct {
 	error   string
 	reports map[int][]string
@@ -51,14 +56,14 @@ type ErrorInfo struct {
 	count   int
 }
 
-func NewResult(program *prog.Prog, name string) *Result {
+func NewResult(name string, experimentInfo *ExperimentInfo) *Result {
 	return &Result{
-		program:     string(program.Serialize()),
-		name:        name,
-		isRunning:   false,
-		errors:      make(map[string]*ErrorInfo),
-		trashErrors: make(map[string]*ErrorInfo),
-		dateAdded:   time.Now().Format("15:04 02-01-2006"),
+		name:           name,
+		experimentInfo: experimentInfo,
+		isRunning:      false,
+		errors:         make(map[string]*ErrorInfo),
+		trashErrors:    make(map[string]*ErrorInfo),
+		dateAdded:      time.Now().Format("15:04 02-01-2006"),
 	}
 }
 
@@ -71,7 +76,7 @@ func NewErrorInfo(error string) *ErrorInfo {
 	}
 }
 
-func NewStatistics(data string, programs *map[string]*prog.Prog, update int) *Statistics {
+func NewStatistics(data string, programs *map[string]*Program, update int) *Statistics {
 	stats := &Statistics{
 		results:  make(map[string]*Result),
 		programs: programs,
@@ -131,17 +136,34 @@ func (stats *Statistics) LoadData(jsonFile string) {
 	stats.successfulRuns += jsonStats.SuccessfulRuns
 	stats.trashRuns += jsonStats.TrashRuns
 	stats.errorRuns += jsonStats.ErrorRuns
-	for programId, result := range jsonStats.Results {
-		if stats.results[programId] == nil {
-			stats.results[programId] = &Result{
-				program:   result.Program,
-				name:      result.Name,
+	for experimentID, result := range jsonStats.Results {
+		if stats.results[experimentID] == nil {
+			info := jsonStats.Results[experimentID].ExperimentInfo
+			programs := make([]*ProgramRepeat, 0)
+			for _, prog := range info.Programs {
+				programs = append(programs, &ProgramRepeat{
+					// TODO: add program code
+					program: &Program{
+						name: prog.Program.Name,
+						prog: nil,
+					},
+					repeat: prog.Repeat,
+				})
+			}
+			stats.results[experimentID] = &Result{
+				name: result.Name,
+				experimentInfo: &ExperimentInfo{
+					programs:      nil,
+					pools:         info.Pools,
+					repeat:        info.Repeat,
+					algorithmFlag: info.AlgorithmFlag,
+				},
 				isRunning: false,
 				dateAdded: result.DateAdded,
 			}
 		}
 
-		currentResult := stats.results[programId]
+		currentResult := stats.results[experimentID]
 		currentResult.totalRuns += result.TotalRuns
 		currentResult.successfulRuns += result.SuccessfulRuns
 		currentResult.errorRuns += result.ErrorRuns
@@ -165,104 +187,112 @@ func (stats *Statistics) LoadData(jsonFile string) {
 func (stats *Statistics) setRunning(id string, isRunning bool) {
 	if stats.results[id] != nil && stats.results[id].isRunning != isRunning {
 		if isRunning {
-			stats.runningPrograms++
+			stats.runningExperiments++
 		} else {
-			stats.runningPrograms--
+			stats.runningExperiments--
 		}
 
 		stats.results[id].isRunning = isRunning
 	}
 }
 
-// deleteTask delete task by id from the statistics.
-func (stats *Statistics) deleteTask(taskID string) error {
-	stats.mu.Lock()
-	defer stats.mu.Unlock()
-	if stats.results[taskID] == nil {
-		return errors.New("wrong task id. this task doesn't exist")
+// addExperiment creates a new experiment in statistics
+func (stats *Statistics) addExperiment(name string, programs []*ProgramRepeat, pools []int, repeat int, algorithmFlag int) error {
+	if stats.results[name] != nil {
+		log.Errorf("experiment %s has been already added to the statistics", name)
+		shlogger.Logf("[ERROR] experiment %s has been already added to the statistics", name)
+		return errors.New("experiment " + name + " has been already added to the statistics")
 	}
-	stats.setRunning(taskID, false)
-	stats.totalRuns -= stats.results[taskID].totalRuns
-	stats.successfulRuns -= stats.results[taskID].successfulRuns
-	stats.errorRuns -= stats.results[taskID].errorRuns
-	stats.trashRuns -= stats.results[taskID].trashRuns
-	delete(stats.results, taskID)
+
+	stats.results[name] = NewResult(name, &ExperimentInfo{
+		programs:      programs,
+		pools:         pools,
+		repeat:        repeat,
+		algorithmFlag: algorithmFlag,
+	})
 	return nil
 }
 
-// createTask add new task by id to the statistics.
-func (stats *Statistics) createTask(programId string, program *prog.Prog, name string) {
-	if stats.results[programId] == nil {
-		stats.results[programId] = NewResult(program, name)
+// deleteExperiment delete task by id from the statistics.
+func (stats *Statistics) deleteExperiment(id string) error {
+	stats.mu.Lock()
+	defer stats.mu.Unlock()
+	if stats.results[id] == nil {
+		return errors.New("wrong experiment id. this task doesn't exist")
 	}
-	stats.setRunning(programId, true)
+	stats.setRunning(id, false)
+	stats.totalRuns -= stats.results[id].totalRuns
+	stats.successfulRuns -= stats.results[id].successfulRuns
+	stats.errorRuns -= stats.results[id].errorRuns
+	stats.trashRuns -= stats.results[id].trashRuns
+	delete(stats.results, id)
+	return nil
 }
 
 // addResult processes the result of program execution.
-func (stats *Statistics) addResult(result *syz_analyzer.ProgramArgs) {
+func (stats *Statistics) addResult(result *rpctypes.ProgramArgs) {
 	stats.mu.Lock()
 	defer stats.mu.Unlock()
 
 	stats.totalRuns++
 
-	programId := result.TaskID
-	if stats.results[programId] == nil {
-		program := (*stats.programs)[result.TaskID]
-		if program == nil {
-			return
-		}
-		stats.results[programId] = NewResult(program, "")
+	programID := result.TaskID
+	experimentID := result.ExperimentID
+	log.Logf(0, "NEW RESULT %s of %s", programID, experimentID)
+	if stats.results[experimentID] == nil {
+		log.Errorf("Statistics: %s doesn't exist", experimentID)
+		return
 	}
 
-	stats.results[programId].totalRuns++
+	stats.results[experimentID].totalRuns++
 
 	if result.Error != nil {
 		output := string(result.Error[:])
-		errorId := Hash(output)
+		errorID := Hash(output)
 		isTrash := classfier.IsTrashError(output)
-		shlogger.Log("ERROR! " + output + " IsTrash: " + strconv.FormatBool(isTrash))
+		shlogger.Logf("ERROR! %s | IsTrash: %t | string length: %d", output, isTrash, len(output))
 
 		if isTrash {
-			if stats.results[programId].trashErrors == nil {
-				stats.results[programId].trashErrors = make(map[string]*ErrorInfo)
+			if stats.results[experimentID].trashErrors == nil {
+				stats.results[experimentID].trashErrors = make(map[string]*ErrorInfo)
 			}
 
-			if stats.results[programId].trashErrors[errorId] == nil {
-				stats.results[programId].trashErrors[errorId] = NewErrorInfo(output)
+			if stats.results[experimentID].trashErrors[errorID] == nil {
+				stats.results[experimentID].trashErrors[errorID] = NewErrorInfo(output)
 			}
 
 			stats.trashRuns++
-			stats.results[programId].trashRuns++
+			stats.results[experimentID].trashRuns++
 
-			if stats.results[programId].trashErrors[errorId].reports[result.Pool] == nil {
-				stats.results[programId].trashErrors[errorId].reports[result.Pool] = make([]string, 0)
+			if stats.results[experimentID].trashErrors[errorID].reports[result.Pool] == nil {
+				stats.results[experimentID].trashErrors[errorID].reports[result.Pool] = make([]string, 0)
 			}
 
-			stats.results[programId].trashErrors[errorId].reports[result.Pool] = append(stats.results[programId].trashErrors[errorId].reports[result.Pool], string(result.Report))
-			stats.results[programId].trashErrors[errorId].pools[result.Pool]++
-			stats.results[programId].trashErrors[errorId].count++
+			stats.results[experimentID].trashErrors[errorID].reports[result.Pool] = append(stats.results[experimentID].trashErrors[errorID].reports[result.Pool], string(result.Report))
+			stats.results[experimentID].trashErrors[errorID].pools[result.Pool]++
+			stats.results[experimentID].trashErrors[errorID].count++
 		} else {
-			if stats.results[programId].errors == nil {
-				stats.results[programId].errors = make(map[string]*ErrorInfo)
+			if stats.results[experimentID].errors == nil {
+				stats.results[experimentID].errors = make(map[string]*ErrorInfo)
 			}
 
-			if stats.results[programId].errors[errorId] == nil {
-				stats.results[programId].errors[errorId] = NewErrorInfo(output)
+			if stats.results[experimentID].errors[errorID] == nil {
+				stats.results[experimentID].errors[errorID] = NewErrorInfo(output)
 			}
 
-			if stats.results[programId].errors[errorId].reports[result.Pool] == nil {
-				stats.results[programId].errors[errorId].reports[result.Pool] = make([]string, 0)
+			if stats.results[experimentID].errors[errorID].reports[result.Pool] == nil {
+				stats.results[experimentID].errors[errorID].reports[result.Pool] = make([]string, 0)
 			}
 
 			stats.errorRuns++
-			stats.results[programId].errorRuns++
-			stats.results[programId].errors[errorId].reports[result.Pool] = append(stats.results[programId].errors[errorId].reports[result.Pool], string(result.Report))
-			stats.results[programId].errors[errorId].pools[result.Pool]++
-			stats.results[programId].errors[errorId].count++
+			stats.results[experimentID].errorRuns++
+			stats.results[experimentID].errors[errorID].reports[result.Pool] = append(stats.results[experimentID].errors[errorID].reports[result.Pool], string(result.Report))
+			stats.results[experimentID].errors[errorID].pools[result.Pool]++
+			stats.results[experimentID].errors[errorID].count++
 		}
 	} else {
 		stats.successfulRuns++
-		stats.results[programId].successfulRuns++
+		stats.results[experimentID].successfulRuns++
 	}
 }
 
@@ -290,32 +320,44 @@ func (stats *Statistics) Save() {
 }
 
 type StatisticsJSON struct {
-	TotalRuns       int
-	SuccessfulRuns  int
-	ErrorRuns       int
-	TrashRuns       int
-	RunningPrograms int
-	Results         map[string]*ResultJSON
+	TotalRuns          int                    `json:"totalRuns"`
+	SuccessfulRuns     int                    `json:"successfulRuns"`
+	ErrorRuns          int                    `json:"errorRuns"`
+	TrashRuns          int                    `json:"trashRuns"`
+	RunningExperiments int                    `json:"runningExperiments"`
+	Results            map[string]*ResultJSON `json:"results"`
 }
 
 type ResultJSON struct {
-	Program        string
-	Name           string
-	DateAdded      string
-	TotalRuns      int
-	SuccessfulRuns int
-	ErrorRuns      int
-	Errors         map[string]*ErrorInfoJSON
-	TrashRuns      int
-	TrashErrors    map[string]*ErrorInfoJSON
-	IsRunning      bool
+	Name           string                    `json:"name"`
+	ExperimentInfo ExperimentInfoJSON        `json:"info"`
+	DateAdded      string                    `json:"dateAdded"`
+	TotalRuns      int                       `json:"totalRuns"`
+	SuccessfulRuns int                       `json:"successfulRuns"`
+	ErrorRuns      int                       `json:"errorRuns"`
+	Errors         map[string]*ErrorInfoJSON `json:"errors"`
+	TrashRuns      int                       `json:"trashRuns"`
+	TrashErrors    map[string]*ErrorInfoJSON `json:"trashErrors"`
+	IsRunning      bool                      `json:"isRunning"`
+}
+
+type ExperimentInfoJSON struct {
+	Programs      []*ProgramRepeatJSON `json:"programs"`
+	Pools         []int                `json:"pools"`
+	Repeat        int                  `json:"repeat"`
+	AlgorithmFlag int                  `json:"algorithmFlag"`
+}
+
+type ProgramRepeatJSON struct {
+	Program *ProgramJSON `json:"program"`
+	Repeat  int          `json:"repeat"`
 }
 
 type ErrorInfoJSON struct {
-	Error   string
-	Reports map[int][]string
-	Pools   map[int]int
-	Count   int
+	Error   string           `json:"error"`
+	Reports map[int][]string `json:"reports"`
+	Pools   map[int]int      `json:"pools"`
+	Count   int              `json:"count"`
 }
 
 // JSON renders the StatisticsJSON object.
@@ -324,17 +366,17 @@ func (stats *Statistics) JSON() StatisticsJSON {
 	defer stats.mu.Unlock()
 
 	data := StatisticsJSON{
-		TotalRuns:       stats.totalRuns,
-		SuccessfulRuns:  stats.successfulRuns,
-		ErrorRuns:       stats.errorRuns,
-		TrashRuns:       stats.trashRuns,
-		RunningPrograms: stats.runningPrograms,
-		Results:         make(map[string]*ResultJSON),
+		TotalRuns:          stats.totalRuns,
+		SuccessfulRuns:     stats.successfulRuns,
+		ErrorRuns:          stats.errorRuns,
+		TrashRuns:          stats.trashRuns,
+		RunningExperiments: stats.runningExperiments,
+		Results:            make(map[string]*ResultJSON),
 	}
 
-	for programId, result := range stats.results {
+	for experimentID, result := range stats.results {
 		json := result.JSON()
-		data.Results[programId] = &json
+		data.Results[experimentID] = &json
 	}
 
 	return data
@@ -343,7 +385,6 @@ func (stats *Statistics) JSON() StatisticsJSON {
 // JSON renders the ResultJSON object.
 func (result *Result) JSON() ResultJSON {
 	res := ResultJSON{
-		Program:        result.program,
 		Name:           result.name,
 		DateAdded:      result.dateAdded,
 		TotalRuns:      result.totalRuns,
@@ -355,16 +396,34 @@ func (result *Result) JSON() ResultJSON {
 		IsRunning:      result.isRunning,
 	}
 
-	for errorId, info := range result.errors {
-		res.Errors[errorId] = &ErrorInfoJSON{
+	programRepeats := make([]*ProgramRepeatJSON, 0)
+	for _, prog := range result.experimentInfo.programs {
+		programRepeats = append(programRepeats, &ProgramRepeatJSON{
+			Program: &ProgramJSON{
+				ID:   prog.program.id,
+				Name: prog.program.name,
+				Prog: string(prog.program.prog.Serialize()),
+			},
+			Repeat: prog.repeat,
+		})
+	}
+	res.ExperimentInfo = ExperimentInfoJSON{
+		Programs:      programRepeats,
+		Pools:         result.experimentInfo.pools,
+		Repeat:        result.experimentInfo.repeat,
+		AlgorithmFlag: result.experimentInfo.algorithmFlag,
+	}
+
+	for errorID, info := range result.errors {
+		res.Errors[errorID] = &ErrorInfoJSON{
 			Error:   info.error,
 			Reports: info.reports,
 			Pools:   info.pools,
 			Count:   info.count,
 		}
 	}
-	for errorId, info := range result.trashErrors {
-		res.TrashErrors[errorId] = &ErrorInfoJSON{
+	for errorID, info := range result.trashErrors {
+		res.TrashErrors[errorID] = &ErrorInfoJSON{
 			Error:   info.error,
 			Reports: info.reports,
 			Pools:   info.pools,
