@@ -230,8 +230,16 @@ func (monitor *Monitor) CreateExperiment() http.Handler {
 			return
 		}
 
-		monitor.analyzer.CreateExperiment(name, programs, repeats, pools, repeat, algorithmFlag)
-		monitor.analyzer.RunExperiment(name)
+		err = monitor.analyzer.CreateExperiment(name, programs, repeats, pools, repeat, algorithmFlag)
+		if err != nil {
+			http.Error(w, "create experiment: "+err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+		err = monitor.analyzer.RunExperiment(name)
+		if err != nil {
+			http.Error(w, "run experiment: "+err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
 		w.Write([]byte("ok"))
 	})
 }
