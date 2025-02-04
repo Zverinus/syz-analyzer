@@ -216,6 +216,7 @@ func (analyzer *Analyzer) CreateExperiment(name string, programs []string, repea
 	for i, programID := range programs {
 		progs = append(progs, &ProgramRepeat{
 			program: &Program{
+				id:   programID,
 				prog: analyzer.programs[programID].prog,
 				name: analyzer.programs[programID].name,
 			},
