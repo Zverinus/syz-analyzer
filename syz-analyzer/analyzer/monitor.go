@@ -53,6 +53,7 @@ func (monitor *Monitor) initHandling() {
 	http.Handle("/api/run_pool", monitor.RunPool())
 	http.Handle("/api/stop_pool", monitor.StopPool())
 	http.Handle("/api/stats.json", monitor.Stats())
+	http.Handle("/api/get_experiment", monitor.ExperimentStats())
 	http.Handle("/api/add_experiment", monitor.CreateExperiment())
 	http.Handle("/api/run_experiment", monitor.RunExperiment())
 	http.Handle("/api/stop_experiment", monitor.StopExperiment())
@@ -175,6 +176,43 @@ func (monitor *Monitor) Stats() http.Handler {
 		}
 
 		writer.Write(response)
+	})
+}
+
+// ExperimentStats godoc
+//
+// @Summary		Experiment statistics
+// @Description	Get a certain experiment execution statistics by it's id
+// @Tags			statistics
+// @Produce		json
+// @Param			id		query		string		true	"Experiment ID"
+// @Success		200		{object}	main.ResultJSON
+// @Failure		500		{object}	string
+// @Router		/api/get_experiment	[get]
+func (monitor *Monitor) ExperimentStats() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		enableCors(&w)
+		id := r.FormValue("id")
+
+		w.Header().Set("Content-Type", "application/json")
+
+		data, ok := monitor.stats.results[id]
+		if !ok {
+			http.Error(w, "experiment with given id doesn't exists", 500)
+			return
+		}
+
+		response, err := json.MarshalIndent(
+			data.JSON(),
+			"",
+			"\t",
+		)
+		if err != nil {
+			http.Error(w, err.Error(), 500)
+			return
+		}
+
+		w.Write(response)
 	})
 }
 

@@ -345,6 +345,29 @@ paths:
       summary: Delete programs
       tags:
       - programs
+  /api/get_experiment:
+    get:
+      description: Get a certain experiment execution statistics by it's id
+      parameters:
+      - description: Experiment ID
+        in: query
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.ResultJSON'
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Experiment statistics
+      tags:
+      - statistics
   /api/get_pools:
     get:
       description: get current pools information
