@@ -279,7 +279,7 @@ func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
 func (manager *Manager) buildKernel(link string, commit string, kernelConfig string) (string, string, error) {
 	folder, ok := manager.loadedKernels[link]
 	if !ok {
-		folder = "linux" + strconv.Itoa(len(manager.loadedKernels))
+		folder = manager.workingDir + "/linux" + strconv.Itoa(len(manager.loadedKernels))
 		manager.loadedKernels[link] = folder
 		cmd := exec.Command("git", "clone", link, folder)
 		log.Logf(0, cmd.String())
