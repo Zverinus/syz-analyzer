@@ -80,7 +80,6 @@ func (runner *Runner) Run(firstProgram []byte, taskID string, experimentID strin
 		if err != nil {
 			log.Logf(0, "Task %s of experiment %s: %v\n", taskID, experimentID, err)
 		}
-		log.Logf(0, "Results task %s of experiment %s: %s", taskID, experimentID, output)
 
 		args := &rpctypes.ProgramArgs{
 			Pool:         runner.pool,

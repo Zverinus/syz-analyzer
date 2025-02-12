@@ -170,7 +170,6 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 			}
 			shlogger.Logf("vm %d crash report: %s", vmKey(poolID, vmID), rep.String())
 			log.Logf(0, "vm %d crash report: %s\n", vmKey(poolID, vmID), rep.String())
-
 		}
 
 		// send crash report if we are waiting for it

@@ -41,6 +41,7 @@ func (server *RPCServer) NextProgram(args *rpctypes.ProgramArgs, res *rpctypes.P
 	}
 
 	log.Logf(0, "Next program %s for %d", nextProgramID, vmKey(args.Pool, args.VM))
+	log.Logf(0, "\n%++v\n", args)
 	res.TaskID = nextProgramID
 	res.ExperimentID = experimentID
 	res.Prog = nextProgram

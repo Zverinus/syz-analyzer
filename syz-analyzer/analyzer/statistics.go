@@ -200,7 +200,9 @@ func (stats *Statistics) addResult(result *rpctypes.ProgramArgs) {
 				stats.results[experimentID].trashErrors[errorID].reports[result.Pool] = make([]string, 0)
 			}
 
-			stats.results[experimentID].trashErrors[errorID].reports[result.Pool] = append(stats.results[experimentID].trashErrors[errorID].reports[result.Pool], string(result.Report))
+			if result.Report != nil {
+				stats.results[experimentID].trashErrors[errorID].reports[result.Pool] = append(stats.results[experimentID].trashErrors[errorID].reports[result.Pool], string(result.Report))
+			}
 			stats.results[experimentID].trashErrors[errorID].pools[result.Pool]++
 			stats.results[experimentID].trashErrors[errorID].count++
 		} else {
@@ -218,7 +220,9 @@ func (stats *Statistics) addResult(result *rpctypes.ProgramArgs) {
 
 			stats.errorRuns++
 			stats.results[experimentID].errorRuns++
-			stats.results[experimentID].errors[errorID].reports[result.Pool] = append(stats.results[experimentID].errors[errorID].reports[result.Pool], string(result.Report))
+			if result.Report != nil {
+				stats.results[experimentID].errors[errorID].reports[result.Pool] = append(stats.results[experimentID].errors[errorID].reports[result.Pool], string(result.Report))
+			}
 			stats.results[experimentID].errors[errorID].pools[result.Pool]++
 			stats.results[experimentID].errors[errorID].count++
 		}
