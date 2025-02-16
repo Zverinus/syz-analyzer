@@ -292,7 +292,7 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 	}
 
 	cmd := exec.Command("git", "checkout", commit)
-	dir := manager.workingDir + "/" + folder
+	dir := folder
 	log.Logf(0, dir)
 	shlogger.Log(dir)
 	cmd.Dir = dir
@@ -355,7 +355,8 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 	}
 
 	kernelImg := kernel + "/arch/x86/boot/bzImage"
-
+	log.Logf(0, kernel)
+	log.Logf(0, kernelImg)
 	return kernel, kernelImg, nil
 }
 
