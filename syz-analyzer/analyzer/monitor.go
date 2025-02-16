@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"strconv"
 
@@ -528,7 +529,7 @@ func (monitor *Monitor) CreatePool() http.Handler {
 		enableCors(&writer)
 
 		request.ParseMultipartForm(10 << 20)
-
+		var err error
 		log.Logf(0, "%v", request)
 		name := request.FormValue("name")
 		link := request.FormValue("link")
@@ -538,17 +539,32 @@ func (monitor *Monitor) CreatePool() http.Handler {
 		cpu, _ := strconv.Atoi(request.FormValue("cpu"))
 		memory, _ := strconv.Atoi(request.FormValue("memory"))
 		log.Logf(0, "\n%s %s %s %d %d %d %d\n", name, link, commit, procs, count, cpu, memory)
-		kernelConfig, _, err := request.FormFile("kernelConfig")
-		if err != nil {
-			http.Error(writer, err.Error(), 500)
-			return
-		}
-		defer kernelConfig.Close()
+		
+		var kernelConfigBuf *bytes.Buffer
+		if link != "" && commit != "" {
+			kernelConfig, _, err := request.FormFile("kernelConfig")
+			if err != nil {
+				http.Error(writer, err.Error(), 500)
+				return
+			}
+			defer kernelConfig.Close()
 
-		kernelConfigBuf := bytes.NewBuffer(nil)
-		if _, err := io.Copy(kernelConfigBuf, kernelConfig); err != nil {
-			http.Error(writer, err.Error(), 500)
-			return
+
+			kernelConfigBuf := bytes.NewBuffer(nil)
+			if _, err := io.Copy(kernelConfigBuf, kernelConfig); err != nil {
+				http.Error(writer, err.Error(), 500)
+				return
+			}
+		}
+
+		var bzImage multipart.File
+		if link == "" && commit == "" {
+			
+			bzImage, _, err = request.FormFile("bzImage")
+			if err != nil {
+				http.Error(writer, err.Error(), 500)
+				return
+			}
 		}
 
 		newPoolInfo := &AddPoolInfo{
@@ -560,8 +576,9 @@ func (monitor *Monitor) CreatePool() http.Handler {
 			cpu:          cpu,
 			memory:       memory,
 			kernelConfig: kernelConfigBuf.String(),
+			bzImage:      &bzImage,
 		}
-
+		
 		err = monitor.analyzer.CreatePool(newPoolInfo)
 		if err != nil {
 			http.Error(writer, err.Error(), 500)

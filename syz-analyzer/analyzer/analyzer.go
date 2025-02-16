@@ -80,6 +80,7 @@ func (analyzer *Analyzer) StopPool(poolID int) {
 
 // CreatePool starts a new pool. It buils a new kernel and runs vms with given config.
 func (analyzer *Analyzer) CreatePool(newPoolInfo *AddPoolInfo) error {
+	log.Logf(0, "Create new pool")
 	manager := analyzer.manager
 	err := manager.createPool(newPoolInfo)
 	if err != nil {

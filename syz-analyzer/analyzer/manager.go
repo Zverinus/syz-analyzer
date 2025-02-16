@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
+	"mime/multipart"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -28,6 +30,7 @@ type AddPoolInfo struct {
 	cpu          int
 	memory       int
 	kernelConfig string
+	bzImage 	 *multipart.File
 }
 
 type PoolInfo struct {
@@ -365,10 +368,35 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 	pool := *manager.pools[0]
 	config := *pool.config
 
-	kernel, kernelImg, err := manager.buildKernel(newPoolInfo.link, newPoolInfo.commit, newPoolInfo.kernelConfig)
+	var kernel, kernelImg string
+	var err error
+	if newPoolInfo.link != "" && newPoolInfo.commit != ""{
+		kernel, kernelImg, err = manager.buildKernel(newPoolInfo.link, newPoolInfo.commit, newPoolInfo.kernelConfig)
+		if err != nil {
+			return err
+		}
+	} else if newPoolInfo.bzImage != nil {
+		kernel = manager.workingDir + "/linux" + strconv.Itoa(len(manager.loadedKernels))
+		cmd := exec.Command("mkdir", "-p", kernel + "/arch/x86/boot/")
+		err := manager.runAndMonitor(cmd)
+		if err != nil {
+			return errors.New("Error creating bzImage folder: " + err.Error())
+		}
 
-	if err != nil {
-		return err
+		f, err := os.OpenFile(kernel+"/arch/x86/boot/bzImage", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
+		if err != nil {
+			return errors.New("Error creating bzImage: " + err.Error())
+		}
+		defer f.Close()
+
+		_, err = io.Copy(f, *newPoolInfo.bzImage)
+		if err != nil {
+			return errors.New("Error creating bzImage: " + err.Error())
+		}
+		
+		kernelImg = kernel + "/arch/x86/boot/bzImage"
+	} else {
+		return errors.New("Not enough data for creating pool")
 	}
 
 	config.Name = newPoolInfo.name
