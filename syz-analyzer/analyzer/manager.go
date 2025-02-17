@@ -21,6 +21,15 @@ import (
 	"github.com/google/syzkaller/vm"
 )
 
+const (
+	M_STATUS_CREATED  = "created"  // when a pool was just added
+	M_STATUS_RUNNING  = "running"  // while pool is runnig
+	M_STATUS_STOPPED  = "stopped"  // when working pool was stopped
+	M_STATUS_CLONING  = "cloning"  // while kernel git repository is being clonned
+	M_STATUS_BUILDING = "building" // while kernel image is being built
+	M_STATUS_ERROR    = "error"    // when some error occured whle creating new pool
+)
+
 type AddPoolInfo struct {
 	name         string
 	link         string
@@ -30,7 +39,7 @@ type AddPoolInfo struct {
 	cpu          int
 	memory       int
 	kernelConfig string
-	bzImage 	 *multipart.File
+	bzImage      *multipart.File
 }
 
 type PoolInfo struct {
@@ -40,7 +49,7 @@ type PoolInfo struct {
 	vmStopChan       chan bool
 	isWaitingCrashes bool
 	crashChan        chan *report.Report
-	isRunnig         bool
+	status           string
 }
 
 type Manager struct {
@@ -90,14 +99,14 @@ func NewPoolInfo() *PoolInfo {
 	return &PoolInfo{
 		vmStopChan:       make(chan bool),
 		crashChan:        make(chan *report.Report),
-		isRunnig:         false,
+		status:           M_STATUS_CREATED,
 		isWaitingCrashes: false,
 	}
 }
 
 func (manager *Manager) runPool(poolID int) {
 	pool := manager.pools[poolID]
-	pool.isRunnig = true
+	pool.status = M_STATUS_RUNNING
 
 	vmsCount := pool.pool.Count()
 	for vmID := 0; vmID < vmsCount; vmID++ {
@@ -107,7 +116,7 @@ func (manager *Manager) runPool(poolID int) {
 
 func (manager *Manager) stopPool(poolID int) {
 	pool := manager.pools[poolID]
-	pool.isRunnig = false
+	pool.status = M_STATUS_STOPPED
 
 	count := pool.pool.Count()
 	for i := 0; i < count; i++ {
@@ -117,16 +126,18 @@ func (manager *Manager) stopPool(poolID int) {
 
 // createInstancesFromPool starts vms of the given pool.
 func (manager *Manager) createInstancesFromPool(pool *PoolInfo) {
+	poolID := manager.addPool(pool)
+
+	manager.runPool(poolID)
+}
+
+func (manager *Manager) addPool(pool *PoolInfo) int {
+	pool.status = M_STATUS_CREATED
 	poolID := manager.poolsCounter
 	manager.poolsCounter++
 
-	pool.isRunnig = true
 	manager.pools[poolID] = pool
-
-	vmCount := pool.pool.Count()
-	for vmID := 0; vmID < vmCount; vmID++ {
-		go manager.createInstance(pool, poolID, vmID)
-	}
+	return poolID
 }
 
 // createInstance starts a vm of the pool.
@@ -189,7 +200,7 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 
 		instance.Close()
 
-		if !pool.isRunnig {
+		if pool.status == M_STATUS_STOPPED {
 			log.Logf(0, "Finish vm: %d %d", poolID, vmID)
 			break
 		}
@@ -201,12 +212,12 @@ type ManagerJSON struct {
 }
 
 type PoolInfoJSON struct {
-	IsRunning bool             `json:"isRunning"`
-	Procs     int              `json:"procs"`
-	Type      string           `json:"type"`
-	Count     int              `json:"count"`
-	Name      string           `json:"name"`
-	Config    mgrconfig.Config `json:"config" swaggerignore:"true"`
+	Status string           `json:"status"`
+	Procs  int              `json:"procs"`
+	Type   string           `json:"type"`
+	Count  int              `json:"count"`
+	Name   string           `json:"name"`
+	Config mgrconfig.Config `json:"config" swaggerignore:"true"`
 }
 
 func (manager *Manager) JSON() ManagerJSON {
@@ -214,12 +225,12 @@ func (manager *Manager) JSON() ManagerJSON {
 
 	for id, pool := range manager.pools {
 		poolJSON := &PoolInfoJSON{
-			IsRunning: pool.isRunnig,
-			Procs:     pool.config.Procs,
-			Type:      pool.config.Type,
-			Count:     pool.pool.Count(),
-			Name:      pool.config.Name,
-			Config:    *pool.config,
+			Status: pool.status,
+			Procs:  pool.config.Procs,
+			Type:   pool.config.Type,
+			Count:  pool.pool.Count(),
+			Name:   pool.config.Name,
+			Config: *pool.config,
 		}
 		data.Pools[id] = poolJSON
 	}
@@ -279,9 +290,10 @@ func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
 }
 
 // buildKernel clones kernel git repository and builds it's commit with certain config.
-func (manager *Manager) buildKernel(link string, commit string, kernelConfig string) (string, string, error) {
+func (manager *Manager) buildKernel(link string, commit string, kernelConfig string, pool *PoolInfo) (string, string, error) {
 	folder, ok := manager.loadedKernels[link]
 	if !ok {
+		pool.status = M_STATUS_CLONING
 		folder = manager.workingDir + "/linux" + strconv.Itoa(len(manager.loadedKernels))
 		manager.loadedKernels[link] = folder
 		cmd := exec.Command("git", "clone", link, folder)
@@ -294,6 +306,7 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 		}
 	}
 
+	pool.status = M_STATUS_BUILDING
 	cmd := exec.Command("git", "checkout", commit)
 	dir := folder
 	log.Logf(0, dir)
@@ -365,37 +378,44 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 
 // createPool creates and starts a new pool. It builds a new kernel image with git repository and config and start vms.
 func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
-	pool := *manager.pools[0]
+	basicPool := *manager.pools[0]
+	pool := &basicPool
+	poolID := manager.addPool(pool)
 	config := *pool.config
 
 	var kernel, kernelImg string
 	var err error
-	if newPoolInfo.link != "" && newPoolInfo.commit != ""{
-		kernel, kernelImg, err = manager.buildKernel(newPoolInfo.link, newPoolInfo.commit, newPoolInfo.kernelConfig)
+	if newPoolInfo.link != "" && newPoolInfo.commit != "" {
+		kernel, kernelImg, err = manager.buildKernel(newPoolInfo.link, newPoolInfo.commit, newPoolInfo.kernelConfig, pool)
 		if err != nil {
+			pool.status = M_STATUS_ERROR
 			return err
 		}
 	} else if newPoolInfo.bzImage != nil {
 		kernel = manager.workingDir + "/linux" + strconv.Itoa(len(manager.loadedKernels))
-		cmd := exec.Command("mkdir", "-p", kernel + "/arch/x86/boot/")
+		cmd := exec.Command("mkdir", "-p", kernel+"/")
 		err := manager.runAndMonitor(cmd)
 		if err != nil {
+			pool.status = M_STATUS_ERROR
 			return errors.New("Error creating bzImage folder: " + err.Error())
 		}
 
-		f, err := os.OpenFile(kernel+"/arch/x86/boot/bzImage", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
+		f, err := os.OpenFile(kernel+"/bzImage", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
 		if err != nil {
+			pool.status = M_STATUS_ERROR
 			return errors.New("Error creating bzImage: " + err.Error())
 		}
 		defer f.Close()
 
 		_, err = io.Copy(f, *newPoolInfo.bzImage)
 		if err != nil {
+			pool.status = M_STATUS_ERROR
 			return errors.New("Error creating bzImage: " + err.Error())
 		}
-		
-		kernelImg = kernel + "/arch/x86/boot/bzImage"
+
+		kernelImg = kernel + "/bzImage"
 	} else {
+		pool.status = M_STATUS_ERROR
 		return errors.New("Not enough data for creating pool")
 	}
 
@@ -418,7 +438,7 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 
 	pool.pool, _ = vm.Create(pool.config, false)
 	pool.reporter, _ = report.NewReporter(pool.config)
-	manager.createInstancesFromPool(&pool)
+	manager.runPool(poolID)
 
 	return nil
 }

@@ -539,7 +539,7 @@ func (monitor *Monitor) CreatePool() http.Handler {
 		cpu, _ := strconv.Atoi(request.FormValue("cpu"))
 		memory, _ := strconv.Atoi(request.FormValue("memory"))
 		log.Logf(0, "\n%s %s %s %d %d %d %d\n", name, link, commit, procs, count, cpu, memory)
-		
+
 		var kernelConfigBuf *bytes.Buffer
 		if link != "" && commit != "" {
 			kernelConfig, _, err := request.FormFile("kernelConfig")
@@ -548,7 +548,6 @@ func (monitor *Monitor) CreatePool() http.Handler {
 				return
 			}
 			defer kernelConfig.Close()
-
 
 			kernelConfigBuf := bytes.NewBuffer(nil)
 			if _, err := io.Copy(kernelConfigBuf, kernelConfig); err != nil {
@@ -559,7 +558,7 @@ func (monitor *Monitor) CreatePool() http.Handler {
 
 		var bzImage multipart.File
 		if link == "" && commit == "" {
-			
+
 			bzImage, _, err = request.FormFile("bzImage")
 			if err != nil {
 				http.Error(writer, err.Error(), 500)
@@ -578,7 +577,7 @@ func (monitor *Monitor) CreatePool() http.Handler {
 			kernelConfig: kernelConfigBuf.String(),
 			bzImage:      &bzImage,
 		}
-		
+
 		err = monitor.analyzer.CreatePool(newPoolInfo)
 		if err != nil {
 			http.Error(writer, err.Error(), 500)
