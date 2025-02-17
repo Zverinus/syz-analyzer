@@ -383,6 +383,10 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 	poolID := manager.addPool(pool)
 	config := *pool.config
 
+	config.Name = newPoolInfo.name
+	config.Procs = newPoolInfo.procs
+	pool.config = &config
+
 	var kernel, kernelImg string
 	var err error
 	if newPoolInfo.link != "" && newPoolInfo.commit != "" {
@@ -419,8 +423,6 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 		return errors.New("Not enough data for creating pool")
 	}
 
-	config.Name = newPoolInfo.name
-	config.Procs = newPoolInfo.procs
 	config.KernelObj = kernel
 
 	var vmData map[string]interface{}
