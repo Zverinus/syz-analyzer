@@ -129,7 +129,6 @@ func (stats *Statistics) setRunning(id string, isRunning bool) {
 
 // addExperiment creates a new experiment in statistics
 func (stats *Statistics) addExperiment(name string, programs []*ProgramRepeat, pools []int, repeat int, algorithmFlag int) error {
-	log.Logf(0, "PARsE %++v", stats)
 	if stats.results[name] != nil {
 		log.Errorf("experiment %s has been already added to the statistics", name)
 		shlogger.Logf("[ERROR] experiment %s has been already added to the statistics", name)

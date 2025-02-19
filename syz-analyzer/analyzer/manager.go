@@ -27,7 +27,7 @@ const (
 	M_STATUS_STOPPED  = "stopped"  // when working pool was stopped
 	M_STATUS_CLONING  = "cloning"  // while kernel git repository is being clonned
 	M_STATUS_BUILDING = "building" // while kernel image is being built
-	M_STATUS_ERROR    = "error"    // when some error occured whle creating new pool
+	M_STATUS_ERROR    = "error"    // when some error occured whle creating a new pool
 )
 
 type AddPoolInfo struct {
@@ -378,6 +378,7 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 
 // createPool creates and starts a new pool. It builds a new kernel image with git repository and config and start vms.
 func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
+	log.Logf(0, "start create pool")
 	basicPool := *manager.pools[0]
 	pool := &basicPool
 	poolID := manager.addPool(pool)

@@ -652,14 +652,14 @@ const docTemplate = `{
                 "count": {
                     "type": "integer"
                 },
-                "isRunning": {
-                    "type": "boolean"
-                },
                 "name": {
                     "type": "string"
                 },
                 "procs": {
                     "type": "integer"
+                },
+                "status": {
+                    "type": "string"
                 },
                 "type": {
                     "type": "string"
