@@ -50,6 +50,7 @@ type PoolInfo struct {
 	isWaitingCrashes bool
 	crashChan        chan *report.Report
 	status           string
+	errorMessage     string
 }
 
 type Manager struct {
@@ -212,12 +213,13 @@ type ManagerJSON struct {
 }
 
 type PoolInfoJSON struct {
-	Status string           `json:"status"`
-	Procs  int              `json:"procs"`
-	Type   string           `json:"type"`
-	Count  int              `json:"count"`
-	Name   string           `json:"name"`
-	Config mgrconfig.Config `json:"config" swaggerignore:"true"`
+	Status       string           `json:"status"`
+	Procs        int              `json:"procs"`
+	Type         string           `json:"type"`
+	Count        int              `json:"count"`
+	Name         string           `json:"name"`
+	ErrorMessage string           `json:"errorMessage"`
+	Config       mgrconfig.Config `json:"config" swaggerignore:"true"`
 }
 
 func (manager *Manager) JSON() ManagerJSON {
@@ -225,12 +227,13 @@ func (manager *Manager) JSON() ManagerJSON {
 
 	for id, pool := range manager.pools {
 		poolJSON := &PoolInfoJSON{
-			Status: pool.status,
-			Procs:  pool.config.Procs,
-			Type:   pool.config.Type,
-			Count:  pool.pool.Count(),
-			Name:   pool.config.Name,
-			Config: *pool.config,
+			Status:       pool.status,
+			Procs:        pool.config.Procs,
+			Type:         pool.config.Type,
+			Count:        pool.pool.Count(),
+			Name:         pool.config.Name,
+			ErrorMessage: pool.errorMessage,
+			Config:       *pool.config,
 		}
 		data.Pools[id] = poolJSON
 	}
@@ -394,6 +397,7 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 		kernel, kernelImg, err = manager.buildKernel(newPoolInfo.link, newPoolInfo.commit, newPoolInfo.kernelConfig, pool)
 		if err != nil {
 			pool.status = M_STATUS_ERROR
+			pool.errorMessage = err.Error()
 			return err
 		}
 	} else if newPoolInfo.bzImage != nil {
@@ -402,26 +406,34 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 		err := manager.runAndMonitor(cmd)
 		if err != nil {
 			pool.status = M_STATUS_ERROR
-			return errors.New("error creating bzImage folder: " + err.Error())
+			err = errors.New("error creating bzImage folder: " + err.Error())
+			pool.errorMessage = err.Error()
+			return err
 		}
 
 		f, err := os.OpenFile(kernel+"/arch/x86/boot/bzImage", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
 		if err != nil {
 			pool.status = M_STATUS_ERROR
-			return errors.New("error creating bzImage: " + err.Error())
+			err = errors.New("error creating bzImage: " + err.Error())
+			pool.errorMessage = err.Error()
+			return err
 		}
 		defer f.Close()
 
 		_, err = io.Copy(f, *newPoolInfo.bzImage)
 		if err != nil {
 			pool.status = M_STATUS_ERROR
-			return errors.New("error creating bzImage: " + err.Error())
+			err = errors.New("error creating bzImage: " + err.Error())
+			pool.errorMessage = err.Error()
+			return err
 		}
 
 		kernelImg = kernel + "/arch/x86/boot/bzImage"
 	} else {
 		pool.status = M_STATUS_ERROR
-		return errors.New("not enough data for creating pool")
+		err = errors.New("not enough data for creating pool")
+		pool.errorMessage = err.Error()
+		return err
 	}
 
 	config.KernelObj = kernel
