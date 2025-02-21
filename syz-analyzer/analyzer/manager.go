@@ -242,14 +242,14 @@ func (manager *Manager) JSON() ManagerJSON {
 func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
-		shlogger.Logf("Error getting stdout pipe: %s", err.Error())
-		return errors.New("Error getting stdout pipe: " + err.Error())
+		shlogger.Logf("error getting stdout pipe: %s", err.Error())
+		return errors.New("error getting stdout pipe: " + err.Error())
 	}
 
 	stderr, err := cmd.StderrPipe()
 	if err != nil {
-		shlogger.Logf("Error getting stderr pipe: %s", err.Error())
-		return errors.New("Error getting stderr pipe: " + err.Error())
+		shlogger.Logf("error getting stderr pipe: %s", err.Error())
+		return errors.New("error getting stderr pipe: " + err.Error())
 	}
 
 	stdoutDone := make(chan struct{})
@@ -302,19 +302,18 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 		cmd.Dir = manager.workingDir
 		err := manager.runAndMonitor(cmd)
 		if err != nil {
-			return "", "", errors.New("Error with cloning repository: " + err.Error())
+			return "", "", errors.New("error with cloning repository: " + err.Error())
 		}
 	}
 
 	pool.status = M_STATUS_BUILDING
 	cmd := exec.Command("git", "checkout", commit)
-	dir := folder
-	log.Logf(0, dir)
-	shlogger.Log(dir)
-	cmd.Dir = dir
+	log.Logf(0, folder)
+	shlogger.Log(folder)
+	cmd.Dir = folder
 	err := manager.runAndMonitor(cmd)
 	if err != nil {
-		return "", "", errors.New("Error with checkout in repository: " + err.Error())
+		return "", "", errors.New("error with checkout in repository: " + err.Error())
 	}
 
 	number, ok := manager.kernelsNumber[folder]
@@ -326,48 +325,49 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 
 	outputDirectory := "kernel" + strconv.Itoa(number)
 
-	kernel := dir + "/" + outputDirectory
+	kernel := folder + "/" + outputDirectory
 
 	log.Logf(0, "Kernel link: %s", kernel)
 	shlogger.Logf("Kernel link: %s", kernel)
+
 	cmd = exec.Command("make", "O="+outputDirectory, "defconfig")
-	cmd.Dir = dir
+	cmd.Dir = folder
 	err = manager.runAndMonitor(cmd)
 	if err != nil {
-		return "", "", errors.New("Error with kernel make: " + err.Error())
+		return "", "", errors.New("error with kernel make: " + err.Error())
 	}
 
 	cmd = exec.Command("make", "O="+outputDirectory, "kvm_guest.config")
-	cmd.Dir = dir
+	cmd.Dir = folder
 	err = manager.runAndMonitor(cmd)
 	if err != nil {
-		return "", "", errors.New("Error with kernel make: " + err.Error())
+		return "", "", errors.New("error with kernel make: " + err.Error())
 	}
 
-	f, err := os.OpenFile(kernel+"/.config", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
+	f, err := os.OpenFile(kernel+"/.config", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0664)
 	if err != nil {
-		return "", "", errors.New("Error with kernel make: " + err.Error())
+		return "", "", errors.New("error with kernel make: " + err.Error())
 	}
 	_, err = f.WriteString(kernelConfig)
 	if err != nil {
-		return "", "", errors.New("Error with kernel make: " + err.Error())
+		return "", "", errors.New("error with kernel make: " + err.Error())
 	}
-	if err := f.Close(); err != nil {
-		return "", "", errors.New("Error with kernel make: " + err.Error())
+	if err = f.Close(); err != nil {
+		return "", "", errors.New("error with kernel make: " + err.Error())
 	}
 
 	cmd = exec.Command("make", "O="+outputDirectory, "olddefconfig")
-	cmd.Dir = dir
+	cmd.Dir = folder
 	err = manager.runAndMonitor(cmd)
 	if err != nil {
-		return "", "", errors.New("Error with kernel make: " + err.Error())
+		return "", "", errors.New("error with kernel make: " + err.Error())
 	}
 
 	cmd = exec.Command("make", "-j", "8", "O="+outputDirectory)
-	cmd.Dir = dir
+	cmd.Dir = folder
 	err = manager.runAndMonitor(cmd)
 	if err != nil {
-		return "", "", errors.New("Error in building kernel: " + err.Error())
+		return "", "", errors.New("error in building kernel: " + err.Error())
 	}
 
 	kernelImg := kernel + "/arch/x86/boot/bzImage"
@@ -398,33 +398,35 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 		}
 	} else if newPoolInfo.bzImage != nil {
 		kernel = manager.workingDir + "/linux" + strconv.Itoa(len(manager.loadedKernels))
-		cmd := exec.Command("mkdir", "-p", kernel+"/")
+		cmd := exec.Command("mkdir", "-p", kernel+"/arch/x86/boot/")
 		err := manager.runAndMonitor(cmd)
 		if err != nil {
 			pool.status = M_STATUS_ERROR
-			return errors.New("Error creating bzImage folder: " + err.Error())
+			return errors.New("error creating bzImage folder: " + err.Error())
 		}
 
-		f, err := os.OpenFile(kernel+"/bzImage", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
+		f, err := os.OpenFile(kernel+"/arch/x86/boot/bzImage", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
 		if err != nil {
 			pool.status = M_STATUS_ERROR
-			return errors.New("Error creating bzImage: " + err.Error())
+			return errors.New("error creating bzImage: " + err.Error())
 		}
 		defer f.Close()
 
 		_, err = io.Copy(f, *newPoolInfo.bzImage)
 		if err != nil {
 			pool.status = M_STATUS_ERROR
-			return errors.New("Error creating bzImage: " + err.Error())
+			return errors.New("error creating bzImage: " + err.Error())
 		}
 
-		kernelImg = kernel + "/bzImage"
+		kernelImg = kernel + "/arch/x86/boot/bzImage"
 	} else {
 		pool.status = M_STATUS_ERROR
-		return errors.New("Not enough data for creating pool")
+		return errors.New("not enough data for creating pool")
 	}
 
 	config.KernelObj = kernel
+	config.KernelSrc = kernel
+	config.KernelBuildSrc = kernel
 
 	var vmData map[string]interface{}
 	_ = json.Unmarshal(config.VM, &vmData)
@@ -439,7 +441,9 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 
 	pool.config = &config
 
-	pool.pool, _ = vm.Create(pool.config, false)
+	shlogger.Logf("config: %++v", config)
+
+	pool.pool, _ = vm.Create(pool.config, true)
 	pool.reporter, _ = report.NewReporter(pool.config)
 	manager.runPool(poolID)
 

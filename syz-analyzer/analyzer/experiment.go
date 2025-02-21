@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/google/syzkaller/pkg/log"
+	"github.com/google/syzkaller/syz-analyzer/shlogger"
 )
 
 type ProgramRepeat struct {
@@ -88,9 +89,11 @@ func (experiment *Experiment) Run() {
 			copy(tasks, experiment.tasks)
 			for _, task := range tasks {
 				analyzer.tasksQueue.push(vmKey(poolID, vmID), &task)
+				shlogger.Logf("queue %d: %++v", vmKey(poolID, vmID), analyzer.tasksQueue.queue[vmKey(poolID, vmID)])
 			}
 		}
 	}
+	shlogger.Logf("queue all: %++v", analyzer.tasksQueue.queue)
 }
 
 func (experiment *Experiment) Stop() {
@@ -112,6 +115,6 @@ func (experiment *Experiment) Stop() {
 		}
 	}
 
-	log.Logf(0, "Experiment has been stopped")
+	log.Logf(0, "Experiment %s has been stopped", experiment.name)
 	experiment.isRunning = false
 }
