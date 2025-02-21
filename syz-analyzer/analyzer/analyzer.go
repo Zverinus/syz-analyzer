@@ -113,7 +113,7 @@ func (analyzer *Analyzer) NextProgram(vmID int) (string, string, []byte, error) 
 		return "", "", nil, err
 	}
 	nextProgram := task.program.Serialize()
-	return task.id, task.experimentID, nextProgram, err
+	return task.id, task.experimentID, nextProgram, nil
 }
 
 func (analyzer *Analyzer) findCrashProgram(poolID, vmID int, error string) {

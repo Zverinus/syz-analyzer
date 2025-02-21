@@ -71,7 +71,7 @@ func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, p
 }
 
 func (experiment *Experiment) Run() {
-	log.Logf(0, "Experiment has been started")
+	log.Logf(0, "Experiment %s has been started", experiment.name)
 	experiment.isRunning = true
 
 	analyzer := experiment.analyzer
