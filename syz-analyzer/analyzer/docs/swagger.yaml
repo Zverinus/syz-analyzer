@@ -34,15 +34,29 @@ definitions:
     type: object
   main.ManagerJSON:
     properties:
+      KernelsNumber:
+        additionalProperties:
+          type: integer
+        type: object
+      imagesCounter:
+        type: integer
+      loadedKernels:
+        additionalProperties:
+          type: string
+        type: object
       pools:
         additionalProperties:
           $ref: '#/definitions/main.PoolInfoJSON'
         type: object
+      poolsCounter:
+        type: integer
     type: object
   main.PoolInfoJSON:
     properties:
       count:
         type: integer
+      errorMessage:
+        type: string
       name:
         type: string
       procs:
@@ -211,12 +225,10 @@ paths:
       - description: Kernel repository link
         in: query
         name: link
-        required: true
         type: string
       - description: Commit hashcode
         in: query
         name: commit
-        required: true
         type: string
       - description: Number of proccesses
         in: query
@@ -241,7 +253,14 @@ paths:
       - description: Kernel config file
         in: formData
         name: kernelConfig
-        required: true
+        type: file
+      - description: bzImage file
+        in: formData
+        name: bzImage
+        type: file
+      - description: vmlinux file
+        in: formData
+        name: vmlinux
         type: file
       responses:
         "200":

@@ -10,9 +10,11 @@ import (
 	"time"
 
 	"github.com/google/syzkaller/pkg/log"
+	"github.com/google/syzkaller/pkg/report"
 	"github.com/google/syzkaller/syz-analyzer/classfier"
 	"github.com/google/syzkaller/syz-analyzer/rpctypes"
 	"github.com/google/syzkaller/syz-analyzer/shlogger"
+	"github.com/google/syzkaller/vm"
 )
 
 // Statistics realises logic of obtaining and storing data from executions.
@@ -349,6 +351,7 @@ func (result *Result) JSON() ResultJSON {
 type DataJSON struct {
 	Statistics StatisticsJSON `json:"statistics"`
 	Programs   []ProgramJSON  `json:"programs"`
+	Manager    ManagerJSON    `json:"manager"`
 }
 
 func (stats *Statistics) ParseData(jsonFile string) {
@@ -370,6 +373,7 @@ func (stats *Statistics) ParseData(jsonFile string) {
 
 	stats.ParseStats(data.Statistics)
 	stats.ParsePrograms(data.Programs)
+	stats.ParseManager(data.Manager)
 }
 
 // ParseStats converts and adds json file to current statistics.
@@ -438,6 +442,37 @@ func (stats *Statistics) ParsePrograms(programs []ProgramJSON) {
 	}
 }
 
+func (stats *Statistics) ParseManager(managerJSON ManagerJSON) {
+	manager := stats.analyzer.manager
+	for id, pool := range managerJSON.Pools {
+		if _, ok := manager.pools[id]; !ok {
+			var err error
+			newPool := NewPoolInfo()
+			newPool.config = &pool.Config
+			newPool.pool, err = vm.Create(newPool.config, manager.debug)
+			if err != nil {
+				log.Fatalf("failed to create vm for pool %d: %v", id, err)
+			}
+			newPool.reporter, err = report.NewReporter(newPool.config)
+			if err != nil {
+				log.Fatalf("failed to create reporter for pool %d: %v", id, err)
+			}
+
+			manager.pools[id] = newPool
+			newPool.status = pool.Status
+			newPool.errorMessage = pool.ErrorMessage
+			if newPool.status == M_STATUS_RUNNING {
+				manager.runPool(id)
+			}
+		}
+	}
+	manager.poolsCounter = managerJSON.PoolsCounter
+	manager.imagesCounter = managerJSON.ImagesCounter
+	manager.loadedKernels = managerJSON.LoadedKernels
+	manager.kernelsNumber = managerJSON.KernelsNumber
+
+}
+
 // Save saves analyse results to the file.
 func (stats *Statistics) Save() {
 	statistics := stats.JSON()
@@ -449,9 +484,11 @@ func (stats *Statistics) Save() {
 			Prog: string(prog.prog.Serialize()),
 		})
 	}
+	manager := stats.analyzer.manager.JSON()
 	data := DataJSON{
 		Statistics: statistics,
 		Programs:   programs,
+		Manager:    manager,
 	}
 	jsonData, err := json.MarshalIndent(data, "", "\t")
 	if err != nil {

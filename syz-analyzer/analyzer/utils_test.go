@@ -18,7 +18,7 @@ func createTestAnalyzer(t *testing.T) *Analyzer {
 		programs:    make(map[string]*Program),
 		experiments: make(map[string]*Experiment),
 	}
-	analyzer.manager = NewManager(analyzer, target, "", 8080, "", "")
+	analyzer.manager = NewManager(analyzer, target, "", 8080, "", "", false)
 
 	analyzer.server, err = createRPCServer(analyzer)
 	if err != nil {

@@ -514,13 +514,15 @@ func (monitor *Monitor) DeletePrograms() http.Handler {
 //	@Description	Create a new pool
 //	@Tags			pools
 //	@Param			name				query		string	true	"Pool's name"
-//	@Param			link				query		string	true	"Kernel repository link"
-//	@Param			commit				query		string	true	"Commit hashcode"
+//	@Param			link				query		string	false	"Kernel repository link"
+//	@Param			commit				query		string	false	"Commit hashcode"
 //	@Param			procs				query		integer	true	"Number of proccesses"
 //	@Param			count				query		integer	true	"Number of virtual machines"
 //	@Param			cpu					query		integer	true	"Number of cpus per machine"
 //	@Param			memory				query		integer	true	"Size of memory per machine"
-//	@Param			kernelConfig		formData	file	true	"Kernel config file"
+//	@Param			kernelConfig		formData	file	false	"Kernel config file"
+//	@Param			bzImage				formData	file	false	"bzImage file"
+//	@Param			vmlinux				formData	file	false	"vmlinux file"
 //	@Success		200		{object}	string
 //	@Failure		500		{object}	string
 //	@Router			/api/create_pool	[post]
@@ -541,6 +543,7 @@ func (monitor *Monitor) CreatePool() http.Handler {
 		log.Logf(0, "\n%s %s %s %d %d %d %d\n", name, link, commit, procs, count, cpu, memory)
 
 		var kernelConfigBuf *bytes.Buffer
+
 		if link != "" && commit != "" {
 			kernelConfig, _, err := request.FormFile("kernelConfig")
 			if err != nil {
@@ -549,7 +552,7 @@ func (monitor *Monitor) CreatePool() http.Handler {
 			}
 			defer kernelConfig.Close()
 
-			kernelConfigBuf := bytes.NewBuffer(nil)
+			kernelConfigBuf = bytes.NewBuffer(nil)
 			if _, err := io.Copy(kernelConfigBuf, kernelConfig); err != nil {
 				http.Error(writer, err.Error(), 500)
 				return
@@ -557,9 +560,16 @@ func (monitor *Monitor) CreatePool() http.Handler {
 		}
 
 		var bzImage multipart.File
+		var vmlinux multipart.File
 		if link == "" && commit == "" {
 
 			bzImage, _, err = request.FormFile("bzImage")
+			if err != nil {
+				http.Error(writer, err.Error(), 500)
+				return
+			}
+
+			vmlinux, _, err = request.FormFile("vmlinux")
 			if err != nil {
 				http.Error(writer, err.Error(), 500)
 				return
@@ -576,6 +586,7 @@ func (monitor *Monitor) CreatePool() http.Handler {
 			memory:       memory,
 			kernelConfig: kernelConfigBuf.String(),
 			bzImage:      &bzImage,
+			vmlinux:      &vmlinux,
 		}
 
 		err = monitor.analyzer.CreatePool(newPoolInfo)

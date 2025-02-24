@@ -152,15 +152,13 @@ const docTemplate = `{
                         "type": "string",
                         "description": "Kernel repository link",
                         "name": "link",
-                        "in": "query",
-                        "required": true
+                        "in": "query"
                     },
                     {
                         "type": "string",
                         "description": "Commit hashcode",
                         "name": "commit",
-                        "in": "query",
-                        "required": true
+                        "in": "query"
                     },
                     {
                         "type": "integer",
@@ -194,8 +192,19 @@ const docTemplate = `{
                         "type": "file",
                         "description": "Kernel config file",
                         "name": "kernelConfig",
-                        "in": "formData",
-                        "required": true
+                        "in": "formData"
+                    },
+                    {
+                        "type": "file",
+                        "description": "bzImage file",
+                        "name": "bzImage",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "file",
+                        "description": "vmlinux file",
+                        "name": "vmlinux",
+                        "in": "formData"
                     }
                 ],
                 "responses": {
@@ -638,11 +647,29 @@ const docTemplate = `{
         "main.ManagerJSON": {
             "type": "object",
             "properties": {
+                "KernelsNumber": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "integer"
+                    }
+                },
+                "imagesCounter": {
+                    "type": "integer"
+                },
+                "loadedKernels": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
                 "pools": {
                     "type": "object",
                     "additionalProperties": {
                         "$ref": "#/definitions/main.PoolInfoJSON"
                     }
+                },
+                "poolsCounter": {
+                    "type": "integer"
                 }
             }
         },
@@ -651,6 +678,9 @@ const docTemplate = `{
             "properties": {
                 "count": {
                     "type": "integer"
+                },
+                "errorMessage": {
+                    "type": "string"
                 },
                 "name": {
                     "type": "string"

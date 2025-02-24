@@ -33,6 +33,7 @@ func main() {
 	flagAddress := flag.String("address", "127.0.0.1:8080", "address for the http server.")
 	flagData := flag.String("data", "", "path current data in json file, if exists")
 	flagUpdateData := flag.Int("update", 0, "automatic data saving each x seconds (never if 0)")
+	flagClearPoolsFolder := flag.Bool("clear-pools", false, "clear folder with previously added pools")
 	flag.Parse()
 
 	if len(configs) == 0 {
@@ -92,10 +93,12 @@ func main() {
 	analyzer.server = server
 
 	// Delete directory for custom kernels and create a new one
-	os.RemoveAll("./kernels/")
-	os.MkdirAll("./kernels/", os.ModePerm)
+	if *flagClearPoolsFolder {
+		os.RemoveAll("./kernels/")
+	}
+	os.MkdirAll("./kernels/", 0775)
 
-	analyzer.manager = NewManager(analyzer, config.Target, "", analyzer.server.port, executorBin, runnerBin)
+	analyzer.manager = NewManager(analyzer, config.Target, "", analyzer.server.port, executorBin, runnerBin, *flagDebug)
 
 	analyzer.initialiseInstances(pools)
 
