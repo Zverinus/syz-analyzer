@@ -49,5 +49,4 @@ test-job:       # This job runs in the build stage, which runs first.
     - export PATH=$PATH:$(go env GOPATH)/bin
     - apt-get -yq install git
     - make descriptions
-    - touch .descriptions
-    - SYZ_CLANG=yes go test -short -vet=off -coverprofile=.coverage.txt ./dashboard/app
+    - SYZ_CLANG=yes go test -coverprofile=.coverage.txt github.com/google/syzkaller/syz-analyzer/analyzer
