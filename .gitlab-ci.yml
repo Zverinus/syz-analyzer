@@ -48,10 +48,6 @@ test-job:       # This job runs in the build stage, which runs first.
     - export PATH=$GOROOT/bin:$PATH
     - export PATH=$PATH:$(go env GOPATH)/bin
     - apt-get -yq install git
-    - go list -f '{{.Stale}}' ./sys/syz-sysgen | grep -q false || go install ./sys/syz-sysgen
-    - export GOBIN=$(shell pwd -P)/bin
-    - go install ./sys/syz-sysgen
-    - make .descriptions
-    - bin/syz-sysgen
+    - make descriptions
     - touch .descriptions
     - SYZ_CLANG=yes go test -short -vet=off -coverprofile=.coverage.txt ./dashboard/app
