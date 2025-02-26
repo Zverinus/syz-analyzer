@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/google/syzkaller/pkg/log"
+	"github.com/google/syzkaller/pkg/mgrconfig"
 	"github.com/google/syzkaller/pkg/report"
 	"github.com/google/syzkaller/syz-analyzer/classfier"
 	"github.com/google/syzkaller/syz-analyzer/rpctypes"
@@ -449,6 +450,15 @@ func (stats *Statistics) ParseManager(managerJSON ManagerJSON) {
 			var err error
 			newPool := NewPoolInfo()
 			newPool.config = &pool.Config
+			configData, err := json.Marshal(pool.Config)
+			if err != nil {
+				log.Fatalf("failed to marshal config data for pool %d: %v", id, err)
+			}
+			config, err := mgrconfig.LoadData(configData)
+			if err != nil {
+				log.Fatalf("failed to load config data for pool %d: %v", id, err)
+			}
+			newPool.config = config
 			newPool.pool, err = vm.Create(newPool.config, manager.debug)
 			if err != nil {
 				log.Fatalf("failed to create vm for pool %d: %v", id, err)

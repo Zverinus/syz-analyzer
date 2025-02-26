@@ -75,7 +75,6 @@ func main() {
 	if !osutil.IsExist(runnerBin) {
 		log.Fatalf("bad syzkaller config: can't find %v", executorBin)
 	}
-
 	analyzer := &Analyzer{
 		target:      config.Target,
 		addr:        addr,
