@@ -540,7 +540,6 @@ func (monitor *Monitor) CreatePool() http.Handler {
 		count, _ := strconv.Atoi(request.FormValue("count"))
 		cpu, _ := strconv.Atoi(request.FormValue("cpu"))
 		memory, _ := strconv.Atoi(request.FormValue("memory"))
-		log.Logf(0, "\n%s %s %s %d %d %d %d\n", name, link, commit, procs, count, cpu, memory)
 
 		var kernelConfigBuf *bytes.Buffer
 
@@ -553,7 +552,7 @@ func (monitor *Monitor) CreatePool() http.Handler {
 			defer kernelConfig.Close()
 
 			kernelConfigBuf = bytes.NewBuffer(nil)
-			if _, err := io.Copy(kernelConfigBuf, kernelConfig); err != nil {
+			if _, err = io.Copy(kernelConfigBuf, kernelConfig); err != nil {
 				http.Error(writer, err.Error(), 500)
 				return
 			}

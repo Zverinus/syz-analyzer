@@ -446,34 +446,31 @@ func (stats *Statistics) ParsePrograms(programs []ProgramJSON) {
 func (stats *Statistics) ParseManager(managerJSON ManagerJSON) {
 	manager := stats.analyzer.manager
 	for id, pool := range managerJSON.Pools {
-		if _, ok := manager.pools[id]; !ok {
-			var err error
-			newPool := NewPoolInfo()
-			newPool.config = &pool.Config
-			configData, err := json.Marshal(pool.Config)
-			if err != nil {
-				log.Fatalf("failed to marshal config data for pool %d: %v", id, err)
-			}
-			config, err := mgrconfig.LoadData(configData)
-			if err != nil {
-				log.Fatalf("failed to load config data for pool %d: %v", id, err)
-			}
-			newPool.config = config
-			newPool.pool, err = vm.Create(newPool.config, manager.debug)
-			if err != nil {
-				log.Fatalf("failed to create vm for pool %d: %v", id, err)
-			}
-			newPool.reporter, err = report.NewReporter(newPool.config)
-			if err != nil {
-				log.Fatalf("failed to create reporter for pool %d: %v", id, err)
-			}
+		var err error
+		newPool := NewPoolInfo()
+		configData, err := json.Marshal(pool.Config)
+		if err != nil {
+			log.Fatalf("failed to marshal config data for pool %d: %v", id, err)
+		}
+		config, err := mgrconfig.LoadData(configData)
+		if err != nil {
+			log.Fatalf("failed to load config data for pool %d: %v", id, err)
+		}
+		newPool.config = config
+		newPool.pool, err = vm.Create(config, manager.debug)
+		if err != nil {
+			log.Fatalf("failed to create vm for pool %d: %v", id, err)
+		}
+		newPool.reporter, err = report.NewReporter(config)
+		if err != nil {
+			log.Fatalf("failed to create reporter for pool %d: %v", id, err)
+		}
 
-			manager.pools[id] = newPool
-			newPool.status = pool.Status
-			newPool.errorMessage = pool.ErrorMessage
-			if newPool.status == M_STATUS_RUNNING {
-				manager.runPool(id)
-			}
+		manager.pools[id] = newPool
+		newPool.status = pool.Status
+		newPool.errorMessage = pool.ErrorMessage
+		if newPool.status == M_STATUS_RUNNING {
+			manager.runPool(id)
 		}
 	}
 	manager.poolsCounter = managerJSON.PoolsCounter
