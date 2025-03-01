@@ -386,7 +386,7 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 		return "", "", errors.New("error with kernel make: " + err.Error())
 	}
 
-	cmd = exec.Command("make", "-j", "8", "O="+outputDirectory)
+	cmd = exec.Command("make", "-j", "4", "O="+outputDirectory)
 	cmd.Dir = folder
 	err = manager.runAndMonitor(cmd)
 	if err != nil {
@@ -401,7 +401,7 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 
 // createPool creates and starts a new pool. It builds a new kernel image with git repository and config and start vms.
 func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
-	log.Logf(0, "start create pool")
+	log.Logf(0, "start create pool %s", newPoolInfo.name)
 	basicPool := *manager.pools[0]
 	pool := NewPoolInfo()
 	poolID := manager.addPool(pool)
@@ -489,14 +489,26 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 	config.KernelBuildSrc = kernel
 
 	var vmData map[string]interface{}
-	_ = json.Unmarshal(config.VM, &vmData)
+	err = json.Unmarshal(config.VM, &vmData)
+	if err != nil {
+		pool.status = M_STATUS_ERROR
+		err = errors.New("failed to parse vm data: " + err.Error())
+		pool.errorMessage = err.Error()
+		return err
+	}
 
 	vmData["count"] = newPoolInfo.count
 	vmData["cpu"] = newPoolInfo.cpu
 	vmData["mem"] = newPoolInfo.memory
 	vmData["kernel"] = kernelImg
 
-	vmJson, _ := json.Marshal(vmData)
+	vmJson, err := json.Marshal(vmData)
+	if err != nil {
+		pool.status = M_STATUS_ERROR
+		err = errors.New("failed to marshal vm data: " + err.Error())
+		pool.errorMessage = err.Error()
+		return err
+	}
 	config.VM = vmJson
 
 	pool.pool, err = vm.Create(pool.config, manager.debug)
