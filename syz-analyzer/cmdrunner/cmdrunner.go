@@ -30,7 +30,7 @@ func RunAndMonitor(cmd *exec.Cmd) error {
 		scanner := bufio.NewScanner(stdout)
 		for scanner.Scan() {
 			log.Logf(0, "[stdout] %s", scanner.Text())
-			shlogger.Log("[stdout] " + scanner.Text())
+			shlogger.Logf("[stdout] %s", scanner.Text())
 		}
 		close(stdoutDone)
 	}()
@@ -39,7 +39,7 @@ func RunAndMonitor(cmd *exec.Cmd) error {
 		scanner := bufio.NewScanner(stderr)
 		for scanner.Scan() {
 			log.Logf(0, "[stderr] %s", scanner.Text())
-			shlogger.Log("[stderr] " + scanner.Text())
+			shlogger.Logf("[stderr] %s", scanner.Text())
 		}
 		close(stderrDone)
 	}()

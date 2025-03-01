@@ -1,16 +1,37 @@
 package main
 
+import (
+	"os/exec"
+
+	"github.com/google/syzkaller/pkg/log"
+	"github.com/google/syzkaller/syz-analyzer/cmdrunner"
+	"github.com/google/syzkaller/syz-analyzer/shlogger"
+)
+
 type BisectExperiment struct {
-	analyzer  *Analyzer
-	name      string
-	tasks     []Task
-	pools     []int
-	repeat    int
-	err       string
-	isRunning bool
+	analyzer     *Analyzer
+	name         string
+	tasks        []Task
+	repeat       int
+	errMessage   string
+	link         string
+	goodCommit   string
+	badCommit    string
+	kernelConfig string
+	isRunning    bool
 }
 
-func NewBisectExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, pools []int, repeat int, err string) *BisectExperiment {
+func NewBisectExperiment(
+	analyzer *Analyzer,
+	name string,
+	programs []*ProgramRepeat,
+	repeat int,
+	errMessage string,
+	link string,
+	goodCommit string,
+	badCommit string,
+	kernelConfig string,
+) *BisectExperiment {
 	tasks := make([]Task, 0)
 
 	for _, data := range programs {
@@ -27,13 +48,15 @@ func NewBisectExperiment(analyzer *Analyzer, name string, programs []*ProgramRep
 	}
 
 	return &BisectExperiment{
-		analyzer:  analyzer,
-		name:      name,
-		tasks:     tasks,
-		pools:     pools,
-		repeat:    repeat,
-		err:       err,
-		isRunning: false,
+		analyzer:   analyzer,
+		name:       name,
+		tasks:      tasks,
+		repeat:     repeat,
+		errMessage: errMessage,
+		link:       link,
+		goodCommit: goodCommit,
+		badCommit:  badCommit,
+		isRunning:  false,
 	}
 }
 
@@ -46,9 +69,54 @@ func (*BisectExperiment) Type() string {
 }
 
 func (experiment *BisectExperiment) Run() {
+	manager := experiment.analyzer.manager
 
+	folder, err := manager.cloneKernel(experiment.link)
+	if err != nil {
+		log.Logf(0, "%v", err)
+		shlogger.Logf("%v", err)
+		return
+	}
+
+	cmd := exec.Command("git", "bisect", "start")
+	cmd.Dir = folder
+	err = cmdrunner.RunAndMonitor(cmd)
+	if err != nil {
+		log.Logf(0, "%v", err)
+		shlogger.Logf("%v", err)
+		return
+	}
+
+	cmd = exec.Command("git", "bisect", "bad", experiment.badCommit)
+	cmd.Dir = folder
+	err = cmdrunner.RunAndMonitor(cmd)
+	if err != nil {
+		log.Logf(0, "%v", err)
+		shlogger.Logf("%v", err)
+		return
+	}
+
+	cmd = exec.Command("git", "bisect", "good", experiment.goodCommit)
+	cmd.Dir = folder
+	err = cmdrunner.RunAndMonitor(cmd)
+	if err != nil {
+		log.Logf(0, "%v", err)
+		shlogger.Logf("%v", err)
+		return
+	}
+
+	// loop
+	// wait
+	// rebuild kernel
+	// git bisect good/bad
+	// loop
+	// get final commit
+
+	// cmd := exec.Command("git", "clone", link, folder)
+	// cmd.Dir = experiment.analyzer.manager.workingDir
+	// err := cmdrunner.RunAndMonitor(cmd)
 }
 
 func (experiment *BisectExperiment) Stop() {
-
+	experiment.isRunning = false
 }

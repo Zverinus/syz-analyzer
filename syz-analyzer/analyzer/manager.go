@@ -112,6 +112,29 @@ func NewPoolInfo() *PoolInfo {
 	}
 }
 
+func (pool *PoolInfo) Copy() *PoolInfo {
+	name := pool.config.Name
+	newPool := NewPoolInfo()
+	configData, err := json.Marshal(pool.config)
+	if err != nil {
+		log.Fatalf("failed to marshal config data for pool %s: %v", name, err)
+	}
+	config, err := mgrconfig.LoadData(configData)
+	if err != nil {
+		log.Fatalf("failed to load config data for pool %s: %v", name, err)
+	}
+	newPool.config = config
+	newPool.pool, err = vm.Create(config, false)
+	if err != nil {
+		log.Fatalf("failed to create vm for pool %s: %v", name, err)
+	}
+	newPool.reporter, err = report.NewReporter(config)
+	if err != nil {
+		log.Fatalf("failed to create reporter for pool %s: %v", name, err)
+	}
+	return newPool
+}
+
 func (manager *Manager) runPool(poolID int) {
 	pool := manager.pools[poolID]
 	pool.status = M_STATUS_RUNNING
@@ -264,27 +287,33 @@ func (manager *Manager) JSON() ManagerJSON {
 	return data
 }
 
-// buildKernel clones kernel git repository and builds it's commit with certain config.
-func (manager *Manager) buildKernel(link string, commit string, kernelConfig string, pool *PoolInfo) (string, string, error) {
+func (manager *Manager) cloneKernel(link string) (string, error) {
 	folder, ok := manager.loadedKernels[link]
 	if !ok {
-		pool.status = M_STATUS_CLONING
 		folder = manager.workingDir + "/linux" + strconv.Itoa(len(manager.loadedKernels))
-		manager.loadedKernels[link] = folder
 		cmd := exec.Command("git", "clone", link, folder)
-		log.Logf(0, cmd.String())
-		shlogger.Log(cmd.String())
 		cmd.Dir = manager.workingDir
 		err := cmdrunner.RunAndMonitor(cmd)
 		if err != nil {
-			return "", "", errors.New("error with cloning repository: " + err.Error())
+			return "", errors.New("error with cloning repository: " + err.Error())
 		}
+		manager.loadedKernels[link] = folder
+	}
+	return folder, nil
+}
+
+// buildKernel clones kernel git repository and builds it's commit with certain config.
+func (manager *Manager) buildKernel(link string, commit string, kernelConfig string, pool *PoolInfo) (string, string, error) {
+	pool.status = M_STATUS_CLONING
+	folder, err := manager.cloneKernel(link)
+	if err != nil {
+		return "", "", errors.New("error with cloning repository: " + err.Error())
 	}
 
 	pool.status = M_STATUS_BUILDING
 	cmd := exec.Command("git", "checkout", commit)
 	cmd.Dir = folder
-	err := cmdrunner.RunAndMonitor(cmd)
+	err = cmdrunner.RunAndMonitor(cmd)
 	if err != nil {
 		return "", "", errors.New("error with checkout in repository: " + err.Error())
 	}
@@ -478,3 +507,5 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 
 	return nil
 }
+
+func (manager *Manager) recreatePool()
