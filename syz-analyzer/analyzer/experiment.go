@@ -11,7 +11,20 @@ type ProgramRepeat struct {
 	repeat  int
 }
 
-type Experiment struct {
+type Experiment interface {
+	Name() string
+	Type() string
+	Run()
+	Stop()
+}
+
+const (
+	ALGO_BASIC  int = 0x1
+	ALGO_MUTATE int = 0x2
+	ALGO_ALL    int = 0x3
+)
+
+type BasicExperiment struct {
 	analyzer      *Analyzer
 	name          string
 	tasks         []Task
@@ -21,13 +34,7 @@ type Experiment struct {
 	isRunning     bool
 }
 
-const (
-	ALGO_BASIC  int = 0x1
-	ALGO_MUTATE int = 0x2
-	ALGO_ALL    int = 0x3
-)
-
-func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, pools []int, repeat int, algorithmFlag int) *Experiment {
+func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, pools []int, repeat int, algorithmFlag int) *BasicExperiment {
 	tasks := make([]Task, 0)
 
 	for _, data := range programs {
@@ -59,7 +66,7 @@ func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, p
 		}
 	}
 
-	return &Experiment{
+	return &BasicExperiment{
 		analyzer:      analyzer,
 		name:          name,
 		tasks:         tasks,
@@ -70,7 +77,15 @@ func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, p
 	}
 }
 
-func (experiment *Experiment) Run() {
+func (experiment *BasicExperiment) Name() string {
+	return experiment.name
+}
+
+func (*BasicExperiment) Type() string {
+	return "basic"
+}
+
+func (experiment *BasicExperiment) Run() {
 	log.Logf(0, "Experiment %s has been started", experiment.name)
 	experiment.isRunning = true
 
@@ -93,7 +108,7 @@ func (experiment *Experiment) Run() {
 	}
 }
 
-func (experiment *Experiment) Stop() {
+func (experiment *BasicExperiment) Stop() {
 	analyzer := experiment.analyzer
 	pools := analyzer.manager.pools
 

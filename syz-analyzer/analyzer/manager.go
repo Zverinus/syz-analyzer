@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -17,6 +16,7 @@ import (
 	"github.com/google/syzkaller/pkg/report"
 	"github.com/google/syzkaller/prog"
 	"github.com/google/syzkaller/syz-analyzer/classfier"
+	"github.com/google/syzkaller/syz-analyzer/cmdrunner"
 	"github.com/google/syzkaller/syz-analyzer/shlogger"
 	"github.com/google/syzkaller/vm"
 )
@@ -264,57 +264,6 @@ func (manager *Manager) JSON() ManagerJSON {
 	return data
 }
 
-// runAndMonitor executes certain command and prints execution logs.
-func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
-	stdout, err := cmd.StdoutPipe()
-	if err != nil {
-		shlogger.Logf("error getting stdout pipe: %s", err.Error())
-		return errors.New("error getting stdout pipe: " + err.Error())
-	}
-
-	stderr, err := cmd.StderrPipe()
-	if err != nil {
-		shlogger.Logf("error getting stderr pipe: %s", err.Error())
-		return errors.New("error getting stderr pipe: " + err.Error())
-	}
-
-	stdoutDone := make(chan struct{})
-	stderrDone := make(chan struct{})
-
-	go func() {
-		scanner := bufio.NewScanner(stdout)
-		for scanner.Scan() {
-			log.Logf(0, "[stdout] %s", scanner.Text())
-			shlogger.Log("[stdout] " + scanner.Text())
-		}
-		close(stdoutDone)
-	}()
-
-	go func() {
-		scanner := bufio.NewScanner(stderr)
-		for scanner.Scan() {
-			log.Logf(0, "[stderr] %s", scanner.Text())
-			shlogger.Log("[stderr] " + scanner.Text())
-		}
-		close(stderrDone)
-	}()
-
-	log.Logf(0, "Run command: %s", cmd.String())
-	shlogger.Logf("Run command: %s", cmd.String())
-	if err := cmd.Run(); err != nil {
-		shlogger.Logf("Command run with error: %s", err.Error())
-		return errors.New("Command run with error: " + err.Error())
-	}
-
-	<-stdoutDone
-	<-stderrDone
-
-	shlogger.Logf("Finish command: %s", cmd.String())
-	log.Logf(0, "Finish command: %s", cmd.String())
-
-	return err
-}
-
 // buildKernel clones kernel git repository and builds it's commit with certain config.
 func (manager *Manager) buildKernel(link string, commit string, kernelConfig string, pool *PoolInfo) (string, string, error) {
 	folder, ok := manager.loadedKernels[link]
@@ -326,7 +275,7 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 		log.Logf(0, cmd.String())
 		shlogger.Log(cmd.String())
 		cmd.Dir = manager.workingDir
-		err := manager.runAndMonitor(cmd)
+		err := cmdrunner.RunAndMonitor(cmd)
 		if err != nil {
 			return "", "", errors.New("error with cloning repository: " + err.Error())
 		}
@@ -335,7 +284,7 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 	pool.status = M_STATUS_BUILDING
 	cmd := exec.Command("git", "checkout", commit)
 	cmd.Dir = folder
-	err := manager.runAndMonitor(cmd)
+	err := cmdrunner.RunAndMonitor(cmd)
 	if err != nil {
 		return "", "", errors.New("error with checkout in repository: " + err.Error())
 	}
@@ -356,14 +305,14 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 
 	cmd = exec.Command("make", "O="+outputDirectory, "defconfig")
 	cmd.Dir = folder
-	err = manager.runAndMonitor(cmd)
+	err = cmdrunner.RunAndMonitor(cmd)
 	if err != nil {
 		return "", "", errors.New("error with kernel make: " + err.Error())
 	}
 
 	cmd = exec.Command("make", "O="+outputDirectory, "kvm_guest.config")
 	cmd.Dir = folder
-	err = manager.runAndMonitor(cmd)
+	err = cmdrunner.RunAndMonitor(cmd)
 	if err != nil {
 		return "", "", errors.New("error with kernel make: " + err.Error())
 	}
@@ -381,14 +330,14 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 
 	cmd = exec.Command("make", "O="+outputDirectory, "olddefconfig")
 	cmd.Dir = folder
-	err = manager.runAndMonitor(cmd)
+	err = cmdrunner.RunAndMonitor(cmd)
 	if err != nil {
 		return "", "", errors.New("error with kernel make: " + err.Error())
 	}
 
 	cmd = exec.Command("make", "-j", "4", "O="+outputDirectory)
 	cmd.Dir = folder
-	err = manager.runAndMonitor(cmd)
+	err = cmdrunner.RunAndMonitor(cmd)
 	if err != nil {
 		return "", "", errors.New("error in building kernel: " + err.Error())
 	}
@@ -436,7 +385,7 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 		manager.imagesCounter++
 		kernelImg = kernel + "/bzImage"
 		cmd := exec.Command("mkdir", "-p", kernel)
-		err := manager.runAndMonitor(cmd)
+		err := cmdrunner.RunAndMonitor(cmd)
 		if err != nil {
 			pool.status = M_STATUS_ERROR
 			err = errors.New("error creating kernel folder: " + err.Error())

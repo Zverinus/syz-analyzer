@@ -35,7 +35,7 @@ type Analyzer struct {
 	tasksQueue   *TasksQueue
 	tasksQueueMu sync.Mutex
 	programs     map[string]*Program
-	experiments  map[string]*Experiment
+	experiments  map[string]Experiment
 }
 
 // initialiseStatistics creates Statistics object.
@@ -235,7 +235,7 @@ func (analyzer *Analyzer) CreateExperiment(name string, programs []string, repea
 func (analyzer *Analyzer) RunExperiment(id string) error {
 	if experiment, ok := analyzer.experiments[id]; ok {
 		experiment.Run()
-		analyzer.statistics.setRunning(experiment.name, true)
+		analyzer.statistics.setRunning(experiment.Name(), true)
 		return nil
 	} else {
 		return errors.New("experiment" + id + " doesn't exist")
@@ -245,7 +245,7 @@ func (analyzer *Analyzer) RunExperiment(id string) error {
 func (analyzer *Analyzer) StopExperiment(id string) error {
 	if experiment, ok := analyzer.experiments[id]; ok {
 		experiment.Stop()
-		analyzer.statistics.setRunning(experiment.name, false)
+		analyzer.statistics.setRunning(experiment.Name(), false)
 		return nil
 	} else {
 		return errors.New("experiment " + id + " doesn't exist")
