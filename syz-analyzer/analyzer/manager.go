@@ -174,7 +174,6 @@ func (manager *Manager) addPool(pool *PoolInfo) int {
 // createInstance starts a vm of the pool.
 func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 	for {
-		log.Logf(0, "Start vm: %d %d", poolID, vmID)
 		shlogger.Logf("Start vm: %d %d", poolID, vmID)
 
 		instance, err := pool.pool.Create(vmID)
@@ -201,7 +200,6 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 		outc, errc, err := instance.Run(pool.config.Timeouts.VMRunningTime, pool.vmStopChan, command)
 		if err != nil {
 			shlogger.Logf("vm %d execution: %v", vmKey(poolID, vmID), err)
-			log.Fatalf("%v", err)
 		}
 
 		rep := instance.MonitorExecution(outc, errc, pool.reporter, vm.ExitTimeout)
@@ -211,10 +209,8 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 			tasks := manager.analyzer.tasksQueue.getAllTasks(vmKey(poolID, vmID))
 			for id, task := range tasks {
 				shlogger.Logf("task %d: %+v", id, task)
-				log.Logf(0, "task %d: %+v", id, task)
 			}
 			shlogger.Logf("vm %d crash report: %s", vmKey(poolID, vmID), rep.String())
-			log.Logf(0, "vm %d crash report: %s\n", vmKey(poolID, vmID), rep.String())
 		}
 
 		// send crash report if we are waiting for it
@@ -227,7 +223,6 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 		}
 
 		shlogger.Logf("reboot the VM in pool %d", poolID)
-		log.Logf(0, "reboot the VM in pool %d", poolID)
 
 		instance.Close()
 
@@ -302,22 +297,7 @@ func (manager *Manager) cloneKernel(link string) (string, error) {
 	return folder, nil
 }
 
-// buildKernel clones kernel git repository and builds it's commit with certain config.
-func (manager *Manager) buildKernel(link string, commit string, kernelConfig string, pool *PoolInfo) (string, string, error) {
-	pool.status = M_STATUS_CLONING
-	folder, err := manager.cloneKernel(link)
-	if err != nil {
-		return "", "", errors.New("error with cloning repository: " + err.Error())
-	}
-
-	pool.status = M_STATUS_BUILDING
-	cmd := exec.Command("git", "checkout", commit)
-	cmd.Dir = folder
-	err = cmdrunner.RunAndMonitor(cmd)
-	if err != nil {
-		return "", "", errors.New("error with checkout in repository: " + err.Error())
-	}
-
+func (manager *Manager) makeKernel(folder string, kernelConfig string) (string, string, error) {
 	number, ok := manager.kernelsNumber[folder]
 	if !ok {
 		manager.kernelsNumber[folder] = 0
@@ -329,12 +309,11 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 
 	kernel := folder + "/" + outputDirectory
 
-	log.Logf(0, "Kernel link: %s", kernel)
 	shlogger.Logf("Kernel link: %s", kernel)
 
-	cmd = exec.Command("make", "O="+outputDirectory, "defconfig")
+	cmd := exec.Command("make", "O="+outputDirectory, "defconfig")
 	cmd.Dir = folder
-	err = cmdrunner.RunAndMonitor(cmd)
+	err := cmdrunner.RunAndMonitor(cmd)
 	if err != nil {
 		return "", "", errors.New("error with kernel make: " + err.Error())
 	}
@@ -375,6 +354,25 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 	log.Logf(0, kernel)
 	log.Logf(0, kernelImg)
 	return kernel, kernelImg, nil
+}
+
+// buildKernel clones kernel git repository and builds it's commit with certain config.
+func (manager *Manager) buildKernel(link string, commit string, kernelConfig string, pool *PoolInfo) (string, string, error) {
+	pool.status = M_STATUS_CLONING
+	folder, err := manager.cloneKernel(link)
+	if err != nil {
+		return "", "", errors.New("error with cloning repository: " + err.Error())
+	}
+
+	pool.status = M_STATUS_BUILDING
+	cmd := exec.Command("git", "checkout", commit)
+	cmd.Dir = folder
+	err = cmdrunner.RunAndMonitor(cmd)
+	if err != nil {
+		return "", "", errors.New("error with checkout in repository: " + err.Error())
+	}
+
+	return manager.makeKernel(folder, kernelConfig)
 }
 
 // createPool creates and starts a new pool. It builds a new kernel image with git repository and config and start vms.
@@ -507,5 +505,3 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 
 	return nil
 }
-
-func (manager *Manager) recreatePool()

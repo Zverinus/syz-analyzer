@@ -85,7 +85,6 @@ func (analyzer *Analyzer) CreatePool(newPoolInfo *AddPoolInfo) error {
 	err := manager.createPool(newPoolInfo)
 	if err != nil {
 		shlogger.Logf("%v", err)
-		log.Logf(0, "%v", err)
 		return err
 	}
 
@@ -120,7 +119,6 @@ func (analyzer *Analyzer) findCrashProgram(poolID, vmID int, error string) {
 	manager := analyzer.manager
 	pool := manager.pools[poolID]
 	shlogger.Logf("Start finding crash program in pool %d vm %d", poolID, vmID)
-	log.Logf(0, "Start finding crash program in pool %d vm %d", poolID, vmID)
 
 	analyzer.tasksQueueMu.Lock()
 	prevTasksQueue := analyzer.tasksQueue.getAllTasks(vmKey(poolID, vmID))
@@ -140,7 +138,6 @@ func (analyzer *Analyzer) findCrashProgram(poolID, vmID int, error string) {
 			analyzer.tasksQueueMu.Unlock()
 			rep := <-pool.crashChan
 			if rep != nil && rep.Title == error {
-				log.Logf(0, "Crash %s in pool: %d vm: %d has been found in task %s", error, poolID, vmID, task.id)
 				shlogger.Logf("Crash %s in pool: %d vm: %d has been found in task %s", error, poolID, vmID, task.id)
 				analyzer.AddProgramResult(&rpctypes.ProgramArgs{
 					Pool:         poolID,
@@ -172,7 +169,6 @@ func (analyzer *Analyzer) findCrashProgram(poolID, vmID int, error string) {
 	pool.isWaitingCrashes = false
 
 	shlogger.Logf("Finish finding crash program in pool %d vm %d", poolID, vmID)
-	log.Logf(0, "Finish finding crash program in pool %d vm %d", poolID, vmID)
 }
 
 // Experiments implementation functions
@@ -230,6 +226,43 @@ func (analyzer *Analyzer) CreateExperiment(name string, programs []string, repea
 	}
 	analyzer.experiments[name] = experiment
 	return analyzer.statistics.addExperiment(name, progs, pools, repeat, algorithmFlag)
+}
+
+func (analyzer *Analyzer) CreateBisectExperiment(
+	name string,
+	programs []string,
+	repeats []int,
+	repeat int,
+	errorMessage string,
+	link string,
+	goodCommit string,
+	badCommit string,
+	kernelConfig string,
+	procs int,
+	count int,
+	cpu int,
+	memory int,
+) error {
+	progs := make([]*ProgramRepeat, 0)
+	for i, programID := range programs {
+		progs = append(progs, &ProgramRepeat{
+			program: &Program{
+				id:   programID,
+				prog: analyzer.programs[programID].prog,
+				name: analyzer.programs[programID].name,
+			},
+			repeat: repeats[i],
+		})
+	}
+	experiment, err := NewBisectExperiment(analyzer, name, progs, repeat, errorMessage, link, goodCommit, badCommit, kernelConfig, procs, count, cpu, memory)
+	if err != nil {
+		return errors.New("experiment " + name + " can't be created: " + err.Error())
+	}
+	if _, ok := analyzer.experiments[name]; ok {
+		return errors.New("experiment " + name + " is already exists")
+	}
+	analyzer.experiments[name] = experiment
+	return analyzer.statistics.addExperiment(name, progs, []int{}, repeat, 0)
 }
 
 func (analyzer *Analyzer) RunExperiment(id string) error {

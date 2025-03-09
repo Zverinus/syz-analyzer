@@ -56,6 +56,7 @@ func (monitor *Monitor) initHandling() {
 	http.Handle("/api/stats.json", monitor.Stats())
 	http.Handle("/api/get_experiment", monitor.ExperimentStats())
 	http.Handle("/api/add_experiment", monitor.CreateExperiment())
+	http.Handle("/api/add_bisect_experiment", monitor.CreateBisectExperiment())
 	http.Handle("/api/run_experiment", monitor.RunExperiment())
 	http.Handle("/api/stop_experiment", monitor.StopExperiment())
 	http.Handle("/api/delete_experiment", monitor.DeleteExperiment())
@@ -270,6 +271,107 @@ func (monitor *Monitor) CreateExperiment() http.Handler {
 		}
 
 		err = monitor.analyzer.CreateExperiment(name, programs, repeats, pools, repeat, algorithmFlag)
+		if err != nil {
+			http.Error(w, "create experiment: "+err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+		err = monitor.analyzer.RunExperiment(name)
+		if err != nil {
+			http.Error(w, "run experiment: "+err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+		w.Write([]byte("ok"))
+	})
+}
+
+// CreateBisectExperiment godoc
+//
+//	@Summary		Create bisect experiment
+//	@Description 	Create a new bisect experiment
+//	@Tags			experiments
+//	@Param			name			query		string		true	"Experiment ID"
+//	@Param			errorMessage	query		string		true	"Error message that we search"
+//	@Param			repeat			query		int			true	"How many times to repeat the Experiment execution each step"
+//	@Param			programs		body		[]string	true	"Program IDs"
+//	@Param			repeats			body		[]int		true	"How many times each program should be run"
+//	@Param			link				query		string	true	"Kernel repository link"
+//	@Param			goodCommit			query		string	true	"Good commit hashcode"
+//	@Param			badCommit			query		string	true	"Bad commit hashcode"
+//	@Param			procs				query		integer	true	"Number of proccesses"
+//	@Param			count				query		integer	true	"Number of virtual machines"
+//	@Param			cpu					query		integer	true	"Number of cpus per machine"
+//	@Param			memory				query		integer	true	"Size of memory per machine"
+//	@Param			kernelConfig		formData	file	false	"Kernel config file"
+//	@Success		200				{object}	string
+//	@Failure		422				{object}	string
+//	@Router			/api/add_bisect_experiment	[post]
+func (monitor *Monitor) CreateBisectExperiment() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		enableCors(&w)
+		name := r.FormValue("name")
+		errorMessage := r.FormValue("errorMessage")
+		link := r.FormValue("link")
+		goodCommit := r.FormValue("goodCommit")
+		badCommit := r.FormValue("badCommit")
+
+		procs, err := strconv.Atoi(r.FormValue("procs"))
+		if err != nil {
+			http.Error(w, "procs: "+err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+
+		count, err := strconv.Atoi(r.FormValue("count"))
+		if err != nil {
+			http.Error(w, "count: "+err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+
+		cpu, err := strconv.Atoi(r.FormValue("cpu"))
+		if err != nil {
+			http.Error(w, "cpu: "+err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+
+		memory, err := strconv.Atoi(r.FormValue("memory"))
+		if err != nil {
+			http.Error(w, "memory: "+err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+
+		repeat, err := strconv.Atoi(r.FormValue("repeat"))
+		if err != nil {
+			http.Error(w, "repeat: "+err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+
+		var programs []string
+		err = json.Unmarshal([]byte(r.FormValue("programs")), &programs)
+		if err != nil {
+			http.Error(w, "programs: "+err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+
+		var repeats []int
+		err = json.Unmarshal([]byte(r.FormValue("repeats")), &repeats)
+		if err != nil {
+			http.Error(w, "repeats: "+err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+
+		kernelConfig, _, err := r.FormFile("kernelConfig")
+		if err != nil {
+			http.Error(w, err.Error(), 500)
+			return
+		}
+		defer kernelConfig.Close()
+
+		kernelConfigBuf := bytes.NewBuffer(nil)
+		if _, err = io.Copy(kernelConfigBuf, kernelConfig); err != nil {
+			http.Error(w, err.Error(), 500)
+			return
+		}
+
+		err = monitor.analyzer.CreateBisectExperiment(name, programs, repeats, repeat, errorMessage, link, goodCommit, badCommit, kernelConfigBuf.String(), procs, count, cpu, memory)
 		if err != nil {
 			http.Error(w, "create experiment: "+err.Error(), http.StatusUnprocessableEntity)
 			return

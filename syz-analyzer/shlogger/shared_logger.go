@@ -82,14 +82,6 @@ func (logger *SharedLogger) addMsg(str string) {
 	logger.fitMsgBuffer()
 }
 
-func Log(str string) {
-	if globalLogger == nil {
-		globalLogger = newSharedLogger()
-	}
-
-	globalLogger.writeMessage(str)
-}
-
 func Logf(str string, args ...interface{}) {
 	if globalLogger == nil {
 		globalLogger = newSharedLogger()
@@ -99,6 +91,7 @@ func Logf(str string, args ...interface{}) {
 
 	res := sb.String()
 	globalLogger.writeMessage(res)
+	log.Logf(0, str, args...)
 }
 
 func Add(ls *chan string) {

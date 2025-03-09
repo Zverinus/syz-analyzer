@@ -100,6 +100,12 @@ func (tq *TasksQueue) contains(taskID string) bool {
 }
 
 func (tq *TasksQueue) set(vmID int, tasks []*Task) {
+	if tq.queue[vmID] == nil {
+		tq.queue[vmID] = &VMInfo{
+			tasks:     make([]*Task, 0),
+			isWaiting: false,
+		}
+	}
 	tq.queue[vmID].tasks = tasks
 }
 

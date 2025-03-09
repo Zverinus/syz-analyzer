@@ -132,6 +132,92 @@ info:
   title: Syz-analyzer API
   version: "1.0"
 paths:
+  /api/add_bisect_experiment:
+    post:
+      description: Create a new bisect experiment
+      parameters:
+      - description: Experiment ID
+        in: query
+        name: name
+        required: true
+        type: string
+      - description: Error message that we search
+        in: query
+        name: errorMessage
+        required: true
+        type: string
+      - description: How many times to repeat the Experiment execution each step
+        in: query
+        name: repeat
+        required: true
+        type: integer
+      - description: Program IDs
+        in: body
+        name: programs
+        required: true
+        schema:
+          items:
+            type: string
+          type: array
+      - description: How many times each program should be run
+        in: body
+        name: repeats
+        required: true
+        schema:
+          items:
+            type: integer
+          type: array
+      - description: Kernel repository link
+        in: query
+        name: link
+        required: true
+        type: string
+      - description: Good commit hashcode
+        in: query
+        name: goodCommit
+        required: true
+        type: string
+      - description: Bad commit hashcode
+        in: query
+        name: badCommit
+        required: true
+        type: string
+      - description: Number of proccesses
+        in: query
+        name: procs
+        required: true
+        type: integer
+      - description: Number of virtual machines
+        in: query
+        name: count
+        required: true
+        type: integer
+      - description: Number of cpus per machine
+        in: query
+        name: cpu
+        required: true
+        type: integer
+      - description: Size of memory per machine
+        in: query
+        name: memory
+        required: true
+        type: integer
+      - description: Kernel config file
+        in: formData
+        name: kernelConfig
+        type: file
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "422":
+          description: Unprocessable Entity
+          schema:
+            type: string
+      summary: Create bisect experiment
+      tags:
+      - experiments
   /api/add_experiment:
     post:
       description: Create a new experiment

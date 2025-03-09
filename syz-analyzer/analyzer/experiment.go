@@ -98,7 +98,7 @@ func (experiment *BasicExperiment) Run() {
 	for _, poolID := range experiment.pools {
 		pool := pools[poolID]
 		vmCount := pool.pool.Count()
-		for vmID := 0; vmID < vmCount; vmID++ {
+		for vmID := range vmCount {
 			tasks := make([]Task, len(experiment.tasks))
 			copy(tasks, experiment.tasks)
 			for _, task := range tasks {
@@ -110,20 +110,13 @@ func (experiment *BasicExperiment) Run() {
 
 func (experiment *BasicExperiment) Stop() {
 	analyzer := experiment.analyzer
-	pools := analyzer.manager.pools
 
 	analyzer.tasksQueueMu.Lock()
 	defer analyzer.tasksQueueMu.Unlock()
 
-	for _, poolID := range experiment.pools {
-		pool := pools[poolID]
-		vmCount := pool.pool.Count()
-		for vmID := 0; vmID < vmCount; vmID++ {
-			for _, task := range experiment.tasks {
-				if analyzer.tasksQueue.contains(task.id) {
-					analyzer.tasksQueue.stop(task.id)
-				}
-			}
+	for _, task := range experiment.tasks {
+		if analyzer.tasksQueue.contains(task.id) {
+			analyzer.tasksQueue.stop(task.id)
 		}
 	}
 

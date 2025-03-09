@@ -133,7 +133,6 @@ func (stats *Statistics) setRunning(id string, isRunning bool) {
 // addExperiment creates a new experiment in statistics
 func (stats *Statistics) addExperiment(name string, programs []*ProgramRepeat, pools []int, repeat int, algorithmFlag int) error {
 	if stats.results[name] != nil {
-		log.Errorf("experiment %s has been already added to the statistics", name)
 		shlogger.Logf("[ERROR] experiment %s has been already added to the statistics", name)
 		return errors.New("experiment " + name + " has been already added to the statistics")
 	}
@@ -184,7 +183,6 @@ func (stats *Statistics) addResult(result *rpctypes.ProgramArgs) {
 		output := string(result.Error[:])
 		errorID := Hash(output)
 		isTrash := classfier.IsTrashError(output)
-		shlogger.Logf("ERROR! %s | IsTrash: %t | string length: %d", output, isTrash, len(output))
 
 		if isTrash {
 			if stats.results[experimentID].trashErrors == nil {
