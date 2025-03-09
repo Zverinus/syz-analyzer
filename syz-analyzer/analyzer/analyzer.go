@@ -85,10 +85,21 @@ func (analyzer *Analyzer) CreatePool(newPoolInfo *AddPoolInfo) error {
 	err := manager.createPool(newPoolInfo)
 	if err != nil {
 		shlogger.Logf("%v", err)
-		log.Logf(0, "%v", err)
 		return err
 	}
 
+	return nil
+}
+
+// CopyPool copies existing pool with new config.
+func (analyzer *Analyzer) CopyPool(newPoolInfo *CopyPoolInfo) error {
+	log.Logf(0, "Copy pool")
+	manager := analyzer.manager
+	err := manager.copyPool(newPoolInfo)
+	if err != nil {
+		shlogger.Logf("%v", err)
+		return err
+	}
 	return nil
 }
 

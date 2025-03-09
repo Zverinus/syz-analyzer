@@ -66,6 +66,7 @@ func (monitor *Monitor) initHandling() {
 	http.Handle("/api/delete_programs", monitor.DeletePrograms())
 	http.Handle("/api/create_pool", monitor.CreatePool())
 	http.Handle("/api/terminal", monitor.getTerminal())
+	http.Handle("/api/copy_pool", monitor.CopyPool())
 
 	http.HandleFunc("/", func(writer http.ResponseWriter, _ *http.Request) {
 		writer.Write([]byte(baseStr))
@@ -589,6 +590,80 @@ func (monitor *Monitor) CreatePool() http.Handler {
 		}
 
 		err = monitor.analyzer.CreatePool(newPoolInfo)
+		if err != nil {
+			http.Error(writer, err.Error(), 500)
+			return
+		}
+
+		writer.Write([]byte("ok"))
+	})
+}
+
+// CopyPool godoc
+//
+//	@Summary		Copy existing pool
+//	@Description	Copy existing pool with new config
+//	@Tags			pools
+//	@Param			name				query		string	true	"Pool's name"
+//	@Param			id					query		integer	true	"Existing pool ID"
+//	@Param			procs				query		integer	true	"Number of proccesses"
+//	@Param			count				query		integer	true	"Number of virtual machines"
+//	@Param			cpu					query		integer	true	"Number of cpus per machine"
+//	@Param			memory				query		integer	true	"Size of memory per machine"
+//	@Success		200		{object}	string
+//	@Failure		500		{object}	string
+//	@Router			/api/copy_pool	[post]
+func (monitor *Monitor) CopyPool() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		
+		enableCors(&writer)	
+
+		poolID, err := strconv.Atoi(request.FormValue("id"))
+		if err != nil {
+			http.Error(writer, "poolID: "+err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+
+		name:= request.FormValue("name")
+		if name == "" {
+			http.Error(writer, "name: empty name passed", http.StatusUnprocessableEntity)
+			return
+		}
+
+		procs, err := strconv.Atoi(request.FormValue("procs"))
+		if err != nil {
+			http.Error(writer, "procs: "+err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+
+		count, err := strconv.Atoi(request.FormValue("count"))
+		if err != nil {
+			http.Error(writer, "count: "+err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+
+		cpu, err := strconv.Atoi(request.FormValue("cpu"))
+		if err != nil {
+			http.Error(writer, "cpu: "+err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+
+		memory, err := strconv.Atoi(request.FormValue("memory"))
+		if err != nil {
+			http.Error(writer, "memory: "+err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+
+		newPoolInfo := &CopyPoolInfo{
+			name:         name,
+			procs:        procs,
+			count:        count,
+			cpu:          cpu,
+			memory:       memory,
+			id:           poolID,
+		}
+
+		err = monitor.analyzer.CopyPool(newPoolInfo)
 		if err != nil {
 			http.Error(writer, err.Error(), 500)
 			return

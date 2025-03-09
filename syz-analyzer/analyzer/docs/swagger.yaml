@@ -213,6 +213,52 @@ paths:
       summary: Add program
       tags:
       - programs
+  /api/copy_pool:
+    post:
+      description: Copy existing pool with new config
+      parameters:
+      - description: Pool's name
+        in: query
+        name: name
+        required: true
+        type: string
+      - description: Existing pool ID
+        in: query
+        name: id
+        required: true
+        type: integer
+      - description: Number of proccesses
+        in: query
+        name: procs
+        required: true
+        type: integer
+      - description: Number of virtual machines
+        in: query
+        name: count
+        required: true
+        type: integer
+      - description: Number of cpus per machine
+        in: query
+        name: cpu
+        required: true
+        type: integer
+      - description: Size of memory per machine
+        in: query
+        name: memory
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Copy existing pool
+      tags:
+      - pools
   /api/create_pool:
     post:
       description: Create a new pool
