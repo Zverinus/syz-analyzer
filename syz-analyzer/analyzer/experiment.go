@@ -16,6 +16,7 @@ type Experiment interface {
 	Type() string
 	Run()
 	Stop()
+	JSON() any
 }
 
 const (
@@ -24,14 +25,21 @@ const (
 	ALGO_ALL    int = 0x3
 )
 
+const (
+	EXP_BASIC  string = "basic"
+	EXP_BISECT string = "bisect"
+)
+
 type BasicExperiment struct {
 	analyzer      *Analyzer
 	name          string
+	category      string
 	tasks         []Task
 	pools         []int
 	repeat        int
 	algorithmFlag int
 	isRunning     bool
+	results       []Result
 }
 
 func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, pools []int, repeat int, algorithmFlag int) *BasicExperiment {
@@ -69,6 +77,7 @@ func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, p
 	return &BasicExperiment{
 		analyzer:      analyzer,
 		name:          name,
+		category:      EXP_BASIC,
 		tasks:         tasks,
 		pools:         pools,
 		repeat:        repeat,
@@ -81,8 +90,8 @@ func (experiment *BasicExperiment) Name() string {
 	return experiment.name
 }
 
-func (*BasicExperiment) Type() string {
-	return "basic"
+func (experiment *BasicExperiment) Type() string {
+	return experiment.category
 }
 
 func (experiment *BasicExperiment) Run() {
@@ -122,4 +131,8 @@ func (experiment *BasicExperiment) Stop() {
 
 	log.Logf(0, "Experiment %s has been stopped", experiment.name)
 	experiment.isRunning = false
+}
+
+func (experiment *BasicExperiment) JSON() any {
+	return nil
 }

@@ -265,13 +265,22 @@ func (analyzer *Analyzer) CreateBisectExperiment(
 	return analyzer.statistics.addExperiment(name, progs, []int{}, repeat, 0)
 }
 
+func (analyzer *Analyzer) GetBisectExperiment(id string) (*BisectExperimentJSON, error) {
+	data := analyzer.experiments[id].JSON()
+	if ans, ok := data.(*BisectExperimentJSON); ok {
+		return ans, nil
+	} else {
+		return nil, errors.New("bisect experiment " + id + " doesn't exist")
+	}
+}
+
 func (analyzer *Analyzer) RunExperiment(id string) error {
 	if experiment, ok := analyzer.experiments[id]; ok {
 		experiment.Run()
 		analyzer.statistics.setRunning(experiment.Name(), true)
 		return nil
 	} else {
-		return errors.New("experiment" + id + " doesn't exist")
+		return errors.New("experiment " + id + " doesn't exist")
 	}
 }
 

@@ -57,6 +57,7 @@ func (monitor *Monitor) initHandling() {
 	http.Handle("/api/get_experiment", monitor.ExperimentStats())
 	http.Handle("/api/add_experiment", monitor.CreateExperiment())
 	http.Handle("/api/add_bisect_experiment", monitor.CreateBisectExperiment())
+	http.Handle("/api/get_bisect_experiment", monitor.BisectExperimentStats())
 	http.Handle("/api/run_experiment", monitor.RunExperiment())
 	http.Handle("/api/stop_experiment", monitor.StopExperiment())
 	http.Handle("/api/delete_experiment", monitor.DeleteExperiment())
@@ -382,6 +383,42 @@ func (monitor *Monitor) CreateBisectExperiment() http.Handler {
 			return
 		}
 		w.Write([]byte("ok"))
+	})
+}
+
+// BisectExperimentStats godoc
+//
+//	@Summary		Bisect experiment stats
+//	@Description	Get bisect experiment data
+//	@Tags 			experiments
+//	@Param			id		query		string	true	"Experiment ID"
+//	@Success		200		{object}	main.BisectExperimentJSON
+//	@Failure		422		{object}	string
+//	@Failure		500		{object}	string
+//	@Router			/api/get_bisect_experiment
+func (monitor *Monitor) BisectExperimentStats() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		enableCors(&w)
+
+		id := r.FormValue("id")
+		if id == "" {
+			http.Error(w, "id can't be empty", http.StatusUnprocessableEntity)
+			return
+		}
+
+		result, err := monitor.analyzer.GetBisectExperiment(id)
+		if err != nil {
+			http.Error(w, err.Error(), 500)
+			return
+		}
+
+		data, err := json.Marshal(result)
+		if err != nil {
+			http.Error(w, err.Error(), 500)
+			return
+		}
+
+		w.Write(data)
 	})
 }
 

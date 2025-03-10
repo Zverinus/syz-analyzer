@@ -19,18 +19,49 @@ import (
 type BisectExperiment struct {
 	analyzer     *Analyzer
 	name         string
+	category     string
 	tasks        []Task
 	programs     []*ProgramRepeat
 	repeat       int
-	errMessage   string
+	targetError  string
 	link         string
 	goodCommit   string
 	badCommit    string
 	kernelConfig string
 	pool         *PoolInfo
 	poolID       int
-	result       string
 	isRunning    bool
+	results      []*BisectResult
+	status       string
+}
+
+type BisectResult struct {
+	commit  string
+	status  string
+	message string
+}
+
+type BisectResultJSON struct {
+	Commit  string `json:"commit"`
+	Status  string `json:"status"`
+	Message string `json:"message"`
+}
+
+type BisectExperimentJSON struct {
+	Name         string               `json:"name"`
+	Category     string               `json:"category"`
+	Status       string               `json:"status"`
+	IsRunning    bool                 `json:"isRunning"`
+	TargetError  string               `json:"targetError"`
+	Results      []*BisectResultJSON  `json:"results"`
+	Programs     []*ProgramRepeatJSON `json:"programs"`
+	Repeat       int                  `json:"repeat"`
+	Link         string               `json:"link"`
+	BadCommit    string               `json:"badCommit"`
+	GoodCommit   string               `json:"goodCommit"`
+	KernelConfig string               `json:"kernelConfig"`
+	Procs        int                  `json:"procs"`
+	Count        int                  `json:"count"`
 }
 
 func NewBisectExperiment(
@@ -38,7 +69,7 @@ func NewBisectExperiment(
 	name string,
 	programs []*ProgramRepeat,
 	repeat int,
-	errMessage string,
+	targetError string,
 	link string,
 	goodCommit string,
 	badCommit string,
@@ -121,18 +152,21 @@ func NewBisectExperiment(
 	}
 
 	return &BisectExperiment{
-		analyzer:   analyzer,
-		name:       name,
-		tasks:      tasks,
-		programs:   programs,
-		repeat:     repeat,
-		errMessage: errMessage,
-		link:       link,
-		goodCommit: goodCommit,
-		badCommit:  badCommit,
-		pool:       pool,
-		poolID:     poolID,
-		isRunning:  false,
+		analyzer:    analyzer,
+		name:        name,
+		category:    EXP_BISECT,
+		tasks:       tasks,
+		programs:    programs,
+		repeat:      repeat,
+		targetError: targetError,
+		link:        link,
+		goodCommit:  goodCommit,
+		badCommit:   badCommit,
+		pool:        pool,
+		poolID:      poolID,
+		isRunning:   false,
+		results:     make([]*BisectResult, 0),
+		status:      "Created",
 	}, nil
 }
 
@@ -140,8 +174,8 @@ func (experiment *BisectExperiment) Name() string {
 	return experiment.name
 }
 
-func (*BisectExperiment) Type() string {
-	return "bisect"
+func (experiment *BisectExperiment) Type() string {
+	return experiment.category
 }
 
 func (experiment *BisectExperiment) Run() {
@@ -264,7 +298,7 @@ func (experiment *BisectExperiment) Run() {
 		manager.stopPool(experiment.poolID)
 		experimentResult := statistics.results[experiment.name]
 		status := "good"
-		if experimentResult.errors[Hash(experiment.errMessage)] != nil {
+		if experimentResult.errors[Hash(experiment.targetError)] != nil {
 			status = "bad"
 		}
 		cmd = exec.Command("git", "bisect", status)
@@ -274,9 +308,17 @@ func (experiment *BisectExperiment) Run() {
 			shlogger.Logf("%v", err)
 			return
 		}
-		if !strings.Contains(result, "Bisecting:") {
-			experiment.result = result
-			shlogger.Logf("Experiment " + experimentResult.name + " result: " + result)
+		if strings.Contains(result, "Bisecting:") {
+			// TODO: finish it
+			experiment.results = append(experiment.results, &BisectResult{
+				commit:  "",
+				status:  status,
+				message: result,
+			})
+			shlogger.Logf("Experiment %s commit %s is %s", experiment.name, "", status)
+		} else {
+			experiment.status = result
+			shlogger.Logf("Experiment %s result: %s", experiment.name, result)
 			experiment.isRunning = false
 			break
 		}
@@ -298,4 +340,44 @@ func (experiment *BisectExperiment) Stop() {
 
 	log.Logf(0, "Experiment %s has been stopped", experiment.name)
 	experiment.isRunning = false
+}
+
+func (experiment *BisectExperiment) JSON() any {
+	results := make([]*BisectResultJSON, 0)
+	for _, result := range experiment.results {
+		results = append(results, &BisectResultJSON{
+			Commit:  result.commit,
+			Status:  result.status,
+			Message: result.message,
+		})
+	}
+
+	programs := make([]*ProgramRepeatJSON, 0)
+	for _, prog := range experiment.programs {
+		programs = append(programs, &ProgramRepeatJSON{
+			Program: &ProgramJSON{
+				ID:   prog.program.id,
+				Name: prog.program.name,
+				Prog: string(prog.program.prog.Serialize()),
+			},
+			Repeat: prog.repeat,
+		})
+	}
+
+	return &BisectExperimentJSON{
+		Name:         experiment.name,
+		Category:     experiment.category,
+		Status:       experiment.status,
+		IsRunning:    experiment.isRunning,
+		TargetError:  experiment.targetError,
+		Results:      results,
+		Programs:     programs,
+		Repeat:       experiment.repeat,
+		Link:         experiment.link,
+		BadCommit:    experiment.badCommit,
+		GoodCommit:   experiment.goodCommit,
+		KernelConfig: experiment.kernelConfig,
+		Procs:        experiment.pool.config.Procs,
+		Count:        experiment.pool.pool.Count(),
+	}
 }
