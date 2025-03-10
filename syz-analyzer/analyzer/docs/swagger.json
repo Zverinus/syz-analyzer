@@ -251,6 +251,73 @@
                 }
             }
         },
+        "/api/copy_pool": {
+            "post": {
+                "description": "Copy existing pool with new config",
+                "tags": [
+                    "pools"
+                ],
+                "summary": "Copy existing pool",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Pool's name",
+                        "name": "name",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Existing pool ID",
+                        "name": "id",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Number of proccesses",
+                        "name": "procs",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Number of virtual machines",
+                        "name": "count",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Number of cpus per machine",
+                        "name": "cpu",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Size of memory per machine",
+                        "name": "memory",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
         "/api/create_pool": {
             "post": {
                 "description": "Create a new pool",

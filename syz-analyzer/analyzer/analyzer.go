@@ -91,6 +91,18 @@ func (analyzer *Analyzer) CreatePool(newPoolInfo *AddPoolInfo) error {
 	return nil
 }
 
+// CopyPool copies existing pool with new config.
+func (analyzer *Analyzer) CopyPool(newPoolInfo *CopyPoolInfo) error {
+	log.Logf(0, "Copy pool")
+	manager := analyzer.manager
+	err := manager.copyPool(newPoolInfo)
+	if err != nil {
+		shlogger.Logf("%v", err)
+		return err
+	}
+	return nil
+}
+
 // NextProgram returns next program for execution by virtual machine.
 func (analyzer *Analyzer) NextProgram(vmID int) (string, string, []byte, error) {
 	analyzer.tasksQueueMu.Lock()

@@ -43,6 +43,15 @@ type AddPoolInfo struct {
 	vmlinux      *multipart.File
 }
 
+type CopyPoolInfo struct {
+	name         string
+	procs        int
+	count        int
+	cpu          int
+	memory       int
+	id 			 int
+}
+
 type PoolInfo struct {
 	config           *mgrconfig.Config
 	reporter         *report.Reporter
@@ -477,6 +486,71 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 	vmData["cpu"] = newPoolInfo.cpu
 	vmData["mem"] = newPoolInfo.memory
 	vmData["kernel"] = kernelImg
+
+	vmJson, err := json.Marshal(vmData)
+	if err != nil {
+		pool.status = M_STATUS_ERROR
+		err = errors.New("failed to marshal vm data: " + err.Error())
+		pool.errorMessage = err.Error()
+		return err
+	}
+	config.VM = vmJson
+
+	pool.pool, err = vm.Create(pool.config, manager.debug)
+	if err != nil {
+		pool.status = M_STATUS_ERROR
+		err = errors.New("failed to create vm for pool: " + err.Error())
+		pool.errorMessage = err.Error()
+		return err
+	}
+	pool.reporter, err = report.NewReporter(pool.config)
+	if err != nil {
+		pool.status = M_STATUS_ERROR
+		err = errors.New("failed to create reporter for pool: " + err.Error())
+		pool.errorMessage = err.Error()
+		return err
+	}
+	manager.runPool(poolID)
+
+	return nil
+}
+
+
+func (manager *Manager) copyPool(newPoolInfo *CopyPoolInfo) error {
+	copyingPool := manager.pools[newPoolInfo.id]
+
+	pool := NewPoolInfo()
+	poolID := manager.addPool(pool)
+
+	configData, err := json.Marshal(*copyingPool.config)
+	if err != nil {
+		pool.status = M_STATUS_ERROR
+		pool.errorMessage = err.Error()
+		return err
+	}
+	config, err := mgrconfig.LoadData(configData)
+	if err != nil {
+		pool.status = M_STATUS_ERROR
+		pool.errorMessage = err.Error()
+		return err
+	}
+	pool.config = config
+
+	config.Name = newPoolInfo.name
+	config.Procs = newPoolInfo.procs
+
+	var vmData map[string]interface{}
+	err = json.Unmarshal(config.VM, &vmData)
+	if err != nil {
+		pool.status = M_STATUS_ERROR
+		err = errors.New("failed to parse vm data: " + err.Error())
+		pool.errorMessage = err.Error()
+		return err
+	}
+
+	vmData["count"] = newPoolInfo.count
+	vmData["cpu"] = newPoolInfo.cpu
+	vmData["mem"] = newPoolInfo.memory
 
 	vmJson, err := json.Marshal(vmData)
 	if err != nil {
