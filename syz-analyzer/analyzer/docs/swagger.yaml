@@ -1,5 +1,49 @@
 basePath: /
 definitions:
+  main.BisectExperimentJSON:
+    properties:
+      badCommit:
+        type: string
+      category:
+        type: string
+      count:
+        type: integer
+      goodCommit:
+        type: string
+      isRunning:
+        type: boolean
+      kernelConfig:
+        type: string
+      link:
+        type: string
+      name:
+        type: string
+      procs:
+        type: integer
+      programs:
+        items:
+          $ref: '#/definitions/main.ProgramRepeatJSON'
+        type: array
+      repeat:
+        type: integer
+      results:
+        items:
+          $ref: '#/definitions/main.BisectResultJSON'
+        type: array
+      status:
+        type: string
+      targetError:
+        type: string
+    type: object
+  main.BisectResultJSON:
+    properties:
+      commit:
+        type: string
+      message:
+        type: string
+      status:
+        type: string
+    type: object
   main.ErrorInfoJSON:
     properties:
       count:
@@ -450,6 +494,31 @@ paths:
       summary: Delete programs
       tags:
       - programs
+  /api/get_bisect_experiment:
+    post:
+      description: Get bisect experiment data
+      parameters:
+      - description: Experiment ID
+        in: query
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.BisectExperimentJSON'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Bisect experiment stats
+      tags:
+      - experiments
   /api/get_experiment:
     get:
       description: Get a certain experiment execution statistics by it's id

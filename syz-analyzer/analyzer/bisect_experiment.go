@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
 
@@ -309,9 +310,11 @@ func (experiment *BisectExperiment) Run() {
 			return
 		}
 		if strings.Contains(result, "Bisecting:") {
-			// TODO: finish it
+			r := regexp.MustCompile(`\[[\d\w]*\]`)
+			commit := r.FindString(result)
+			commit = strings.Trim(commit, "[]")
 			experiment.results = append(experiment.results, &BisectResult{
-				commit:  "",
+				commit:  commit,
 				status:  status,
 				message: result,
 			})
