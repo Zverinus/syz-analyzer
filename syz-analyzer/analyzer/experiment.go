@@ -16,6 +16,7 @@ type Experiment struct {
 	name          string
 	tasks         []Task
 	pools         []int
+	targetErrors  []string
 	repeat        int
 	algorithmFlag int
 	isRunning     bool
@@ -27,7 +28,7 @@ const (
 	ALGO_ALL    int = 0x3
 )
 
-func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, pools []int, repeat int, algorithmFlag int) *Experiment {
+func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, pools []int, targetErrors []string, repeat int, algorithmFlag int) *Experiment {
 	tasks := make([]Task, 0)
 
 	for _, data := range programs {
@@ -64,6 +65,7 @@ func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, p
 		name:          name,
 		tasks:         tasks,
 		pools:         pools,
+		targetErrors:  targetErrors,
 		repeat:        repeat,
 		algorithmFlag: algorithmFlag,
 		isRunning:     false,
