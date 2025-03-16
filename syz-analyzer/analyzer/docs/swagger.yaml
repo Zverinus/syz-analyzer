@@ -31,6 +31,10 @@ definitions:
         type: array
       repeat:
         type: integer
+      targetErrors:
+        items:
+          type: string
+        type: array
     type: object
   main.ManagerJSON:
     properties:
@@ -86,12 +90,12 @@ definitions:
     properties:
       dateAdded:
         type: string
-      errorRuns:
-        type: integer
-      errors:
+      extraneousErrors:
         additionalProperties:
           $ref: '#/definitions/main.ErrorInfoJSON'
         type: object
+      extraneousRuns:
+        type: integer
       info:
         $ref: '#/definitions/main.ExperimentInfoJSON'
       isRunning:
@@ -99,6 +103,12 @@ definitions:
       name:
         type: string
       successfulRuns:
+        type: integer
+      targetErrors:
+        additionalProperties:
+          $ref: '#/definitions/main.ErrorInfoJSON'
+        type: object
+      targetRuns:
         type: integer
       totalRuns:
         type: integer
@@ -111,7 +121,7 @@ definitions:
     type: object
   main.StatisticsJSON:
     properties:
-      errorRuns:
+      extraneousRuns:
         type: integer
       results:
         additionalProperties:
@@ -120,6 +130,8 @@ definitions:
       runningExperiments:
         type: integer
       successfulRuns:
+        type: integer
+      targetRuns:
         type: integer
       totalRuns:
         type: integer
@@ -157,6 +169,14 @@ paths:
         items:
           type: string
         name: programs
+        required: true
+        type: array
+      - collectionFormat: csv
+        description: Target errors
+        in: formData
+        items:
+          type: string
+        name: targetErrors
         required: true
         type: array
       - collectionFormat: csv

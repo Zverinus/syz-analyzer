@@ -58,6 +58,17 @@ const docTemplate = `{
                     {
                         "type": "array",
                         "items": {
+                            "type": "string"
+                        },
+                        "collectionFormat": "csv",
+                        "description": "Target errors",
+                        "name": "targetErrors",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "array",
+                        "items": {
                             "type": "integer"
                         },
                         "collectionFormat": "csv",
@@ -708,6 +719,12 @@ const docTemplate = `{
                 },
                 "repeat": {
                     "type": "integer"
+                },
+                "targetErrors": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },
@@ -794,14 +811,14 @@ const docTemplate = `{
                 "dateAdded": {
                     "type": "string"
                 },
-                "errorRuns": {
-                    "type": "integer"
-                },
-                "errors": {
+                "extraneousErrors": {
                     "type": "object",
                     "additionalProperties": {
                         "$ref": "#/definitions/main.ErrorInfoJSON"
                     }
+                },
+                "extraneousRuns": {
+                    "type": "integer"
                 },
                 "info": {
                     "$ref": "#/definitions/main.ExperimentInfoJSON"
@@ -813,6 +830,15 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "successfulRuns": {
+                    "type": "integer"
+                },
+                "targetErrors": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/main.ErrorInfoJSON"
+                    }
+                },
+                "targetRuns": {
                     "type": "integer"
                 },
                 "totalRuns": {
@@ -832,7 +858,7 @@ const docTemplate = `{
         "main.StatisticsJSON": {
             "type": "object",
             "properties": {
-                "errorRuns": {
+                "extraneousRuns": {
                     "type": "integer"
                 },
                 "results": {
@@ -845,6 +871,9 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "successfulRuns": {
+                    "type": "integer"
+                },
+                "targetRuns": {
                     "type": "integer"
                 },
                 "totalRuns": {

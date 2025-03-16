@@ -1,6 +1,8 @@
 package classfier
 
-import "strings"
+import (
+	"strings"
+)
 
 var (
 	trashErrors = []string{
@@ -10,8 +12,8 @@ var (
 	}
 )
 
-func contains(s []string, e string) bool {
-	for _, v := range s {
+func contains(s *[]string, e string) bool {
+	for _, v := range *s {
 		if strings.Contains(e, v) {
 			return true
 		}
@@ -20,5 +22,9 @@ func contains(s []string, e string) bool {
 }
 
 func IsTrashError(error string) bool {
-	return contains(trashErrors, error)
+	return contains(&trashErrors, error)
+}
+
+func IsTargetError(targetErrors *[]string, error string) bool {
+	return contains(targetErrors, error)
 }
