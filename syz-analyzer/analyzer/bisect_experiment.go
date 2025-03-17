@@ -12,7 +12,9 @@ import (
 	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/pkg/mgrconfig"
 	"github.com/google/syzkaller/pkg/report"
+	"github.com/google/syzkaller/syz-analyzer/classfier"
 	"github.com/google/syzkaller/syz-analyzer/cmdrunner"
+	"github.com/google/syzkaller/syz-analyzer/rpctypes"
 	"github.com/google/syzkaller/syz-analyzer/shlogger"
 	"github.com/google/syzkaller/vm"
 )
@@ -34,6 +36,9 @@ type BisectExperiment struct {
 	isRunning    bool
 	results      []*BisectResult
 	status       string
+	resultsChan  chan bool
+	isWaiting    bool
+	dateAdded    string
 }
 
 type BisectResult struct {
@@ -63,6 +68,7 @@ type BisectExperimentJSON struct {
 	KernelConfig string               `json:"kernelConfig"`
 	Procs        int                  `json:"procs"`
 	Count        int                  `json:"count"`
+	DateAdded    string               `json:"dateAdded"`
 }
 
 func NewBisectExperiment(
@@ -169,6 +175,9 @@ func NewBisectExperiment(
 		isRunning:   false,
 		results:     make([]*BisectResult, 0),
 		status:      "Created",
+		resultsChan: make(chan bool),
+		isWaiting:   false,
+		dateAdded:   time.Now().Format("15:04 02-01-2006"),
 	}, nil
 }
 
@@ -182,7 +191,6 @@ func (experiment *BisectExperiment) Type() string {
 
 func (experiment *BisectExperiment) Run() {
 	analyzer := experiment.analyzer
-	statistics := analyzer.statistics
 	manager := analyzer.manager
 
 	folder, err := manager.cloneKernel(experiment.link)
@@ -276,9 +284,6 @@ func (experiment *BisectExperiment) Run() {
 			return
 		}
 
-		statistics.deleteExperiment(experiment.name)
-		statistics.addExperiment(experiment.name, experiment.programs, []int{experiment.poolID}, nil, experiment.repeat, 0)
-
 		vmCount := pool.pool.Count()
 		tasksQueue := analyzer.tasksQueue
 		analyzer.tasksQueueMu.Lock()
@@ -295,29 +300,39 @@ func (experiment *BisectExperiment) Run() {
 		manager.runPool(experiment.poolID)
 		shlogger.Logf("Bisect %s: pool has been run", experiment.name)
 		shlogger.Logf("Bisect %s: %++v", experiment.name, tasksQueue.getAllTasks(vmKey(experiment.poolID, 0)))
-		for {
-			isFinished := true
-			for vmID := range vmCount {
-				if statistics.results[experiment.name].targetErrors[Hash(experiment.targetError)] != nil ||
-					statistics.results[experiment.name].extraneousErrors[Hash(experiment.targetError)] != nil {
-					break
+
+		go func() {
+			for {
+				isEmpty := true
+				for vmID := range vmCount {
+					if tasksQueue.isEmpty(vmKey(experiment.poolID, vmID)) {
+						isEmpty = false
+						break
+					}
 				}
-				if !tasksQueue.isEmpty(vmKey(experiment.poolID, vmID)) {
-					isFinished = false
-					break
+				if isEmpty {
+					experiment.resultsChan <- false
 				}
-			}
-			if isFinished {
-				break
-			} else {
 				time.Sleep(10 * time.Second)
 			}
+		}()
+
+		// Catch a target error from any vm
+		experiment.resultsChan = make(chan bool)
+		experiment.isWaiting = true
+		errorFound := <-experiment.resultsChan
+		close(experiment.resultsChan)
+		experiment.isWaiting = false
+
+		// Clear tasks queue of vms
+		for vmID := range vmCount {
+			tasksQueue.set(vmKey(experiment.poolID, vmID), nil)
 		}
+
 		manager.stopPool(experiment.poolID)
 		shlogger.Logf("Bisect %s: pool has been stopped", experiment.name)
-		experimentResult := statistics.results[experiment.name]
 		status := "good"
-		if experimentResult.targetErrors[Hash(experiment.targetError)] != nil || experimentResult.extraneousErrors[Hash(experiment.targetError)] != nil {
+		if !errorFound {
 			status = "bad"
 		}
 
@@ -372,6 +387,18 @@ func (experiment *BisectExperiment) Stop() {
 	experiment.isRunning = false
 }
 
+func (experiment *BisectExperiment) ProcessResult(result *rpctypes.ProgramArgs) {
+	if !experiment.isWaiting {
+		return
+	}
+
+	output := string(result.Error[:])
+	isTarget := classfier.IsTargetError(&[]string{experiment.targetError}, output)
+	if isTarget {
+		experiment.resultsChan <- true
+	}
+}
+
 func (experiment *BisectExperiment) JSON() any {
 	results := make([]*BisectResultJSON, 0)
 	for _, result := range experiment.results {
@@ -409,5 +436,6 @@ func (experiment *BisectExperiment) JSON() any {
 		KernelConfig: experiment.kernelConfig,
 		Procs:        experiment.pool.config.Procs,
 		Count:        experiment.pool.pool.Count(),
+		DateAdded:    experiment.dateAdded,
 	}
 }

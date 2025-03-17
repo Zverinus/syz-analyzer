@@ -161,14 +161,14 @@ func (monitor *Monitor) StopPool() http.Handler {
 //	@Description	Get experiments execution statistics
 //	@Tags			statistics
 //	@Produce		json
-//	@Success		200		{object}	main.StatisticsJSON
+//	@Success		200		{object}	map[string]main.BasicExperimentJSON
 //	@Failure		500		{object}	string
 //	@Router			/api/stats.json		[get]
 func (monitor *Monitor) Stats() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
 		enableCors(&writer)
 		writer.Header().Set("Content-Type", "application/json")
-		data := monitor.stats.JSON()
+		data := monitor.analyzer.Stats(EXP_BASIC)
 
 		response, err := json.MarshalIndent(
 			data,
@@ -191,7 +191,7 @@ func (monitor *Monitor) Stats() http.Handler {
 // @Tags			statistics
 // @Produce		json
 // @Param			id		query		string		true	"Experiment ID"
-// @Success		200		{object}	main.ResultJSON
+// @Success		200		{object}	main.BisectExperimentJSON
 // @Failure		500		{object}	string
 // @Router		/api/get_experiment	[get]
 func (monitor *Monitor) ExperimentStats() http.Handler {
@@ -201,14 +201,14 @@ func (monitor *Monitor) ExperimentStats() http.Handler {
 
 		w.Header().Set("Content-Type", "application/json")
 
-		data, ok := monitor.stats.results[id]
-		if !ok {
-			http.Error(w, "experiment with given id doesn't exists", 500)
+		data, err := monitor.analyzer.GetExperiment(id)
+		if err != nil {
+			http.Error(w, err.Error(), 500)
 			return
 		}
 
 		response, err := json.MarshalIndent(
-			data.JSON(),
+			data,
 			"",
 			"\t",
 		)
@@ -491,7 +491,7 @@ func (monitor *Monitor) BisectStats() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		enableCors(&w)
 
-		results := monitor.analyzer.GetBisectExperiments()
+		results := monitor.analyzer.Stats(EXP_BISECT)
 
 		// results := make(map[string]*BisectExperimentJSON, 0)
 		// for i := range 15 {

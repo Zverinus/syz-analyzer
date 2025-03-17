@@ -1,5 +1,38 @@
 basePath: /
 definitions:
+  main.BasicExperimentJSON:
+    properties:
+      dateAdded:
+        type: string
+      extraneousErrors:
+        additionalProperties:
+          $ref: '#/definitions/main.ErrorInfoJSON'
+        type: object
+      extraneousRuns:
+        type: integer
+      info:
+        $ref: '#/definitions/main.ExperimentInfoJSON'
+      isRunning:
+        type: boolean
+      name:
+        type: string
+      successfulRuns:
+        type: integer
+      targetErrors:
+        additionalProperties:
+          $ref: '#/definitions/main.ErrorInfoJSON'
+        type: object
+      targetRuns:
+        type: integer
+      totalRuns:
+        type: integer
+      trashErrors:
+        additionalProperties:
+          $ref: '#/definitions/main.ErrorInfoJSON'
+        type: object
+      trashRuns:
+        type: integer
+    type: object
   main.BisectExperimentJSON:
     properties:
       badCommit:
@@ -8,6 +41,8 @@ definitions:
         type: string
       count:
         type: integer
+      dateAdded:
+        type: string
       goodCommit:
         type: string
       isRunning:
@@ -128,58 +163,6 @@ definitions:
       program:
         $ref: '#/definitions/main.ProgramJSON'
       repeat:
-        type: integer
-    type: object
-  main.ResultJSON:
-    properties:
-      dateAdded:
-        type: string
-      extraneousErrors:
-        additionalProperties:
-          $ref: '#/definitions/main.ErrorInfoJSON'
-        type: object
-      extraneousRuns:
-        type: integer
-      info:
-        $ref: '#/definitions/main.ExperimentInfoJSON'
-      isRunning:
-        type: boolean
-      name:
-        type: string
-      successfulRuns:
-        type: integer
-      targetErrors:
-        additionalProperties:
-          $ref: '#/definitions/main.ErrorInfoJSON'
-        type: object
-      targetRuns:
-        type: integer
-      totalRuns:
-        type: integer
-      trashErrors:
-        additionalProperties:
-          $ref: '#/definitions/main.ErrorInfoJSON'
-        type: object
-      trashRuns:
-        type: integer
-    type: object
-  main.StatisticsJSON:
-    properties:
-      extraneousRuns:
-        type: integer
-      results:
-        additionalProperties:
-          $ref: '#/definitions/main.ResultJSON'
-        type: object
-      runningExperiments:
-        type: integer
-      successfulRuns:
-        type: integer
-      targetRuns:
-        type: integer
-      totalRuns:
-        type: integer
-      trashRuns:
         type: integer
     type: object
 info:
@@ -600,7 +583,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/main.ResultJSON'
+            $ref: '#/definitions/main.BisectExperimentJSON'
         "500":
           description: Internal Server Error
           schema:
@@ -687,7 +670,9 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/main.StatisticsJSON'
+            additionalProperties:
+              $ref: '#/definitions/main.BasicExperimentJSON'
+            type: object
         "500":
           description: Internal Server Error
           schema:

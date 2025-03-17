@@ -625,7 +625,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/main.ResultJSON"
+                            "$ref": "#/definitions/main.BisectExperimentJSON"
                         }
                     },
                     "500": {
@@ -758,7 +758,10 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/main.StatisticsJSON"
+                            "type": "object",
+                            "additionalProperties": {
+                                "$ref": "#/definitions/main.BasicExperimentJSON"
+                            }
                         }
                     },
                     "500": {
@@ -836,6 +839,56 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "main.BasicExperimentJSON": {
+            "type": "object",
+            "properties": {
+                "dateAdded": {
+                    "type": "string"
+                },
+                "extraneousErrors": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/main.ErrorInfoJSON"
+                    }
+                },
+                "extraneousRuns": {
+                    "type": "integer"
+                },
+                "info": {
+                    "$ref": "#/definitions/main.ExperimentInfoJSON"
+                },
+                "isRunning": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "successfulRuns": {
+                    "type": "integer"
+                },
+                "targetErrors": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/main.ErrorInfoJSON"
+                    }
+                },
+                "targetRuns": {
+                    "type": "integer"
+                },
+                "totalRuns": {
+                    "type": "integer"
+                },
+                "trashErrors": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/main.ErrorInfoJSON"
+                    }
+                },
+                "trashRuns": {
+                    "type": "integer"
+                }
+            }
+        },
         "main.BisectExperimentJSON": {
             "type": "object",
             "properties": {
@@ -847,6 +900,9 @@ const docTemplate = `{
                 },
                 "count": {
                     "type": "integer"
+                },
+                "dateAdded": {
+                    "type": "string"
                 },
                 "goodCommit": {
                     "type": "string"
@@ -1031,85 +1087,6 @@ const docTemplate = `{
                     "$ref": "#/definitions/main.ProgramJSON"
                 },
                 "repeat": {
-                    "type": "integer"
-                }
-            }
-        },
-        "main.ResultJSON": {
-            "type": "object",
-            "properties": {
-                "dateAdded": {
-                    "type": "string"
-                },
-                "extraneousErrors": {
-                    "type": "object",
-                    "additionalProperties": {
-                        "$ref": "#/definitions/main.ErrorInfoJSON"
-                    }
-                },
-                "extraneousRuns": {
-                    "type": "integer"
-                },
-                "info": {
-                    "$ref": "#/definitions/main.ExperimentInfoJSON"
-                },
-                "isRunning": {
-                    "type": "boolean"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "successfulRuns": {
-                    "type": "integer"
-                },
-                "targetErrors": {
-                    "type": "object",
-                    "additionalProperties": {
-                        "$ref": "#/definitions/main.ErrorInfoJSON"
-                    }
-                },
-                "targetRuns": {
-                    "type": "integer"
-                },
-                "totalRuns": {
-                    "type": "integer"
-                },
-                "trashErrors": {
-                    "type": "object",
-                    "additionalProperties": {
-                        "$ref": "#/definitions/main.ErrorInfoJSON"
-                    }
-                },
-                "trashRuns": {
-                    "type": "integer"
-                }
-            }
-        },
-        "main.StatisticsJSON": {
-            "type": "object",
-            "properties": {
-                "extraneousRuns": {
-                    "type": "integer"
-                },
-                "results": {
-                    "type": "object",
-                    "additionalProperties": {
-                        "$ref": "#/definitions/main.ResultJSON"
-                    }
-                },
-                "runningExperiments": {
-                    "type": "integer"
-                },
-                "successfulRuns": {
-                    "type": "integer"
-                },
-                "targetRuns": {
-                    "type": "integer"
-                },
-                "totalRuns": {
-                    "type": "integer"
-                },
-                "trashRuns": {
                     "type": "integer"
                 }
             }

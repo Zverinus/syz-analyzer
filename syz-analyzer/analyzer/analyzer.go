@@ -41,7 +41,7 @@ type Analyzer struct {
 // initialiseStatistics creates Statistics object.
 func (analyzer *Analyzer) initialiseStatistics(flagData string, update int) {
 	// TODO: Rewrite pools info in statistics
-	analyzer.statistics = NewStatistics(analyzer, flagData, &analyzer.programs, update)
+	analyzer.statistics = NewStatistics(analyzer, flagData, update)
 }
 
 // initialiseInstances initialises all virtual machines.
@@ -54,7 +54,7 @@ func (analyzer *Analyzer) initialiseInstances(pools map[int]*PoolInfo) {
 // AddProgramResult gets result of program execution by virtual machine.
 func (analyzer *Analyzer) AddProgramResult(args *rpctypes.ProgramArgs) {
 	if _, ok := analyzer.experiments[args.ExperimentID]; ok && args.TaskID != "" {
-		analyzer.statistics.addResult(args)
+		analyzer.experiments[args.ExperimentID].ProcessResult(args)
 	}
 }
 
@@ -237,7 +237,7 @@ func (analyzer *Analyzer) CreateExperiment(name string, programs []string, repea
 		return errors.New("experiment " + name + " is already exists")
 	}
 	analyzer.experiments[name] = experiment
-	return analyzer.statistics.addExperiment(name, progs, pools, targetErrors, repeat, algorithmFlag)
+	return nil
 }
 
 func (analyzer *Analyzer) CreateBisectExperiment(
@@ -274,7 +274,7 @@ func (analyzer *Analyzer) CreateBisectExperiment(
 		return errors.New("experiment " + name + " is already exists")
 	}
 	analyzer.experiments[name] = experiment
-	return analyzer.statistics.addExperiment(name, progs, []int{}, nil, repeat, 0)
+	return nil
 }
 
 func (analyzer *Analyzer) GetBisectExperiment(id string) (*BisectExperimentJSON, error) {
@@ -286,20 +286,29 @@ func (analyzer *Analyzer) GetBisectExperiment(id string) (*BisectExperimentJSON,
 	}
 }
 
-func (analyzer *Analyzer) GetBisectExperiments() map[string]*BisectExperimentJSON {
-	experiments := make(map[string]*BisectExperimentJSON, 0)
-	for _, experiment := range analyzer.experiments {
-		if expr, ok := experiment.JSON().(*BisectExperimentJSON); ok {
-			experiments[expr.Name] = expr
+func (analyzer *Analyzer) GetExperiment(id string) (*BasicExperimentJSON, error) {
+	data := analyzer.experiments[id].JSON()
+	if ans, ok := data.(*BasicExperimentJSON); ok {
+		return ans, nil
+	} else {
+		return nil, errors.New("basic experiment " + id + " doesn't exist")
+	}
+}
+
+func (analyzer *Analyzer) Stats(category string) map[string]any {
+	experiments := make(map[string]any, 0)
+	for experimentID, experiment := range analyzer.experiments {
+		if category == "" || experiment.Type() == category {
+			experiments[experimentID] = experiment.JSON()
 		}
 	}
+
 	return experiments
 }
 
 func (analyzer *Analyzer) RunExperiment(id string) error {
 	if experiment, ok := analyzer.experiments[id]; ok {
 		experiment.Run()
-		analyzer.statistics.setRunning(experiment.Name(), true)
 		return nil
 	} else {
 		return errors.New("experiment " + id + " doesn't exist")
@@ -309,7 +318,6 @@ func (analyzer *Analyzer) RunExperiment(id string) error {
 func (analyzer *Analyzer) StopExperiment(id string) error {
 	if experiment, ok := analyzer.experiments[id]; ok {
 		experiment.Stop()
-		analyzer.statistics.setRunning(experiment.Name(), false)
 		return nil
 	} else {
 		return errors.New("experiment " + id + " doesn't exist")
@@ -322,7 +330,7 @@ func (analyzer *Analyzer) DeleteExperiment(id string) error {
 		return err
 	}
 	delete(analyzer.experiments, id)
-	return analyzer.statistics.deleteExperiment(id)
+	return nil
 }
 
 func (analyzer *Analyzer) Mutate(program *Program) Program {
