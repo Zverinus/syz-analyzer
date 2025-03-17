@@ -286,6 +286,16 @@ func (analyzer *Analyzer) GetBisectExperiment(id string) (*BisectExperimentJSON,
 	}
 }
 
+func (analyzer *Analyzer) GetBisectExperiments() map[string]*BisectExperimentJSON {
+	experiments := make(map[string]*BisectExperimentJSON, 0)
+	for _, experiment := range analyzer.experiments {
+		if expr, ok := experiment.JSON().(*BisectExperimentJSON); ok {
+			experiments[expr.Name] = expr
+		}
+	}
+	return experiments
+}
+
 func (analyzer *Analyzer) RunExperiment(id string) error {
 	if experiment, ok := analyzer.experiments[id]; ok {
 		experiment.Run()

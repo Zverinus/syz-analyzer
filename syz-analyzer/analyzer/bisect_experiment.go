@@ -84,6 +84,7 @@ func NewBisectExperiment(
 	basicPool := *analyzer.manager.pools[0]
 	pool := NewPoolInfo()
 	poolID := analyzer.manager.addPool(pool)
+	shlogger.Logf("pool %d was added", poolID)
 
 	configData, err := json.Marshal(*basicPool.config)
 	if err != nil {
@@ -208,7 +209,7 @@ func (experiment *BisectExperiment) Run() {
 
 	cmd = exec.Command("git", "bisect", "good", experiment.goodCommit)
 	cmd.Dir = folder
-	err = cmdrunner.RunAndMonitor(cmd)
+	result, err := cmdrunner.RunAndGetOutput(cmd)
 	if err != nil {
 		shlogger.Logf("%v", err)
 		return
@@ -218,6 +219,8 @@ func (experiment *BisectExperiment) Run() {
 		kernel, kernelImg, err := manager.makeKernel(folder, experiment.kernelConfig)
 		if err != nil {
 			shlogger.Logf("[ERROR] can't make kernel: %v", err)
+			experiment.status = err.Error()
+			experiment.isRunning = false
 			return
 		}
 		pool := experiment.pool
@@ -234,6 +237,8 @@ func (experiment *BisectExperiment) Run() {
 			err = errors.New("failed to parse vm data: " + err.Error())
 			pool.errorMessage = err.Error()
 			shlogger.Logf("%v", err)
+			experiment.status = err.Error()
+			experiment.isRunning = false
 			return
 		}
 		vmData["kernel"] = kernelImg
@@ -244,6 +249,8 @@ func (experiment *BisectExperiment) Run() {
 			err = errors.New("failed to marshal vm data: " + err.Error())
 			pool.errorMessage = err.Error()
 			shlogger.Logf("%v", err)
+			experiment.status = err.Error()
+			experiment.isRunning = false
 			return
 		}
 		config.VM = vmJson
@@ -254,6 +261,8 @@ func (experiment *BisectExperiment) Run() {
 			err = errors.New("failed to create vm for pool: " + err.Error())
 			pool.errorMessage = err.Error()
 			shlogger.Logf("%v", err)
+			experiment.status = err.Error()
+			experiment.isRunning = false
 			return
 		}
 		pool.reporter, err = report.NewReporter(pool.config)
@@ -262,6 +271,8 @@ func (experiment *BisectExperiment) Run() {
 			err = errors.New("failed to create reporter for pool: " + err.Error())
 			pool.errorMessage = err.Error()
 			shlogger.Logf("%v", err)
+			experiment.status = err.Error()
+			experiment.isRunning = false
 			return
 		}
 
@@ -274,17 +285,22 @@ func (experiment *BisectExperiment) Run() {
 		for vmID := range vmCount {
 			tasks := make([]Task, len(experiment.tasks))
 			copy(tasks, experiment.tasks)
+			tasksQueue.set(vmKey(experiment.poolID, vmID), nil)
 			for _, task := range tasks {
-				tasksQueue.set(vmKey(experiment.poolID, vmID), nil)
 				tasksQueue.push(vmKey(experiment.poolID, vmID), &task)
 			}
 		}
 		analyzer.tasksQueueMu.Unlock()
 
 		manager.runPool(experiment.poolID)
+		shlogger.Logf("Bisect %s: pool has been run", experiment.name)
+		shlogger.Logf("Bisect %s: %++v", experiment.name, tasksQueue.getAllTasks(vmKey(experiment.poolID, 0)))
 		for {
 			isFinished := true
 			for vmID := range vmCount {
+				if statistics.results[experiment.name].errors[Hash(experiment.targetError)] != nil {
+					break
+				}
 				if !tasksQueue.isEmpty(vmKey(experiment.poolID, vmID)) {
 					isFinished = false
 					break
@@ -297,36 +313,46 @@ func (experiment *BisectExperiment) Run() {
 			}
 		}
 		manager.stopPool(experiment.poolID)
+		shlogger.Logf("Bisect %s: pool has been stopped", experiment.name)
 		experimentResult := statistics.results[experiment.name]
 		status := "good"
 		if experimentResult.errors[Hash(experiment.targetError)] != nil {
 			status = "bad"
 		}
+
+		r := regexp.MustCompile(`\[[\d\w]*\]`)
+		commit := r.FindString(result)
+		commit = strings.Trim(commit, "[]")
+		experiment.results = append(experiment.results, &BisectResult{
+			commit:  commit,
+			status:  status,
+			message: result,
+		})
+		shlogger.Logf("Experiment %s commit %s is %s", experiment.name, "", status)
+
 		cmd = exec.Command("git", "bisect", status)
 		cmd.Dir = folder
-		result, err := cmdrunner.RunAndGetOutput(cmd)
+		result, err = cmdrunner.RunAndGetOutput(cmd)
 		if err != nil {
 			shlogger.Logf("%v", err)
+			experiment.status = err.Error()
+			experiment.isRunning = false
 			return
 		}
-		if strings.Contains(result, "Bisecting:") {
-			r := regexp.MustCompile(`\[[\d\w]*\]`)
-			commit := r.FindString(result)
-			commit = strings.Trim(commit, "[]")
+		if !strings.Contains(result, "Bisecting:") {
+			experiment.status = result
 			experiment.results = append(experiment.results, &BisectResult{
-				commit:  commit,
-				status:  status,
+				commit:  strings.Split(result, " ")[0],
+				status:  "bad",
 				message: result,
 			})
-			shlogger.Logf("Experiment %s commit %s is %s", experiment.name, "", status)
-		} else {
-			experiment.status = result
 			shlogger.Logf("Experiment %s result: %s", experiment.name, result)
 			experiment.isRunning = false
 			break
 		}
-
 	}
+
+	experiment.isRunning = false
 }
 
 func (experiment *BisectExperiment) Stop() {

@@ -39,7 +39,6 @@ type BasicExperiment struct {
 	repeat        int
 	algorithmFlag int
 	isRunning     bool
-	results       []Result
 }
 
 func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, pools []int, repeat int, algorithmFlag int) *BasicExperiment {

@@ -44,12 +44,12 @@ type AddPoolInfo struct {
 }
 
 type CopyPoolInfo struct {
-	name         string
-	procs        int
-	count        int
-	cpu          int
-	memory       int
-	id 			 int
+	name   string
+	procs  int
+	count  int
+	cpu    int
+	memory int
+	id     int
 }
 
 type PoolInfo struct {
@@ -352,7 +352,7 @@ func (manager *Manager) makeKernel(folder string, kernelConfig string) (string, 
 		return "", "", errors.New("error with kernel make: " + err.Error())
 	}
 
-	cmd = exec.Command("make", "-j", "4", "O="+outputDirectory)
+	cmd = exec.Command("make", "-j", "2", "O="+outputDirectory)
 	cmd.Dir = folder
 	err = cmdrunner.RunAndMonitor(cmd)
 	if err != nil {
@@ -360,8 +360,18 @@ func (manager *Manager) makeKernel(folder string, kernelConfig string) (string, 
 	}
 
 	kernelImg := kernel + "/arch/x86/boot/bzImage"
-	log.Logf(0, kernel)
-	log.Logf(0, kernelImg)
+
+	fileInfo, err := os.Stat(kernelImg)
+	if err != nil {
+		return "", "", errors.New("error in getting bzImage stats: " + err.Error())
+	}
+
+	bzImageSize := fileInfo.Size() / 1048576
+	shlogger.Logf("%s : bzImage with size %d MB is ready", kernelImg, bzImageSize)
+	if fileInfo.Size()/1048576 <= 3 {
+		return "", "", errors.New("bzImage is too small (" + strconv.FormatInt(bzImageSize, 10) + " MB). Something wrong happened")
+	}
+
 	return kernel, kernelImg, nil
 }
 
@@ -514,7 +524,6 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 
 	return nil
 }
-
 
 func (manager *Manager) copyPool(newPoolInfo *CopyPoolInfo) error {
 	copyingPool := manager.pools[newPoolInfo.id]
