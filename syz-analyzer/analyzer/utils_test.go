@@ -19,7 +19,7 @@ func createTestAnalyzer(t *testing.T) *Analyzer {
 		target:      target,
 		tasksQueue:  &TasksQueue{queue: make(map[int]*VMInfo)},
 		programs:    make(map[string]*Program),
-		experiments: make(map[string]*Experiment),
+		experiments: make(map[string]Experiment),
 	}
 	analyzer.manager = NewManager(analyzer, target, "", 8080, "", "", false)
 

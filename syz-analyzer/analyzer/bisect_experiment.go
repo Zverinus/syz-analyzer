@@ -1,0 +1,412 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"time"
+
+	"github.com/google/syzkaller/pkg/log"
+	"github.com/google/syzkaller/pkg/mgrconfig"
+	"github.com/google/syzkaller/pkg/report"
+	"github.com/google/syzkaller/syz-analyzer/cmdrunner"
+	"github.com/google/syzkaller/syz-analyzer/shlogger"
+	"github.com/google/syzkaller/vm"
+)
+
+type BisectExperiment struct {
+	analyzer     *Analyzer
+	name         string
+	category     string
+	tasks        []Task
+	programs     []*ProgramRepeat
+	repeat       int
+	targetError  string
+	link         string
+	goodCommit   string
+	badCommit    string
+	kernelConfig string
+	pool         *PoolInfo
+	poolID       int
+	isRunning    bool
+	results      []*BisectResult
+	status       string
+}
+
+type BisectResult struct {
+	commit  string
+	status  string
+	message string
+}
+
+type BisectResultJSON struct {
+	Commit  string `json:"commit"`
+	Status  string `json:"status"`
+	Message string `json:"message"`
+}
+
+type BisectExperimentJSON struct {
+	Name         string               `json:"name"`
+	Category     string               `json:"category"`
+	Status       string               `json:"status"`
+	IsRunning    bool                 `json:"isRunning"`
+	TargetError  string               `json:"targetError"`
+	Results      []*BisectResultJSON  `json:"results"`
+	Programs     []*ProgramRepeatJSON `json:"programs"`
+	Repeat       int                  `json:"repeat"`
+	Link         string               `json:"link"`
+	BadCommit    string               `json:"badCommit"`
+	GoodCommit   string               `json:"goodCommit"`
+	KernelConfig string               `json:"kernelConfig"`
+	Procs        int                  `json:"procs"`
+	Count        int                  `json:"count"`
+}
+
+func NewBisectExperiment(
+	analyzer *Analyzer,
+	name string,
+	programs []*ProgramRepeat,
+	repeat int,
+	targetError string,
+	link string,
+	goodCommit string,
+	badCommit string,
+	kernelConfig string,
+	procs int,
+	count int,
+	cpu int,
+	memory int,
+) (*BisectExperiment, error) {
+	tasks := make([]Task, 0)
+	basicPool := *analyzer.manager.pools[0]
+	pool := NewPoolInfo()
+	poolID := analyzer.manager.addPool(pool)
+	shlogger.Logf("pool %d was added", poolID)
+
+	configData, err := json.Marshal(*basicPool.config)
+	if err != nil {
+		pool.status = M_STATUS_ERROR
+		pool.errorMessage = err.Error()
+		return nil, err
+	}
+	config, err := mgrconfig.LoadData(configData)
+	if err != nil {
+		pool.status = M_STATUS_ERROR
+		pool.errorMessage = err.Error()
+		return nil, err
+	}
+	pool.config = config
+
+	config.Name = name
+	config.Procs = procs
+
+	var vmData map[string]interface{}
+	err = json.Unmarshal(config.VM, &vmData)
+	if err != nil {
+		pool.status = M_STATUS_ERROR
+		err = errors.New("failed to parse vm data: " + err.Error())
+		pool.errorMessage = err.Error()
+		return nil, err
+	}
+
+	vmData["count"] = count
+	vmData["cpu"] = cpu
+	vmData["mem"] = memory
+
+	vmJson, err := json.Marshal(vmData)
+	if err != nil {
+		pool.status = M_STATUS_ERROR
+		err = errors.New("failed to marshal vm data: " + err.Error())
+		pool.errorMessage = err.Error()
+		return nil, err
+	}
+	config.VM = vmJson
+
+	pool.pool, err = vm.Create(pool.config, analyzer.manager.debug)
+	if err != nil {
+		pool.status = M_STATUS_ERROR
+		err = errors.New("failed to create vm for pool: " + err.Error())
+		pool.errorMessage = err.Error()
+		return nil, err
+	}
+	pool.reporter, err = report.NewReporter(pool.config)
+	if err != nil {
+		pool.status = M_STATUS_ERROR
+		err = errors.New("failed to create reporter for pool: " + err.Error())
+		pool.errorMessage = err.Error()
+		return nil, err
+	}
+
+	for _, data := range programs {
+		task := Task{
+			program:         data.program.prog,
+			id:              name + ":" + data.program.name,
+			experimentID:    name,
+			localRepeat:     data.repeat,
+			localRepeatBase: data.repeat,
+			isInfinite:      repeat == -1,
+			repeat:          repeat,
+		}
+		tasks = append(tasks, task)
+	}
+
+	return &BisectExperiment{
+		analyzer:    analyzer,
+		name:        name,
+		category:    EXP_BISECT,
+		tasks:       tasks,
+		programs:    programs,
+		repeat:      repeat,
+		targetError: targetError,
+		link:        link,
+		goodCommit:  goodCommit,
+		badCommit:   badCommit,
+		pool:        pool,
+		poolID:      poolID,
+		isRunning:   false,
+		results:     make([]*BisectResult, 0),
+		status:      "Created",
+	}, nil
+}
+
+func (experiment *BisectExperiment) Name() string {
+	return experiment.name
+}
+
+func (experiment *BisectExperiment) Type() string {
+	return experiment.category
+}
+
+func (experiment *BisectExperiment) Run() {
+	analyzer := experiment.analyzer
+	statistics := analyzer.statistics
+	manager := analyzer.manager
+
+	folder, err := manager.cloneKernel(experiment.link)
+	if err != nil {
+		shlogger.Logf("%v", err)
+		return
+	}
+
+	cmd := exec.Command("git", "bisect", "start")
+	cmd.Dir = folder
+	err = cmdrunner.RunAndMonitor(cmd)
+	if err != nil {
+		shlogger.Logf("%v", err)
+		return
+	}
+
+	cmd = exec.Command("git", "bisect", "bad", experiment.badCommit)
+	cmd.Dir = folder
+	err = cmdrunner.RunAndMonitor(cmd)
+	if err != nil {
+		shlogger.Logf("%v", err)
+		return
+	}
+
+	cmd = exec.Command("git", "bisect", "good", experiment.goodCommit)
+	cmd.Dir = folder
+	result, err := cmdrunner.RunAndGetOutput(cmd)
+	if err != nil {
+		shlogger.Logf("%v", err)
+		return
+	}
+
+	for {
+		kernel, kernelImg, err := manager.makeKernel(folder, experiment.kernelConfig)
+		if err != nil {
+			shlogger.Logf("[ERROR] can't make kernel: %v", err)
+			experiment.status = err.Error()
+			experiment.isRunning = false
+			return
+		}
+		pool := experiment.pool
+		config := pool.config
+
+		config.KernelObj = kernel
+		config.KernelSrc = filepath.Dir(kernel)
+		config.KernelBuildSrc = kernel
+
+		var vmData map[string]interface{}
+		err = json.Unmarshal(config.VM, &vmData)
+		if err != nil {
+			pool.status = M_STATUS_ERROR
+			err = errors.New("failed to parse vm data: " + err.Error())
+			pool.errorMessage = err.Error()
+			shlogger.Logf("%v", err)
+			experiment.status = err.Error()
+			experiment.isRunning = false
+			return
+		}
+		vmData["kernel"] = kernelImg
+
+		vmJson, err := json.Marshal(vmData)
+		if err != nil {
+			pool.status = M_STATUS_ERROR
+			err = errors.New("failed to marshal vm data: " + err.Error())
+			pool.errorMessage = err.Error()
+			shlogger.Logf("%v", err)
+			experiment.status = err.Error()
+			experiment.isRunning = false
+			return
+		}
+		config.VM = vmJson
+
+		pool.pool, err = vm.Create(pool.config, manager.debug)
+		if err != nil {
+			pool.status = M_STATUS_ERROR
+			err = errors.New("failed to create vm for pool: " + err.Error())
+			pool.errorMessage = err.Error()
+			shlogger.Logf("%v", err)
+			experiment.status = err.Error()
+			experiment.isRunning = false
+			return
+		}
+		pool.reporter, err = report.NewReporter(pool.config)
+		if err != nil {
+			pool.status = M_STATUS_ERROR
+			err = errors.New("failed to create reporter for pool: " + err.Error())
+			pool.errorMessage = err.Error()
+			shlogger.Logf("%v", err)
+			experiment.status = err.Error()
+			experiment.isRunning = false
+			return
+		}
+
+		statistics.deleteExperiment(experiment.name)
+		statistics.addExperiment(experiment.name, experiment.programs, []int{experiment.poolID}, experiment.repeat, 0)
+
+		vmCount := pool.pool.Count()
+		tasksQueue := analyzer.tasksQueue
+		analyzer.tasksQueueMu.Lock()
+		for vmID := range vmCount {
+			tasks := make([]Task, len(experiment.tasks))
+			copy(tasks, experiment.tasks)
+			tasksQueue.set(vmKey(experiment.poolID, vmID), nil)
+			for _, task := range tasks {
+				tasksQueue.push(vmKey(experiment.poolID, vmID), &task)
+			}
+		}
+		analyzer.tasksQueueMu.Unlock()
+
+		manager.runPool(experiment.poolID)
+		shlogger.Logf("Bisect %s: pool has been run", experiment.name)
+		shlogger.Logf("Bisect %s: %++v", experiment.name, tasksQueue.getAllTasks(vmKey(experiment.poolID, 0)))
+		for {
+			isFinished := true
+			for vmID := range vmCount {
+				if statistics.results[experiment.name].errors[Hash(experiment.targetError)] != nil {
+					break
+				}
+				if !tasksQueue.isEmpty(vmKey(experiment.poolID, vmID)) {
+					isFinished = false
+					break
+				}
+			}
+			if isFinished {
+				break
+			} else {
+				time.Sleep(10 * time.Second)
+			}
+		}
+		manager.stopPool(experiment.poolID)
+		shlogger.Logf("Bisect %s: pool has been stopped", experiment.name)
+		experimentResult := statistics.results[experiment.name]
+		status := "good"
+		if experimentResult.errors[Hash(experiment.targetError)] != nil {
+			status = "bad"
+		}
+
+		r := regexp.MustCompile(`\[[\d\w]*\]`)
+		commit := r.FindString(result)
+		commit = strings.Trim(commit, "[]")
+		experiment.results = append(experiment.results, &BisectResult{
+			commit:  commit,
+			status:  status,
+			message: result,
+		})
+		shlogger.Logf("Experiment %s commit %s is %s", experiment.name, "", status)
+
+		cmd = exec.Command("git", "bisect", status)
+		cmd.Dir = folder
+		result, err = cmdrunner.RunAndGetOutput(cmd)
+		if err != nil {
+			shlogger.Logf("%v", err)
+			experiment.status = err.Error()
+			experiment.isRunning = false
+			return
+		}
+		if !strings.Contains(result, "Bisecting:") {
+			experiment.status = result
+			experiment.results = append(experiment.results, &BisectResult{
+				commit:  strings.Split(result, " ")[0],
+				status:  "bad",
+				message: result,
+			})
+			shlogger.Logf("Experiment %s result: %s", experiment.name, result)
+			experiment.isRunning = false
+			break
+		}
+	}
+
+	experiment.isRunning = false
+}
+
+func (experiment *BisectExperiment) Stop() {
+	analyzer := experiment.analyzer
+
+	analyzer.tasksQueueMu.Lock()
+	defer analyzer.tasksQueueMu.Unlock()
+
+	for _, task := range experiment.tasks {
+		if analyzer.tasksQueue.contains(task.id) {
+			analyzer.tasksQueue.stop(task.id)
+		}
+	}
+
+	log.Logf(0, "Experiment %s has been stopped", experiment.name)
+	experiment.isRunning = false
+}
+
+func (experiment *BisectExperiment) JSON() any {
+	results := make([]*BisectResultJSON, 0)
+	for _, result := range experiment.results {
+		results = append(results, &BisectResultJSON{
+			Commit:  result.commit,
+			Status:  result.status,
+			Message: result.message,
+		})
+	}
+
+	programs := make([]*ProgramRepeatJSON, 0)
+	for _, prog := range experiment.programs {
+		programs = append(programs, &ProgramRepeatJSON{
+			Program: &ProgramJSON{
+				ID:   prog.program.id,
+				Name: prog.program.name,
+				Prog: string(prog.program.prog.Serialize()),
+			},
+			Repeat: prog.repeat,
+		})
+	}
+
+	return &BisectExperimentJSON{
+		Name:         experiment.name,
+		Category:     experiment.category,
+		Status:       experiment.status,
+		IsRunning:    experiment.isRunning,
+		TargetError:  experiment.targetError,
+		Results:      results,
+		Programs:     programs,
+		Repeat:       experiment.repeat,
+		Link:         experiment.link,
+		BadCommit:    experiment.badCommit,
+		GoodCommit:   experiment.goodCommit,
+		KernelConfig: experiment.kernelConfig,
+		Procs:        experiment.pool.config.Procs,
+		Count:        experiment.pool.pool.Count(),
+	}
+}

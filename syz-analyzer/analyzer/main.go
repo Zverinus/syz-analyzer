@@ -82,7 +82,7 @@ func main() {
 		executorBin: executorBin,
 		tasksQueue:  &TasksQueue{queue: make(map[int]*VMInfo)},
 		programs:    make(map[string]*Program),
-		experiments: make(map[string]*Experiment),
+		experiments: make(map[string]Experiment),
 	}
 
 	server, err := createRPCServer(analyzer)

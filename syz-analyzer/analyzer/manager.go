@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -17,6 +16,7 @@ import (
 	"github.com/google/syzkaller/pkg/report"
 	"github.com/google/syzkaller/prog"
 	"github.com/google/syzkaller/syz-analyzer/classfier"
+	"github.com/google/syzkaller/syz-analyzer/cmdrunner"
 	"github.com/google/syzkaller/syz-analyzer/shlogger"
 	"github.com/google/syzkaller/vm"
 )
@@ -44,12 +44,12 @@ type AddPoolInfo struct {
 }
 
 type CopyPoolInfo struct {
-	name         string
-	procs        int
-	count        int
-	cpu          int
-	memory       int
-	id 			 int
+	name   string
+	procs  int
+	count  int
+	cpu    int
+	memory int
+	id     int
 }
 
 type PoolInfo struct {
@@ -121,6 +121,29 @@ func NewPoolInfo() *PoolInfo {
 	}
 }
 
+func (pool *PoolInfo) Copy() *PoolInfo {
+	name := pool.config.Name
+	newPool := NewPoolInfo()
+	configData, err := json.Marshal(pool.config)
+	if err != nil {
+		log.Fatalf("failed to marshal config data for pool %s: %v", name, err)
+	}
+	config, err := mgrconfig.LoadData(configData)
+	if err != nil {
+		log.Fatalf("failed to load config data for pool %s: %v", name, err)
+	}
+	newPool.config = config
+	newPool.pool, err = vm.Create(config, false)
+	if err != nil {
+		log.Fatalf("failed to create vm for pool %s: %v", name, err)
+	}
+	newPool.reporter, err = report.NewReporter(config)
+	if err != nil {
+		log.Fatalf("failed to create reporter for pool %s: %v", name, err)
+	}
+	return newPool
+}
+
 func (manager *Manager) runPool(poolID int) {
 	pool := manager.pools[poolID]
 	pool.status = M_STATUS_RUNNING
@@ -160,7 +183,6 @@ func (manager *Manager) addPool(pool *PoolInfo) int {
 // createInstance starts a vm of the pool.
 func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 	for {
-		log.Logf(0, "Start vm: %d %d", poolID, vmID)
 		shlogger.Logf("Start vm: %d %d", poolID, vmID)
 
 		instance, err := pool.pool.Create(vmID)
@@ -187,7 +209,6 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 		outc, errc, err := instance.Run(pool.config.Timeouts.VMRunningTime, pool.vmStopChan, command)
 		if err != nil {
 			shlogger.Logf("vm %d execution: %v", vmKey(poolID, vmID), err)
-			log.Fatalf("%v", err)
 		}
 
 		rep := instance.MonitorExecution(outc, errc, pool.reporter, vm.ExitTimeout)
@@ -197,10 +218,8 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 			tasks := manager.analyzer.tasksQueue.getAllTasks(vmKey(poolID, vmID))
 			for id, task := range tasks {
 				shlogger.Logf("task %d: %+v", id, task)
-				log.Logf(0, "task %d: %+v", id, task)
 			}
 			shlogger.Logf("vm %d crash report: %s", vmKey(poolID, vmID), rep.String())
-			log.Logf(0, "vm %d crash report: %s\n", vmKey(poolID, vmID), rep.String())
 		}
 
 		// send crash report if we are waiting for it
@@ -213,7 +232,6 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 		}
 
 		shlogger.Logf("reboot the VM in pool %d", poolID)
-		log.Logf(0, "reboot the VM in pool %d", poolID)
 
 		instance.Close()
 
@@ -273,82 +291,22 @@ func (manager *Manager) JSON() ManagerJSON {
 	return data
 }
 
-// runAndMonitor executes certain command and prints execution logs.
-func (manager *Manager) runAndMonitor(cmd *exec.Cmd) error {
-	stdout, err := cmd.StdoutPipe()
-	if err != nil {
-		shlogger.Logf("error getting stdout pipe: %s", err.Error())
-		return errors.New("error getting stdout pipe: " + err.Error())
-	}
-
-	stderr, err := cmd.StderrPipe()
-	if err != nil {
-		shlogger.Logf("error getting stderr pipe: %s", err.Error())
-		return errors.New("error getting stderr pipe: " + err.Error())
-	}
-
-	stdoutDone := make(chan struct{})
-	stderrDone := make(chan struct{})
-
-	go func() {
-		scanner := bufio.NewScanner(stdout)
-		for scanner.Scan() {
-			log.Logf(0, "[stdout] %s", scanner.Text())
-			shlogger.Log("[stdout] " + scanner.Text())
-		}
-		close(stdoutDone)
-	}()
-
-	go func() {
-		scanner := bufio.NewScanner(stderr)
-		for scanner.Scan() {
-			log.Logf(0, "[stderr] %s", scanner.Text())
-			shlogger.Log("[stderr] " + scanner.Text())
-		}
-		close(stderrDone)
-	}()
-
-	log.Logf(0, "Run command: %s", cmd.String())
-	shlogger.Logf("Run command: %s", cmd.String())
-	if err := cmd.Run(); err != nil {
-		shlogger.Logf("Command run with error: %s", err.Error())
-		return errors.New("Command run with error: " + err.Error())
-	}
-
-	<-stdoutDone
-	<-stderrDone
-
-	shlogger.Logf("Finish command: %s", cmd.String())
-	log.Logf(0, "Finish command: %s", cmd.String())
-
-	return err
-}
-
-// buildKernel clones kernel git repository and builds it's commit with certain config.
-func (manager *Manager) buildKernel(link string, commit string, kernelConfig string, pool *PoolInfo) (string, string, error) {
+func (manager *Manager) cloneKernel(link string) (string, error) {
 	folder, ok := manager.loadedKernels[link]
 	if !ok {
-		pool.status = M_STATUS_CLONING
 		folder = manager.workingDir + "/linux" + strconv.Itoa(len(manager.loadedKernels))
-		manager.loadedKernels[link] = folder
 		cmd := exec.Command("git", "clone", link, folder)
-		log.Logf(0, cmd.String())
-		shlogger.Log(cmd.String())
 		cmd.Dir = manager.workingDir
-		err := manager.runAndMonitor(cmd)
+		err := cmdrunner.RunAndMonitor(cmd)
 		if err != nil {
-			return "", "", errors.New("error with cloning repository: " + err.Error())
+			return "", errors.New("error with cloning repository: " + err.Error())
 		}
+		manager.loadedKernels[link] = folder
 	}
+	return folder, nil
+}
 
-	pool.status = M_STATUS_BUILDING
-	cmd := exec.Command("git", "checkout", commit)
-	cmd.Dir = folder
-	err := manager.runAndMonitor(cmd)
-	if err != nil {
-		return "", "", errors.New("error with checkout in repository: " + err.Error())
-	}
-
+func (manager *Manager) makeKernel(folder string, kernelConfig string) (string, string, error) {
 	number, ok := manager.kernelsNumber[folder]
 	if !ok {
 		manager.kernelsNumber[folder] = 0
@@ -360,19 +318,18 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 
 	kernel := folder + "/" + outputDirectory
 
-	log.Logf(0, "Kernel link: %s", kernel)
 	shlogger.Logf("Kernel link: %s", kernel)
 
-	cmd = exec.Command("make", "O="+outputDirectory, "defconfig")
+	cmd := exec.Command("make", "O="+outputDirectory, "defconfig")
 	cmd.Dir = folder
-	err = manager.runAndMonitor(cmd)
+	err := cmdrunner.RunAndMonitor(cmd)
 	if err != nil {
 		return "", "", errors.New("error with kernel make: " + err.Error())
 	}
 
 	cmd = exec.Command("make", "O="+outputDirectory, "kvm_guest.config")
 	cmd.Dir = folder
-	err = manager.runAndMonitor(cmd)
+	err = cmdrunner.RunAndMonitor(cmd)
 	if err != nil {
 		return "", "", errors.New("error with kernel make: " + err.Error())
 	}
@@ -390,22 +347,51 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 
 	cmd = exec.Command("make", "O="+outputDirectory, "olddefconfig")
 	cmd.Dir = folder
-	err = manager.runAndMonitor(cmd)
+	err = cmdrunner.RunAndMonitor(cmd)
 	if err != nil {
 		return "", "", errors.New("error with kernel make: " + err.Error())
 	}
 
-	cmd = exec.Command("make", "-j", "4", "O="+outputDirectory)
+	cmd = exec.Command("make", "-j", "2", "O="+outputDirectory)
 	cmd.Dir = folder
-	err = manager.runAndMonitor(cmd)
+	err = cmdrunner.RunAndMonitor(cmd)
 	if err != nil {
 		return "", "", errors.New("error in building kernel: " + err.Error())
 	}
 
 	kernelImg := kernel + "/arch/x86/boot/bzImage"
-	log.Logf(0, kernel)
-	log.Logf(0, kernelImg)
+
+	fileInfo, err := os.Stat(kernelImg)
+	if err != nil {
+		return "", "", errors.New("error in getting bzImage stats: " + err.Error())
+	}
+
+	bzImageSize := fileInfo.Size() / 1048576
+	shlogger.Logf("%s : bzImage with size %d MB is ready", kernelImg, bzImageSize)
+	if fileInfo.Size()/1048576 <= 3 {
+		return "", "", errors.New("bzImage is too small (" + strconv.FormatInt(bzImageSize, 10) + " MB). Something wrong happened")
+	}
+
 	return kernel, kernelImg, nil
+}
+
+// buildKernel clones kernel git repository and builds it's commit with certain config.
+func (manager *Manager) buildKernel(link string, commit string, kernelConfig string, pool *PoolInfo) (string, string, error) {
+	pool.status = M_STATUS_CLONING
+	folder, err := manager.cloneKernel(link)
+	if err != nil {
+		return "", "", errors.New("error with cloning repository: " + err.Error())
+	}
+
+	pool.status = M_STATUS_BUILDING
+	cmd := exec.Command("git", "checkout", commit)
+	cmd.Dir = folder
+	err = cmdrunner.RunAndMonitor(cmd)
+	if err != nil {
+		return "", "", errors.New("error with checkout in repository: " + err.Error())
+	}
+
+	return manager.makeKernel(folder, kernelConfig)
 }
 
 // createPool creates and starts a new pool. It builds a new kernel image with git repository and config and start vms.
@@ -445,7 +431,7 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 		manager.imagesCounter++
 		kernelImg = kernel + "/bzImage"
 		cmd := exec.Command("mkdir", "-p", kernel)
-		err := manager.runAndMonitor(cmd)
+		err := cmdrunner.RunAndMonitor(cmd)
 		if err != nil {
 			pool.status = M_STATUS_ERROR
 			err = errors.New("error creating kernel folder: " + err.Error())
@@ -538,7 +524,6 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 
 	return nil
 }
-
 
 func (manager *Manager) copyPool(newPoolInfo *CopyPoolInfo) error {
 	copyingPool := manager.pools[newPoolInfo.id]

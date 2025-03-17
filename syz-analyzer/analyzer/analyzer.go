@@ -35,7 +35,7 @@ type Analyzer struct {
 	tasksQueue   *TasksQueue
 	tasksQueueMu sync.Mutex
 	programs     map[string]*Program
-	experiments  map[string]*Experiment
+	experiments  map[string]Experiment
 }
 
 // initialiseStatistics creates Statistics object.
@@ -131,7 +131,6 @@ func (analyzer *Analyzer) findCrashProgram(poolID, vmID int, error string) {
 	manager := analyzer.manager
 	pool := manager.pools[poolID]
 	shlogger.Logf("Start finding crash program in pool %d vm %d", poolID, vmID)
-	log.Logf(0, "Start finding crash program in pool %d vm %d", poolID, vmID)
 
 	analyzer.tasksQueueMu.Lock()
 	prevTasksQueue := analyzer.tasksQueue.getAllTasks(vmKey(poolID, vmID))
@@ -151,7 +150,6 @@ func (analyzer *Analyzer) findCrashProgram(poolID, vmID int, error string) {
 			analyzer.tasksQueueMu.Unlock()
 			rep := <-pool.crashChan
 			if rep != nil && rep.Title == error {
-				log.Logf(0, "Crash %s in pool: %d vm: %d has been found in task %s", error, poolID, vmID, task.id)
 				shlogger.Logf("Crash %s in pool: %d vm: %d has been found in task %s", error, poolID, vmID, task.id)
 				analyzer.AddProgramResult(&rpctypes.ProgramArgs{
 					Pool:         poolID,
@@ -183,7 +181,6 @@ func (analyzer *Analyzer) findCrashProgram(poolID, vmID int, error string) {
 	pool.isWaitingCrashes = false
 
 	shlogger.Logf("Finish finding crash program in pool %d vm %d", poolID, vmID)
-	log.Logf(0, "Finish finding crash program in pool %d vm %d", poolID, vmID)
 }
 
 // Experiments implementation functions
@@ -243,20 +240,76 @@ func (analyzer *Analyzer) CreateExperiment(name string, programs []string, repea
 	return analyzer.statistics.addExperiment(name, progs, pools, targetErrors, repeat, algorithmFlag)
 }
 
+func (analyzer *Analyzer) CreateBisectExperiment(
+	name string,
+	programs []string,
+	repeats []int,
+	repeat int,
+	errorMessage string,
+	link string,
+	goodCommit string,
+	badCommit string,
+	kernelConfig string,
+	procs int,
+	count int,
+	cpu int,
+	memory int,
+) error {
+	progs := make([]*ProgramRepeat, 0)
+	for i, programID := range programs {
+		progs = append(progs, &ProgramRepeat{
+			program: &Program{
+				id:   programID,
+				prog: analyzer.programs[programID].prog,
+				name: analyzer.programs[programID].name,
+			},
+			repeat: repeats[i],
+		})
+	}
+	experiment, err := NewBisectExperiment(analyzer, name, progs, repeat, errorMessage, link, goodCommit, badCommit, kernelConfig, procs, count, cpu, memory)
+	if err != nil {
+		return errors.New("experiment " + name + " can't be created: " + err.Error())
+	}
+	if _, ok := analyzer.experiments[name]; ok {
+		return errors.New("experiment " + name + " is already exists")
+	}
+	analyzer.experiments[name] = experiment
+	return analyzer.statistics.addExperiment(name, progs, []int{}, repeat, 0)
+}
+
+func (analyzer *Analyzer) GetBisectExperiment(id string) (*BisectExperimentJSON, error) {
+	data := analyzer.experiments[id].JSON()
+	if ans, ok := data.(*BisectExperimentJSON); ok {
+		return ans, nil
+	} else {
+		return nil, errors.New("bisect experiment " + id + " doesn't exist")
+	}
+}
+
+func (analyzer *Analyzer) GetBisectExperiments() map[string]*BisectExperimentJSON {
+	experiments := make(map[string]*BisectExperimentJSON, 0)
+	for _, experiment := range analyzer.experiments {
+		if expr, ok := experiment.JSON().(*BisectExperimentJSON); ok {
+			experiments[expr.Name] = expr
+		}
+	}
+	return experiments
+}
+
 func (analyzer *Analyzer) RunExperiment(id string) error {
 	if experiment, ok := analyzer.experiments[id]; ok {
 		experiment.Run()
-		analyzer.statistics.setRunning(experiment.name, true)
+		analyzer.statistics.setRunning(experiment.Name(), true)
 		return nil
 	} else {
-		return errors.New("experiment" + id + " doesn't exist")
+		return errors.New("experiment " + id + " doesn't exist")
 	}
 }
 
 func (analyzer *Analyzer) StopExperiment(id string) error {
 	if experiment, ok := analyzer.experiments[id]; ok {
 		experiment.Stop()
-		analyzer.statistics.setRunning(experiment.name, false)
+		analyzer.statistics.setRunning(experiment.Name(), false)
 		return nil
 	} else {
 		return errors.New("experiment " + id + " doesn't exist")

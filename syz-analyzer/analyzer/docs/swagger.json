@@ -8,6 +8,131 @@
     },
     "basePath": "/",
     "paths": {
+        "/api/add_bisect_experiment": {
+            "post": {
+                "description": "Create a new bisect experiment",
+                "tags": [
+                    "experiments"
+                ],
+                "summary": "Create bisect experiment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Experiment ID",
+                        "name": "name",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Error message that we search",
+                        "name": "errorMessage",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "How many times to repeat the Experiment execution each step",
+                        "name": "repeat",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "description": "Program IDs",
+                        "name": "programs",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    {
+                        "description": "How many times each program should be run",
+                        "name": "repeats",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer"
+                            }
+                        }
+                    },
+                    {
+                        "type": "string",
+                        "description": "Kernel repository link",
+                        "name": "link",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Good commit hashcode",
+                        "name": "goodCommit",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Bad commit hashcode",
+                        "name": "badCommit",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Number of proccesses",
+                        "name": "procs",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Number of virtual machines",
+                        "name": "count",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Number of cpus per machine",
+                        "name": "cpu",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Size of memory per machine",
+                        "name": "memory",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "Kernel config file",
+                        "name": "kernelConfig",
+                        "in": "formData"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
         "/api/add_experiment": {
             "post": {
                 "description": "Create a new experiment",
@@ -432,6 +557,44 @@
                 }
             }
         },
+        "/api/get_bisect_experiment": {
+            "post": {
+                "description": "Get bisect experiment data",
+                "tags": [
+                    "experiments"
+                ],
+                "summary": "Bisect experiment stats",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Experiment ID",
+                        "name": "id",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/main.BisectExperimentJSON"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
         "/api/get_experiment": {
             "get": {
                 "description": "Get a certain experiment execution statistics by it's id",
@@ -666,6 +829,73 @@
         }
     },
     "definitions": {
+        "main.BisectExperimentJSON": {
+            "type": "object",
+            "properties": {
+                "badCommit": {
+                    "type": "string"
+                },
+                "category": {
+                    "type": "string"
+                },
+                "count": {
+                    "type": "integer"
+                },
+                "goodCommit": {
+                    "type": "string"
+                },
+                "isRunning": {
+                    "type": "boolean"
+                },
+                "kernelConfig": {
+                    "type": "string"
+                },
+                "link": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "procs": {
+                    "type": "integer"
+                },
+                "programs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/main.ProgramRepeatJSON"
+                    }
+                },
+                "repeat": {
+                    "type": "integer"
+                },
+                "results": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/main.BisectResultJSON"
+                    }
+                },
+                "status": {
+                    "type": "string"
+                },
+                "targetError": {
+                    "type": "string"
+                }
+            }
+        },
+        "main.BisectResultJSON": {
+            "type": "object",
+            "properties": {
+                "commit": {
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
         "main.ErrorInfoJSON": {
             "type": "object",
             "properties": {
