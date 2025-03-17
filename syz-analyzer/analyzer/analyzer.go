@@ -274,7 +274,7 @@ func (analyzer *Analyzer) CreateBisectExperiment(
 		return errors.New("experiment " + name + " is already exists")
 	}
 	analyzer.experiments[name] = experiment
-	return analyzer.statistics.addExperiment(name, progs, []int{}, repeat, 0)
+	return analyzer.statistics.addExperiment(name, progs, []int{}, nil, repeat, 0)
 }
 
 func (analyzer *Analyzer) GetBisectExperiment(id string) (*BisectExperimentJSON, error) {

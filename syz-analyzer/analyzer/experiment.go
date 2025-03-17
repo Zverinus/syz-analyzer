@@ -36,12 +36,13 @@ type BasicExperiment struct {
 	category      string
 	tasks         []Task
 	pools         []int
+	targetErrors  []string
 	repeat        int
 	algorithmFlag int
 	isRunning     bool
 }
 
-func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, pools []int, repeat int, algorithmFlag int) *BasicExperiment {
+func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, pools []int, targetErrors []string, repeat int, algorithmFlag int) *BasicExperiment {
 	tasks := make([]Task, 0)
 
 	for _, data := range programs {

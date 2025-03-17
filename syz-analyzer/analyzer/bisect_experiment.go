@@ -277,7 +277,7 @@ func (experiment *BisectExperiment) Run() {
 		}
 
 		statistics.deleteExperiment(experiment.name)
-		statistics.addExperiment(experiment.name, experiment.programs, []int{experiment.poolID}, experiment.repeat, 0)
+		statistics.addExperiment(experiment.name, experiment.programs, []int{experiment.poolID}, nil, experiment.repeat, 0)
 
 		vmCount := pool.pool.Count()
 		tasksQueue := analyzer.tasksQueue
@@ -298,7 +298,8 @@ func (experiment *BisectExperiment) Run() {
 		for {
 			isFinished := true
 			for vmID := range vmCount {
-				if statistics.results[experiment.name].errors[Hash(experiment.targetError)] != nil {
+				if statistics.results[experiment.name].targetErrors[Hash(experiment.targetError)] != nil ||
+					statistics.results[experiment.name].extraneousErrors[Hash(experiment.targetError)] != nil {
 					break
 				}
 				if !tasksQueue.isEmpty(vmKey(experiment.poolID, vmID)) {
@@ -316,7 +317,7 @@ func (experiment *BisectExperiment) Run() {
 		shlogger.Logf("Bisect %s: pool has been stopped", experiment.name)
 		experimentResult := statistics.results[experiment.name]
 		status := "good"
-		if experimentResult.errors[Hash(experiment.targetError)] != nil {
+		if experimentResult.targetErrors[Hash(experiment.targetError)] != nil || experimentResult.extraneousErrors[Hash(experiment.targetError)] != nil {
 			status = "bad"
 		}
 
