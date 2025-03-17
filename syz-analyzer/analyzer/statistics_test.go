@@ -13,7 +13,7 @@ func TestAddExperiment(t *testing.T) {
 		algorithmFlag: 1,
 	}}
 
-	stats.addExperiment("test", []*ProgramRepeat{{program: nil, repeat: 1}}, []int{1, 2, 3}, 1, 1)
+	stats.addExperiment("test", []*ProgramRepeat{{program: nil, repeat: 1}}, []int{1, 2, 3}, []string{""}, 1, 1)
 
 	got := stats.results["test"]
 	if got.name != want.name {
@@ -40,8 +40,8 @@ func TestAddExperiment(t *testing.T) {
 func TestDeleteExperiment(t *testing.T) {
 	stats := NewStatistics(nil, "", nil, 0)
 
-	stats.addExperiment("test1", []*ProgramRepeat{{program: nil, repeat: 1}}, []int{1, 2, 3}, 1, 1)
-	stats.addExperiment("test2", []*ProgramRepeat{{program: nil, repeat: 1}}, []int{1, 2, 3}, 1, 1)
+	stats.addExperiment("test1", []*ProgramRepeat{{program: nil, repeat: 1}}, []int{1, 2, 3}, []string{""}, 1, 1)
+	stats.addExperiment("test2", []*ProgramRepeat{{program: nil, repeat: 1}}, []int{1, 2, 3}, []string{""}, 1, 1)
 
 	stats.deleteExperiment("test1")
 	stats.deleteExperiment("test2")
@@ -57,7 +57,7 @@ func TestDeleteExperiment(t *testing.T) {
 func TestSetRunning(t *testing.T) {
 	stats := NewStatistics(nil, "", nil, 0)
 
-	stats.addExperiment("test", []*ProgramRepeat{{program: nil, repeat: 1}}, []int{1, 2, 3}, 1, 1)
+	stats.addExperiment("test", []*ProgramRepeat{{program: nil, repeat: 1}}, []int{1, 2, 3}, []string{""}, 1, 1)
 
 	stats.setRunning("test", true)
 

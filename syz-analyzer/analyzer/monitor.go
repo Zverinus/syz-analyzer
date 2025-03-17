@@ -230,6 +230,7 @@ func (monitor *Monitor) ExperimentStats() http.Handler {
 //	@Param			repeat			formData	int			true	"How many times to repeat the Experiment execution"
 //	@Param			algorithmFlag	formData	int			true	"Determines what algorithms should be used"
 //	@Param			programs		formData	[]string	true	"Program IDs"
+//	@Param			targetErrors	formData	[]string	true	"Target errors"
 //	@Param			repeats			formData	[]int		true	"How many times each program should be run"
 //	@Param			pools			formData	[]int		true	"What pools should be used"
 //	@Success		200				{object}	string
@@ -273,7 +274,14 @@ func (monitor *Monitor) CreateExperiment() http.Handler {
 			return
 		}
 
-		err = monitor.analyzer.CreateExperiment(name, programs, repeats, pools, repeat, algorithmFlag)
+		var targetErrors []string
+		err = json.Unmarshal([]byte(r.FormValue("targetErrors")), &targetErrors)
+		if err != nil {
+			http.Error(w, "target errors: "+err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+
+		err = monitor.analyzer.CreateExperiment(name, programs, repeats, pools, targetErrors, repeat, algorithmFlag)
 		if err != nil {
 			http.Error(w, "create experiment: "+err.Error(), http.StatusUnprocessableEntity)
 			return

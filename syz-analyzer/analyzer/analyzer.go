@@ -220,7 +220,7 @@ func (analyzer *Analyzer) DeleteProgram(id string) error {
 	}
 }
 
-func (analyzer *Analyzer) CreateExperiment(name string, programs []string, repeats []int, pools []int, repeat int, algorithmFlag int) error {
+func (analyzer *Analyzer) CreateExperiment(name string, programs []string, repeats []int, pools []int, targetErrors []string, repeat int, algorithmFlag int) error {
 	progs := make([]*ProgramRepeat, 0)
 	for i, programID := range programs {
 		progs = append(progs, &ProgramRepeat{
@@ -232,12 +232,12 @@ func (analyzer *Analyzer) CreateExperiment(name string, programs []string, repea
 			repeat: repeats[i],
 		})
 	}
-	experiment := NewExperiment(analyzer, name, progs, pools, repeat, algorithmFlag)
+	experiment := NewExperiment(analyzer, name, progs, pools, targetErrors, repeat, algorithmFlag)
 	if _, ok := analyzer.experiments[name]; ok {
 		return errors.New("experiment " + name + " is already exists")
 	}
 	analyzer.experiments[name] = experiment
-	return analyzer.statistics.addExperiment(name, progs, pools, repeat, algorithmFlag)
+	return analyzer.statistics.addExperiment(name, progs, pools, targetErrors, repeat, algorithmFlag)
 }
 
 func (analyzer *Analyzer) CreateBisectExperiment(

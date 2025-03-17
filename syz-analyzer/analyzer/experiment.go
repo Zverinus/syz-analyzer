@@ -79,6 +79,7 @@ func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, p
 		category:      EXP_BASIC,
 		tasks:         tasks,
 		pools:         pools,
+		targetErrors:  targetErrors,
 		repeat:        repeat,
 		algorithmFlag: algorithmFlag,
 		isRunning:     false,
