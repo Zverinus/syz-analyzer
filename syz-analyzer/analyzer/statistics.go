@@ -104,8 +104,8 @@ func (stats *Statistics) ParseData(jsonFile string) {
 	}
 
 	stats.ParsePrograms(data.Programs)
-	stats.ParseStats(data.Statistics)
 	stats.ParseManager(data.Manager)
+	stats.ParseStats(data.Statistics)
 }
 
 func (stats *Statistics) fromJSON(prog *ProgramRepeatJSON) *ProgramRepeat {
@@ -123,6 +123,7 @@ func (stats *Statistics) fromJSON(prog *ProgramRepeatJSON) *ProgramRepeat {
 func (stats *Statistics) ParseStats(jsonStats StatisticsJSON) {
 
 	for experimentID, experiment := range jsonStats.Experiments {
+		// TODO: fix reading experiments data
 		if data, ok := experiment.(BasicExperimentJSON); ok {
 			programs := make([]*ProgramRepeat, 0)
 			for _, prog := range data.ExperimentInfo.Programs {
@@ -173,6 +174,9 @@ func (stats *Statistics) ParseStats(jsonStats StatisticsJSON) {
 			experiment.dateAdded = data.DateAdded
 
 			stats.analyzer.experiments[experimentID] = experiment
+			if experiment.isRunning {
+				experiment.Run()
+			}
 		} else if data, ok := experiment.(BisectExperimentJSON); ok {
 			programs := make([]*ProgramRepeat, 0)
 			for _, prog := range data.Programs {
@@ -214,6 +218,9 @@ func (stats *Statistics) ParseStats(jsonStats StatisticsJSON) {
 			experiment.status = data.Status
 
 			stats.analyzer.experiments[experimentID] = experiment
+			if experiment.isRunning {
+				experiment.Run()
+			}
 		} else {
 			shlogger.Logf("[WARNING] unknown experiment type in experiment parsing with id %s", experimentID)
 		}

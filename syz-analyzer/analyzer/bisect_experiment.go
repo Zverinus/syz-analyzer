@@ -5,8 +5,8 @@ import (
 	"errors"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/google/syzkaller/pkg/log"
@@ -36,9 +36,11 @@ type BisectExperiment struct {
 	isRunning    bool
 	results      []*BisectResult
 	status       string
-	resultsChan  chan bool
 	isWaiting    bool
 	dateAdded    string
+	isFound      bool
+	wg           sync.WaitGroup
+	mu           sync.Mutex
 }
 
 type BisectResult struct {
@@ -91,6 +93,8 @@ func NewBisectExperiment(
 	pool := NewPoolInfo()
 	poolID := analyzer.manager.addPool(pool)
 	shlogger.Logf("pool %d was added", poolID)
+
+	pool.status = M_STATUS_TEMPORARY
 
 	configData, err := json.Marshal(*basicPool.config)
 	if err != nil {
@@ -160,24 +164,24 @@ func NewBisectExperiment(
 	}
 
 	return &BisectExperiment{
-		analyzer:    analyzer,
-		name:        name,
-		category:    EXP_BISECT,
-		tasks:       tasks,
-		programs:    programs,
-		repeat:      repeat,
-		targetError: targetError,
-		link:        link,
-		goodCommit:  goodCommit,
-		badCommit:   badCommit,
-		pool:        pool,
-		poolID:      poolID,
-		isRunning:   false,
-		results:     make([]*BisectResult, 0),
-		status:      "Created",
-		resultsChan: make(chan bool),
-		isWaiting:   false,
-		dateAdded:   time.Now().Format("15:04 02-01-2006"),
+		analyzer:     analyzer,
+		name:         name,
+		category:     EXP_BISECT,
+		kernelConfig: kernelConfig,
+		tasks:        tasks,
+		programs:     programs,
+		repeat:       repeat,
+		targetError:  targetError,
+		link:         link,
+		goodCommit:   goodCommit,
+		badCommit:    badCommit,
+		pool:         pool,
+		poolID:       poolID,
+		isRunning:    false,
+		results:      make([]*BisectResult, 0),
+		status:       "Created",
+		isWaiting:    false,
+		dateAdded:    time.Now().Format("15:04 02-01-2006"),
 	}, nil
 }
 
@@ -298,31 +302,45 @@ func (experiment *BisectExperiment) Run() {
 		analyzer.tasksQueueMu.Unlock()
 
 		manager.runPool(experiment.poolID)
+		experiment.pool.status = M_STATUS_TEMPORARY
 		shlogger.Logf("Bisect %s: pool has been run", experiment.name)
 		shlogger.Logf("Bisect %s: %++v", experiment.name, tasksQueue.getAllTasks(vmKey(experiment.poolID, 0)))
 
+		// Catch a target error from any vm
+		experiment.wg = sync.WaitGroup{}
+		experiment.isFound = false
+		experiment.wg.Add(1)
+		experiment.isWaiting = true
+
 		go func() {
 			for {
+				experiment.mu.Lock()
+
 				isEmpty := true
 				for vmID := range vmCount {
-					if tasksQueue.isEmpty(vmKey(experiment.poolID, vmID)) {
+					if !tasksQueue.isEmpty(vmKey(experiment.poolID, vmID)) {
 						isEmpty = false
 						break
 					}
 				}
-				if isEmpty {
-					experiment.resultsChan <- false
+				if !experiment.isWaiting {
+					return
 				}
+				if isEmpty {
+					experiment.isFound = false
+					experiment.wg.Done()
+					return
+				}
+
+				experiment.mu.Unlock()
 				time.Sleep(10 * time.Second)
 			}
 		}()
 
-		// Catch a target error from any vm
-		experiment.resultsChan = make(chan bool)
-		experiment.isWaiting = true
-		errorFound := <-experiment.resultsChan
-		close(experiment.resultsChan)
+		experiment.wg.Wait()
+		experiment.mu.Lock()
 		experiment.isWaiting = false
+		experiment.mu.Unlock()
 
 		// Clear tasks queue of vms
 		for vmID := range vmCount {
@@ -331,31 +349,39 @@ func (experiment *BisectExperiment) Run() {
 
 		manager.stopPool(experiment.poolID)
 		shlogger.Logf("Bisect %s: pool has been stopped", experiment.name)
+
 		status := "good"
-		if !errorFound {
+		if experiment.isFound {
 			status = "bad"
 		}
 
-		r := regexp.MustCompile(`\[[\d\w]*\]`)
-		commit := r.FindString(result)
-		commit = strings.Trim(commit, "[]")
+		// Get current commit
+		cmd = exec.Command("git", "rev-parse", "HEAD")
+		cmd.Dir = folder
+		commit, err := cmdrunner.RunAndGetOutput(cmd)
+		if err != nil {
+			shlogger.Logf("Bisect %s: can't get current commit %v", experiment.name, err)
+			return
+		}
+
 		experiment.results = append(experiment.results, &BisectResult{
 			commit:  commit,
 			status:  status,
 			message: result,
 		})
-		shlogger.Logf("Experiment %s commit %s is %s", experiment.name, "", status)
+		shlogger.Logf("Experiment %s commit %s is %s", experiment.name, commit, status)
 
+		// TODO: Fix error
 		cmd = exec.Command("git", "bisect", status)
 		cmd.Dir = folder
 		result, err = cmdrunner.RunAndGetOutput(cmd)
 		if err != nil {
-			shlogger.Logf("%v", err)
+			shlogger.Logf("Experiment %s, git bisect: %v", experiment.name, err)
 			experiment.status = err.Error()
 			experiment.isRunning = false
 			return
 		}
-		if !strings.Contains(result, "Bisecting:") {
+		if strings.Contains(result, "is the first bad commit") {
 			experiment.status = result
 			experiment.results = append(experiment.results, &BisectResult{
 				commit:  strings.Split(result, " ")[0],
@@ -363,9 +389,16 @@ func (experiment *BisectExperiment) Run() {
 				message: result,
 			})
 			shlogger.Logf("Experiment %s result: %s", experiment.name, result)
-			experiment.isRunning = false
 			break
 		}
+	}
+
+	cmd = exec.Command("git", "bisect", "reset")
+	cmd.Dir = folder
+	err = cmdrunner.RunAndMonitor(cmd)
+	if err != nil {
+		shlogger.Logf("%v", err)
+		return
 	}
 
 	experiment.isRunning = false
@@ -388,14 +421,19 @@ func (experiment *BisectExperiment) Stop() {
 }
 
 func (experiment *BisectExperiment) ProcessResult(result *rpctypes.ProgramArgs) {
+	experiment.mu.Lock()
+	defer experiment.mu.Unlock()
+
 	if !experiment.isWaiting {
 		return
 	}
 
 	output := string(result.Error[:])
 	isTarget := classfier.IsTargetError(&[]string{experiment.targetError}, output)
-	if isTarget {
-		experiment.resultsChan <- true
+	if isTarget && !experiment.isFound {
+		shlogger.Logf("Bisect %s: target error was found", experiment.name)
+		experiment.isFound = true
+		experiment.wg.Done()
 	}
 }
 

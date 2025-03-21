@@ -22,12 +22,13 @@ import (
 )
 
 const (
-	M_STATUS_CREATED  = "created"  // when a pool was just added
-	M_STATUS_RUNNING  = "running"  // while pool is runnig
-	M_STATUS_STOPPED  = "stopped"  // when working pool was stopped
-	M_STATUS_CLONING  = "cloning"  // while kernel git repository is being clonned
-	M_STATUS_BUILDING = "building" // while kernel image is being built
-	M_STATUS_ERROR    = "error"    // when some error occured whle creating a new pool
+	M_STATUS_CREATED   = "created"   // when a pool was just added
+	M_STATUS_RUNNING   = "running"   // while pool is runnig
+	M_STATUS_STOPPED   = "stopped"   // when working pool was stopped
+	M_STATUS_CLONING   = "cloning"   // while kernel git repository is being clonned
+	M_STATUS_BUILDING  = "building"  // while kernel image is being built
+	M_STATUS_ERROR     = "error"     // when some error occured whle creating a new pool
+	M_STATUS_TEMPORARY = "temporary" // when create a pool for bisect experiment
 )
 
 type AddPoolInfo struct {
@@ -352,7 +353,7 @@ func (manager *Manager) makeKernel(folder string, kernelConfig string) (string, 
 		return "", "", errors.New("error with kernel make: " + err.Error())
 	}
 
-	cmd = exec.Command("make", "-j", "2", "O="+outputDirectory)
+	cmd = exec.Command("make", "-j", "4", "O="+outputDirectory)
 	cmd.Dir = folder
 	err = cmdrunner.RunAndMonitor(cmd)
 	if err != nil {

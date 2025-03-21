@@ -85,6 +85,7 @@ func RunAndGetOutput(cmd *exec.Cmd) (string, error) {
 		scanner := bufio.NewScanner(stderr)
 		for scanner.Scan() {
 			shlogger.Logf("[stderr] %s", scanner.Text())
+			result += scanner.Text() + "\n"
 		}
 		close(stderrDone)
 	}()
@@ -100,5 +101,5 @@ func RunAndGetOutput(cmd *exec.Cmd) (string, error) {
 
 	shlogger.Logf("Finish command: %s", cmd.String())
 
-	return result, err
+	return result, nil
 }
