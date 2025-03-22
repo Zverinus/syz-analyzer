@@ -2,6 +2,8 @@ basePath: /
 definitions:
   main.BasicExperimentJSON:
     properties:
+      category:
+        type: string
       dateAdded:
         type: string
       extraneousErrors:

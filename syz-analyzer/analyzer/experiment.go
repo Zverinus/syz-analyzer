@@ -255,6 +255,7 @@ func (experiment *BasicExperiment) ProcessResult(result *rpctypes.ProgramArgs) {
 
 type BasicExperimentJSON struct {
 	Name             string                    `json:"name"`
+	Category         string                    `json:"category"`
 	ExperimentInfo   ExperimentInfoJSON        `json:"info"`
 	DateAdded        string                    `json:"dateAdded"`
 	TotalRuns        int                       `json:"totalRuns"`
@@ -286,6 +287,7 @@ type ErrorInfoJSON struct {
 func (experiment *BasicExperiment) JSON() any {
 	res := &BasicExperimentJSON{
 		Name:             experiment.name,
+		Category:         experiment.category,
 		DateAdded:        experiment.dateAdded,
 		TotalRuns:        experiment.totalRuns,
 		SuccessfulRuns:   experiment.successfulRuns,

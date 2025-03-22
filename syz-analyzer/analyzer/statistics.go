@@ -103,8 +103,8 @@ func (stats *Statistics) ParseData(jsonFile string) {
 		log.Fatalf("%v", err)
 	}
 
-	stats.ParsePrograms(data.Programs)
 	stats.ParseManager(data.Manager)
+	stats.ParsePrograms(data.Programs)
 	stats.ParseStats(data.Statistics)
 }
 
@@ -121,10 +121,26 @@ func (stats *Statistics) fromJSON(prog *ProgramRepeatJSON) *ProgramRepeat {
 
 // ParseStats converts and adds json file to current statistics.
 func (stats *Statistics) ParseStats(jsonStats StatisticsJSON) {
+	for experimentID, exprData := range jsonStats.Experiments {
+		var jsonMap map[string]any
+		exprJson, err := json.Marshal(exprData)
+		if err != nil {
+			shlogger.Logf("%v", err)
+		}
 
-	for experimentID, experiment := range jsonStats.Experiments {
-		// TODO: fix reading experiments data
-		if data, ok := experiment.(BasicExperimentJSON); ok {
+		err = json.Unmarshal(exprJson, &jsonMap)
+		if err != nil {
+			shlogger.Logf("%v", err)
+		}
+		category := jsonMap["category"].(string)
+
+		if category == EXP_BASIC {
+			var data BasicExperimentJSON
+			err = json.Unmarshal(exprJson, &data)
+			if err != nil {
+				shlogger.Logf("%v", err)
+			}
+
 			programs := make([]*ProgramRepeat, 0)
 			for _, prog := range data.ExperimentInfo.Programs {
 				programs = append(programs, stats.fromJSON(prog))
@@ -177,7 +193,13 @@ func (stats *Statistics) ParseStats(jsonStats StatisticsJSON) {
 			if experiment.isRunning {
 				experiment.Run()
 			}
-		} else if data, ok := experiment.(BisectExperimentJSON); ok {
+		} else if category == EXP_BISECT {
+			var data BisectExperimentJSON
+			err = json.Unmarshal(exprJson, &data)
+			if err != nil {
+				shlogger.Logf("%v", err)
+			}
+
 			programs := make([]*ProgramRepeat, 0)
 			for _, prog := range data.Programs {
 				programs = append(programs, stats.fromJSON(prog))
@@ -238,6 +260,9 @@ func (stats *Statistics) ParsePrograms(programs []ProgramJSON) {
 func (stats *Statistics) ParseManager(managerJSON ManagerJSON) {
 	manager := stats.analyzer.manager
 	for id, pool := range managerJSON.Pools {
+		if _, ok := manager.pools[id]; ok {
+			continue
+		}
 		var err error
 		newPool := NewPoolInfo()
 		configData, err := json.Marshal(pool.Config)

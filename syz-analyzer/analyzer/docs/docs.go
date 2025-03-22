@@ -842,6 +842,9 @@ const docTemplate = `{
         "main.BasicExperimentJSON": {
             "type": "object",
             "properties": {
+                "category": {
+                    "type": "string"
+                },
                 "dateAdded": {
                     "type": "string"
                 },
