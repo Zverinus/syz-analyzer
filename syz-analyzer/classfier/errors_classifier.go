@@ -25,6 +25,9 @@ func IsTrashError(error string) bool {
 	return contains(&trashErrors, error)
 }
 
-func IsTargetError(targetErrors *[]string, error string) bool {
+func IsTargetError(targetErrors *[]string, error string, parsedError string) bool {
+	if (parsedError != "") {
+		return contains(targetErrors, parsedError) || contains(targetErrors, error)
+	}
 	return contains(targetErrors, error)
 }

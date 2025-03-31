@@ -429,7 +429,7 @@ func (experiment *BisectExperiment) ProcessResult(result *rpctypes.ProgramArgs) 
 	}
 
 	output := string(result.Error[:])
-	isTarget := classfier.IsTargetError(&[]string{experiment.targetError}, output)
+	isTarget := classfier.IsTargetError(&[]string{experiment.targetError}, output, "")
 	if isTarget && !experiment.isFound {
 		shlogger.Logf("Bisect %s: target error was found", experiment.name)
 		experiment.isFound = true

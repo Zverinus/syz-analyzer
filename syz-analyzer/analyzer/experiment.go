@@ -6,8 +6,10 @@ import (
 	"time"
 
 	"github.com/google/syzkaller/pkg/log"
+	// "github.com/google/syzkaller/pkg/report"
 	"github.com/google/syzkaller/syz-analyzer/classfier"
 	"github.com/google/syzkaller/syz-analyzer/rpctypes"
+	// "github.com/google/syzkaller/syz-analyzer/shlogger"
 )
 
 type ProgramRepeat struct {
@@ -185,8 +187,12 @@ func (experiment *BasicExperiment) ProcessResult(result *rpctypes.ProgramArgs) {
 		output := string(result.Error[:])
 		errorID := Hash(output)
 		isTrash := classfier.IsTrashError(output)
-		isTarget := classfier.IsTargetError(targetErrors, output)
-
+		// reporter, err := report.NewReporter(experiment.analyzer.manager.pools[result.Pool].config)
+		// if err != nil {
+		// 	log.Logf(0, "Failed to create reporter: %v", err)
+		// }
+		
+		// shlogger.Logf("SHHHHHHHHH: %s", output)
 		if isTrash {
 			if experiment.trashErrors == nil {
 				experiment.trashErrors = make(map[string]*ErrorInfo)
@@ -207,7 +213,13 @@ func (experiment *BasicExperiment) ProcessResult(result *rpctypes.ProgramArgs) {
 			}
 			experiment.trashErrors[errorID].pools[result.Pool]++
 			experiment.trashErrors[errorID].count++
-		} else if isTarget {
+			return
+		}
+		reporter := experiment.analyzer.manager.pools[result.Pool].reporter
+		parsedReport := reporter.Parse([]byte(output))
+		
+		isTarget := classfier.IsTargetError(targetErrors, output, parsedReport.Title)
+		if isTarget {
 			if experiment.targetErrors == nil {
 				experiment.targetErrors = make(map[string]*ErrorInfo)
 			}
