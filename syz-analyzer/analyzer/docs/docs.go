@@ -565,7 +565,7 @@ const docTemplate = `{
             }
         },
         "/api/get_bisect_experiment": {
-            "post": {
+            "get": {
                 "description": "Get bisect experiment data",
                 "tags": [
                     "experiments"
@@ -585,6 +585,38 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/main.BisectExperimentJSON"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/get_bisect_experiments": {
+            "get": {
+                "description": "Get all bisect experiments data",
+                "tags": [
+                    "experiments"
+                ],
+                "summary": "Bisect experiments stats",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "$ref": "#/definitions/main.BisectExperimentJSON"
+                            }
                         }
                     },
                     "422": {

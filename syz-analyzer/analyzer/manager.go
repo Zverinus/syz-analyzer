@@ -214,20 +214,12 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 
 		rep := instance.MonitorExecution(outc, errc, pool.reporter, vm.ExitTimeout)
 
-		// TODO: save errors after vm crash
-		if rep != nil {
-			tasks := manager.analyzer.tasksQueue.getAllTasks(vmKey(poolID, vmID))
-			for id, task := range tasks {
-				shlogger.Logf("task %d: %+v", id, task)
-			}
-			shlogger.Logf("vm %d crash report: %s", vmKey(poolID, vmID), rep.String())
-		}
-
 		// send crash report if we are waiting for it
 		if pool.isWaitingCrashes {
 			pool.crashChan <- rep
 		}
 
+		// TODO: temporary unused
 		if !pool.isWaitingCrashes && rep != nil && !classfier.IsTrashError(rep.Title) {
 			go manager.analyzer.findCrashProgram(poolID, vmID, rep.Title)
 		}
@@ -353,7 +345,7 @@ func (manager *Manager) makeKernel(folder string, kernelConfig string) (string, 
 		return "", "", errors.New("error with kernel make: " + err.Error())
 	}
 
-	cmd = exec.Command("make", "-j", "4", "O="+outputDirectory)
+	cmd = exec.Command("make", "-j", "8", "O="+outputDirectory)
 	cmd.Dir = folder
 	err = cmdrunner.RunAndMonitor(cmd)
 	if err != nil {

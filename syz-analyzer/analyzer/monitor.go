@@ -405,7 +405,7 @@ func (monitor *Monitor) CreateBisectExperiment() http.Handler {
 //	@Success		200		{object}	main.BisectExperimentJSON
 //	@Failure		422		{object}	string
 //	@Failure		500		{object}	string
-//	@Router			/api/get_bisect_experiment	[post]
+//	@Router			/api/get_bisect_experiment	[get]
 func (monitor *Monitor) BisectExperimentStats() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		enableCors(&w)
@@ -487,6 +487,14 @@ func (monitor *Monitor) BisectExperimentStats() http.Handler {
 }
 
 // BisectStats godoc
+//
+//	@Summary		Bisect experiments stats
+//	@Description	Get all bisect experiments data
+//	@Tags 			experiments
+//	@Success		200		{object}	map[string]main.BisectExperimentJSON
+//	@Failure		422		{object}	string
+//	@Failure		500		{object}	string
+//	@Router			/api/get_bisect_experiments	[get]
 func (monitor *Monitor) BisectStats() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		enableCors(&w)

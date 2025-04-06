@@ -92,7 +92,7 @@ func RunAndGetOutput(cmd *exec.Cmd) (string, error) {
 
 	shlogger.Logf("Run command: %s", cmd.String())
 	if err := cmd.Run(); err != nil {
-		shlogger.Logf("Command run with error: %s", err.Error())
+		shlogger.Logf("Command run with error: %++v", err)
 		return "", errors.New("Command run with error: " + err.Error())
 	}
 

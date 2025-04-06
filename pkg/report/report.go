@@ -177,28 +177,36 @@ func (reporter *Reporter) Parse(output []byte) *Report {
 }
 
 func (reporter *Reporter) ParseFrom(output []byte, minReportPos int) *Report {
+	// shlogger.Logf("SSSS 0: %s", output)
 	rep := reporter.impl.Parse(output[minReportPos:])
 	if rep == nil {
 		return nil
 	}
+	// shlogger.Logf("SSSS 1:")
 	rep.Output = output
 	rep.StartPos += minReportPos
 	rep.EndPos += minReportPos
+	// shlogger.Logf("SSSS 2:")
 	rep.Title = sanitizeTitle(replaceTable(dynamicTitleReplacement, rep.Title))
+	// shlogger.Logf("SSSS 3: %s", rep.Title)
 	for i, title := range rep.AltTitles {
 		rep.AltTitles[i] = sanitizeTitle(replaceTable(dynamicTitleReplacement, title))
 	}
+	// shlogger.Logf("SSSS 4:")
 	rep.Suppressed = matchesAny(rep.Output, reporter.suppressions)
 	if bytes.Contains(rep.Output, gceConsoleHangup) {
 		rep.Corrupted = true
 	}
+	// shlogger.Logf("SSSS 5:")
 	if match := reportFrameRe.FindStringSubmatch(rep.Title); match != nil {
 		rep.Frame = match[1]
 	}
+	// shlogger.Logf("SSSS 6:")
 	rep.SkipPos = len(output)
 	if pos := bytes.IndexByte(rep.Output[rep.StartPos:], '\n'); pos != -1 {
 		rep.SkipPos = rep.StartPos + pos
 	}
+	// shlogger.Logf("SSSS 7:")
 	if rep.EndPos < rep.SkipPos {
 		// This generally should not happen.
 		// But openbsd does some hacks with /r/n which may lead to off-by-one EndPos.

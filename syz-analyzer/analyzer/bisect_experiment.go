@@ -19,6 +19,11 @@ import (
 	"github.com/google/syzkaller/vm"
 )
 
+const (
+	BISECT_GOOD = "good"
+	BISECT_BAD  = "bad"
+)
+
 type BisectExperiment struct {
 	analyzer     *Analyzer
 	name         string
@@ -203,6 +208,14 @@ func (experiment *BisectExperiment) Run() {
 		return
 	}
 
+	// cmd := exec.Command("chmod", "-R", "777", folder+"/.git")
+	// cmd.Dir = folder
+	// err = cmdrunner.RunAndMonitor(cmd)
+	// if err != nil {
+	// 	shlogger.Logf("%v", err)
+	// 	return
+	// }
+
 	cmd := exec.Command("git", "bisect", "start")
 	cmd.Dir = folder
 	err = cmdrunner.RunAndMonitor(cmd)
@@ -211,7 +224,7 @@ func (experiment *BisectExperiment) Run() {
 		return
 	}
 
-	cmd = exec.Command("git", "bisect", "bad", experiment.badCommit)
+	cmd = exec.Command("git", "bisect", BISECT_BAD, experiment.badCommit)
 	cmd.Dir = folder
 	err = cmdrunner.RunAndMonitor(cmd)
 	if err != nil {
@@ -219,7 +232,7 @@ func (experiment *BisectExperiment) Run() {
 		return
 	}
 
-	cmd = exec.Command("git", "bisect", "good", experiment.goodCommit)
+	cmd = exec.Command("git", "bisect", BISECT_GOOD, experiment.goodCommit)
 	cmd.Dir = folder
 	result, err := cmdrunner.RunAndGetOutput(cmd)
 	if err != nil {
@@ -228,6 +241,7 @@ func (experiment *BisectExperiment) Run() {
 	}
 
 	for {
+		shlogger.Logf("Bisect %s: building a kernel...", experiment.name)
 		kernel, kernelImg, err := manager.makeKernel(folder, experiment.kernelConfig)
 		if err != nil {
 			shlogger.Logf("[ERROR] can't make kernel: %v", err)
@@ -235,6 +249,7 @@ func (experiment *BisectExperiment) Run() {
 			experiment.isRunning = false
 			return
 		}
+		shlogger.Logf("Bisect %s: building the kernel is finished", experiment.name)
 		pool := experiment.pool
 		config := pool.config
 
@@ -324,11 +339,13 @@ func (experiment *BisectExperiment) Run() {
 					}
 				}
 				if !experiment.isWaiting {
+					experiment.mu.Unlock()
 					return
 				}
 				if isEmpty {
 					experiment.isFound = false
 					experiment.wg.Done()
+					experiment.mu.Unlock()
 					return
 				}
 
@@ -350,9 +367,9 @@ func (experiment *BisectExperiment) Run() {
 		manager.stopPool(experiment.poolID)
 		shlogger.Logf("Bisect %s: pool has been stopped", experiment.name)
 
-		status := "good"
+		status := BISECT_GOOD
 		if experiment.isFound {
-			status = "bad"
+			status = BISECT_BAD
 		}
 
 		// Get current commit
@@ -376,7 +393,7 @@ func (experiment *BisectExperiment) Run() {
 		cmd.Dir = folder
 		result, err = cmdrunner.RunAndGetOutput(cmd)
 		if err != nil {
-			shlogger.Logf("Experiment %s, git bisect: %v", experiment.name, err)
+			shlogger.Logf("Experiment %s, git bisect: %++v", experiment.name, err)
 			experiment.status = err.Error()
 			experiment.isRunning = false
 			return

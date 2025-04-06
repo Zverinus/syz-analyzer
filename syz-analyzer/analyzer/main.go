@@ -95,7 +95,7 @@ func main() {
 	if *flagClearPoolsFolder {
 		os.RemoveAll("./kernels/")
 	}
-	os.MkdirAll("./kernels/", 0775)
+	os.MkdirAll("./kernels/", 0777)
 
 	analyzer.manager = NewManager(analyzer, config.Target, "", analyzer.server.port, executorBin, runnerBin, *flagDebug)
 

@@ -160,7 +160,7 @@ func (analyzer *Analyzer) findCrashProgram(poolID, vmID int, error string) {
 					Report:       rep.Report,
 				})
 				cnt++
-				if cnt >= 20 {
+				if cnt >= 15 {
 					prevTasksQueue = analyzer.tasksQueue.removeIndex(prevTasksQueue, len(prevTasksQueue)-index-1)
 					task.isInfinite = true
 					task.repeat = -1

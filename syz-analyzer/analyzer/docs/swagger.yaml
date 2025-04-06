@@ -546,7 +546,7 @@ paths:
       tags:
       - programs
   /api/get_bisect_experiment:
-    post:
+    get:
       description: Get bisect experiment data
       parameters:
       - description: Experiment ID
@@ -568,6 +568,27 @@ paths:
           schema:
             type: string
       summary: Bisect experiment stats
+      tags:
+      - experiments
+  /api/get_bisect_experiments:
+    get:
+      description: Get all bisect experiments data
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              $ref: '#/definitions/main.BisectExperimentJSON'
+            type: object
+        "422":
+          description: Unprocessable Entity
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Bisect experiments stats
       tags:
       - experiments
   /api/get_experiment:
