@@ -175,6 +175,8 @@ func (experiment *BasicExperiment) Stop() {
 
 func (experiment *BasicExperiment) ProcessResult(result *rpctypes.ProgramArgs) {
 	experiment.statsMu.Lock()
+	
+	defer experiment.statsMu.Unlock()
 
 	experiment.totalRuns++
 
@@ -187,12 +189,7 @@ func (experiment *BasicExperiment) ProcessResult(result *rpctypes.ProgramArgs) {
 		output := string(result.Error[:])
 		errorID := Hash(output)
 		isTrash := classfier.IsTrashError(output)
-		// reporter, err := report.NewReporter(experiment.analyzer.manager.pools[result.Pool].config)
-		// if err != nil {
-		// 	log.Logf(0, "Failed to create reporter: %v", err)
-		// }
-		
-		// shlogger.Logf("SHHHHHHHHH: %s", output)
+
 		if isTrash {
 			if experiment.trashErrors == nil {
 				experiment.trashErrors = make(map[string]*ErrorInfo)
@@ -262,7 +259,6 @@ func (experiment *BasicExperiment) ProcessResult(result *rpctypes.ProgramArgs) {
 		experiment.successfulRuns++
 	}
 
-	defer experiment.statsMu.Unlock()
 }
 
 type BasicExperimentJSON struct {
