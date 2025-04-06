@@ -416,65 +416,65 @@ func (monitor *Monitor) BisectExperimentStats() http.Handler {
 			return
 		}
 
-		// result, err := monitor.analyzer.GetBisectExperiment(id)
-		// if err != nil {
-		// 	http.Error(w, err.Error(), 500)
-		// 	return
-		// }
-
-		result := &BisectExperimentJSON{
-			Name:        "test",
-			Category:    EXP_BISECT,
-			Status:      "a7c40a6818c34f1ea1 is the first bad commit \n commit a7c40a6818c34f1ea1 \n Merge: xxx xxx \n Author: Remi Mercier \n Date:   Tue Aug 3 13:51:20 2021 +0000",
-			IsRunning:   false,
-			TargetError: "mesyac sna",
-			Results: []*BisectResultJSON{
-				{
-					Commit:  "02ca345f3e29217bb6553",
-					Status:  "bad",
-					Message: "Bisecting: 4 revisions left to test after this (roughly 4 steps) \n [02ca345f3e29217bb6553] Refactor the asset pipeline",
-				},
-				{
-					Commit:  "76c502e15dba8ac5b",
-					Status:  "bad",
-					Message: "Bisecting: 11 revisions left to test after this (roughly 3 steps) \n [76c502e15dba8ac5b] Add new feature",
-				},
-				{
-					Commit:  "e7e6f2ab20a7f9b",
-					Status:  "bad",
-					Message: "Bisecting: 3 revisions left to test after this (roughly 2 steps) \n [e7e6f2ab20a7f9b] Merge branch 'new-payment-system' into 'main'",
-				},
-				{
-					Commit:  "4a6d8943db4e2d",
-					Status:  "bad",
-					Message: "Bisecting: 1 revision left to test after this (roughly 1 step) \n [4a6d8943db4e2d] Change CORS",
-				},
-				{
-					Commit:  "996e5a376c7b9",
-					Status:  "good",
-					Message: "Bisecting: 0 revisions left to test after this (roughly 1 step) \n [996e5a376c7b9] Update GEMFILE",
-				},
-				{
-					Commit:  "a7c40a6818c34f1ea1",
-					Status:  "bad",
-					Message: "a7c40a6818c34f1ea1 is the first bad commit \n commit a7c40a6818c34f1ea1 \n Merge: xxx xxx \n Author: Remi Mercier \n Date:   Tue Aug 3 13:51:20 2021 +0000",
-				},
-			},
-			Programs: []*ProgramRepeatJSON{
-				{
-					Program: &ProgramJSON{
-						Prog: "syz_usbip_server_init(0x1)",
-					},
-					Repeat: 100,
-				},
-			},
-			Link:         "https://github.com/torvalds/linux.git",
-			GoodCommit:   "a382b06d297e78ed7ac67afd0d8e8690406ac4ca",
-			BadCommit:    "80e54e84911a923c40d7bee33a34c1b4be148d7a",
-			KernelConfig: "",
-			Procs:        4,
-			Count:        2,
+		result, err := monitor.analyzer.GetBisectExperiment(id)
+		if err != nil {
+			http.Error(w, err.Error(), 500)
+			return
 		}
+
+		// result := &BisectExperimentJSON{
+		// 	Name:        "test",
+		// 	Category:    EXP_BISECT,
+		// 	Status:      "a7c40a6818c34f1ea1 is the first bad commit \n commit a7c40a6818c34f1ea1 \n Merge: xxx xxx \n Author: Remi Mercier \n Date:   Tue Aug 3 13:51:20 2021 +0000",
+		// 	IsRunning:   false,
+		// 	TargetError: "mesyac sna",
+		// 	Results: []*BisectResultJSON{
+		// 		{
+		// 			Commit:  "02ca345f3e29217bb6553",
+		// 			Status:  "bad",
+		// 			Message: "Bisecting: 4 revisions left to test after this (roughly 4 steps) \n [02ca345f3e29217bb6553] Refactor the asset pipeline",
+		// 		},
+		// 		{
+		// 			Commit:  "76c502e15dba8ac5b",
+		// 			Status:  "bad",
+		// 			Message: "Bisecting: 11 revisions left to test after this (roughly 3 steps) \n [76c502e15dba8ac5b] Add new feature",
+		// 		},
+		// 		{
+		// 			Commit:  "e7e6f2ab20a7f9b",
+		// 			Status:  "bad",
+		// 			Message: "Bisecting: 3 revisions left to test after this (roughly 2 steps) \n [e7e6f2ab20a7f9b] Merge branch 'new-payment-system' into 'main'",
+		// 		},
+		// 		{
+		// 			Commit:  "4a6d8943db4e2d",
+		// 			Status:  "bad",
+		// 			Message: "Bisecting: 1 revision left to test after this (roughly 1 step) \n [4a6d8943db4e2d] Change CORS",
+		// 		},
+		// 		{
+		// 			Commit:  "996e5a376c7b9",
+		// 			Status:  "good",
+		// 			Message: "Bisecting: 0 revisions left to test after this (roughly 1 step) \n [996e5a376c7b9] Update GEMFILE",
+		// 		},
+		// 		{
+		// 			Commit:  "a7c40a6818c34f1ea1",
+		// 			Status:  "bad",
+		// 			Message: "a7c40a6818c34f1ea1 is the first bad commit \n commit a7c40a6818c34f1ea1 \n Merge: xxx xxx \n Author: Remi Mercier \n Date:   Tue Aug 3 13:51:20 2021 +0000",
+		// 		},
+		// 	},
+		// 	Programs: []*ProgramRepeatJSON{
+		// 		{
+		// 			Program: &ProgramJSON{
+		// 				Prog: "syz_usbip_server_init(0x1)",
+		// 			},
+		// 			Repeat: 100,
+		// 		},
+		// 	},
+		// 	Link:         "https://github.com/torvalds/linux.git",
+		// 	GoodCommit:   "a382b06d297e78ed7ac67afd0d8e8690406ac4ca",
+		// 	BadCommit:    "80e54e84911a923c40d7bee33a34c1b4be148d7a",
+		// 	KernelConfig: "",
+		// 	Procs:        4,
+		// 	Count:        2,
+		// }
 
 		data, err := json.Marshal(result)
 		if err != nil {
@@ -499,65 +499,65 @@ func (monitor *Monitor) BisectStats() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		enableCors(&w)
 
-		// results := monitor.analyzer.Stats(EXP_BISECT)
+		results := monitor.analyzer.Stats(EXP_BISECT)
 
-		results := make(map[string]*BisectExperimentJSON, 0)
-		for i := range 15 {
-			result := &BisectExperimentJSON{
-				Name:        "test" + strconv.Itoa(i),
-				Category:    EXP_BISECT,
-				Status:      "a7c40a6818c34f1ea1 is the first bad commit \n commit a7c40a6818c34f1ea1 \n Merge: xxx xxx \n Author: Remi Mercier \n Date:   Tue Aug 3 13:51:20 2021 +0000",
-				IsRunning:   false,
-				TargetError: "mesyac sna",
-				Results: []*BisectResultJSON{
-					{
-						Commit:  "02ca345f3e29217bb6553",
-						Status:  "bad",
-						Message: "Bisecting: 4 revisions left to test after this (roughly 4 steps) \n [02ca345f3e29217bb6553] Refactor the asset pipeline",
-					},
-					{
-						Commit:  "76c502e15dba8ac5b",
-						Status:  "bad",
-						Message: "Bisecting: 11 revisions left to test after this (roughly 3 steps) \n [76c502e15dba8ac5b] Add new feature",
-					},
-					{
-						Commit:  "e7e6f2ab20a7f9b",
-						Status:  "bad",
-						Message: "Bisecting: 3 revisions left to test after this (roughly 2 steps) \n [e7e6f2ab20a7f9b] Merge branch 'new-payment-system' into 'main'",
-					},
-					{
-						Commit:  "4a6d8943db4e2d",
-						Status:  "bad",
-						Message: "Bisecting: 1 revision left to test after this (roughly 1 step) \n [4a6d8943db4e2d] Change CORS",
-					},
-					{
-						Commit:  "996e5a376c7b9",
-						Status:  "good",
-						Message: "Bisecting: 0 revisions left to test after this (roughly 1 step) \n [996e5a376c7b9] Update GEMFILE",
-					},
-					{
-						Commit:  "a7c40a6818c34f1ea1",
-						Status:  "bad",
-						Message: "a7c40a6818c34f1ea1 is the first bad commit \n commit a7c40a6818c34f1ea1 \n Merge: xxx xxx \n Author: Remi Mercier \n Date:   Tue Aug 3 13:51:20 2021 +0000",
-					},
-				},
-				Programs: []*ProgramRepeatJSON{
-					{
-						Program: &ProgramJSON{
-							Prog: "syz_usbip_server_init(0x1)",
-						},
-						Repeat: 100,
-					},
-				},
-				Link:         "https://github.com/torvalds/linux.git",
-				GoodCommit:   "a382b06d297e78ed7ac67afd0d8e8690406ac4ca",
-				BadCommit:    "80e54e84911a923c40d7bee33a34c1b4be148d7a",
-				KernelConfig: "",
-				Procs:        4,
-				Count:        2,
-			}
-			results[result.Name] = result
-		}
+		// results := make(map[string]*BisectExperimentJSON, 0)
+		// for i := range 15 {
+		// 	result := &BisectExperimentJSON{
+		// 		Name:        "test" + strconv.Itoa(i),
+		// 		Category:    EXP_BISECT,
+		// 		Status:      "a7c40a6818c34f1ea1 is the first bad commit \n commit a7c40a6818c34f1ea1 \n Merge: xxx xxx \n Author: Remi Mercier \n Date:   Tue Aug 3 13:51:20 2021 +0000",
+		// 		IsRunning:   false,
+		// 		TargetError: "mesyac sna",
+		// 		Results: []*BisectResultJSON{
+		// 			{
+		// 				Commit:  "02ca345f3e29217bb6553",
+		// 				Status:  "bad",
+		// 				Message: "Bisecting: 4 revisions left to test after this (roughly 4 steps) \n [02ca345f3e29217bb6553] Refactor the asset pipeline",
+		// 			},
+		// 			{
+		// 				Commit:  "76c502e15dba8ac5b",
+		// 				Status:  "bad",
+		// 				Message: "Bisecting: 11 revisions left to test after this (roughly 3 steps) \n [76c502e15dba8ac5b] Add new feature",
+		// 			},
+		// 			{
+		// 				Commit:  "e7e6f2ab20a7f9b",
+		// 				Status:  "bad",
+		// 				Message: "Bisecting: 3 revisions left to test after this (roughly 2 steps) \n [e7e6f2ab20a7f9b] Merge branch 'new-payment-system' into 'main'",
+		// 			},
+		// 			{
+		// 				Commit:  "4a6d8943db4e2d",
+		// 				Status:  "bad",
+		// 				Message: "Bisecting: 1 revision left to test after this (roughly 1 step) \n [4a6d8943db4e2d] Change CORS",
+		// 			},
+		// 			{
+		// 				Commit:  "996e5a376c7b9",
+		// 				Status:  "good",
+		// 				Message: "Bisecting: 0 revisions left to test after this (roughly 1 step) \n [996e5a376c7b9] Update GEMFILE",
+		// 			},
+		// 			{
+		// 				Commit:  "a7c40a6818c34f1ea1",
+		// 				Status:  "bad",
+		// 				Message: "a7c40a6818c34f1ea1 is the first bad commit \n commit a7c40a6818c34f1ea1 \n Merge: xxx xxx \n Author: Remi Mercier \n Date:   Tue Aug 3 13:51:20 2021 +0000",
+		// 			},
+		// 		},
+		// 		Programs: []*ProgramRepeatJSON{
+		// 			{
+		// 				Program: &ProgramJSON{
+		// 					Prog: "syz_usbip_server_init(0x1)",
+		// 				},
+		// 				Repeat: 100,
+		// 			},
+		// 		},
+		// 		Link:         "https://github.com/torvalds/linux.git",
+		// 		GoodCommit:   "a382b06d297e78ed7ac67afd0d8e8690406ac4ca",
+		// 		BadCommit:    "80e54e84911a923c40d7bee33a34c1b4be148d7a",
+		// 		KernelConfig: "",
+		// 		Procs:        4,
+		// 		Count:        2,
+		// 	}
+		// 	results[result.Name] = result
+		// }
 
 		data, err := json.Marshal(results)
 		if err != nil {
