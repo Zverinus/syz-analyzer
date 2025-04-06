@@ -87,10 +87,9 @@ type DataJSON struct {
 }
 
 func (stats *Statistics) ParseData(jsonFile string) {
-	// TODO: rewrite it
 	file, err := os.Open(jsonFile)
 	if err != nil {
-		log.Fatalf("%v", err)
+		log.Fatalf("data open failed: %v", err)
 	}
 	defer file.Close()
 
@@ -100,7 +99,10 @@ func (stats *Statistics) ParseData(jsonFile string) {
 	var data DataJSON
 	err = json.Unmarshal(byteValue, &data)
 	if err != nil {
-		log.Fatalf("%v", err)
+		log.Logf(0, "data read failed: %v", err)
+		if err == io.EOF {
+			return
+		}
 	}
 
 	stats.ParseManager(data.Manager)
