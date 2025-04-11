@@ -51,8 +51,11 @@ func (monitor *Monitor) listenAndServe(addr string) error {
 // initHandling registers handles for the monitoring.
 func (monitor *Monitor) initHandling() {
 	http.Handle("/api/get_pools", monitor.Pools())
+	http.Handle("/api/create_pool", monitor.CreatePool())
 	http.Handle("/api/run_pool", monitor.RunPool())
 	http.Handle("/api/stop_pool", monitor.StopPool())
+	http.Handle("/api/copy_pool", monitor.CopyPool())
+	http.Handle("/api/delete_pool", monitor.DeletePool())
 	http.Handle("/api/stats.json", monitor.Stats())
 	http.Handle("/api/get_experiment", monitor.ExperimentStats())
 	http.Handle("/api/add_experiment", monitor.CreateExperiment())
@@ -67,9 +70,7 @@ func (monitor *Monitor) initHandling() {
 	http.Handle("/api/add_program", monitor.AddProgram())
 	http.Handle("/api/delete_program", monitor.DeleteProgram())
 	http.Handle("/api/delete_programs", monitor.DeletePrograms())
-	http.Handle("/api/create_pool", monitor.CreatePool())
 	http.Handle("/api/terminal", monitor.getTerminal())
-	http.Handle("/api/copy_pool", monitor.CopyPool())
 
 	http.HandleFunc("/", func(writer http.ResponseWriter, _ *http.Request) {
 		writer.Write([]byte(baseStr))
@@ -955,6 +956,31 @@ func (monitor *Monitor) CopyPool() http.Handler {
 		}
 
 		writer.Write([]byte("ok"))
+	})
+}
+
+// DeletePool godoc
+//
+//	@Summary		Delete existing pool
+//	@Description	Delete existing pool and all it's data
+//	@Tags			pools
+//	@Param			id					query		integer	true	"Existing pool ID"
+//	@Success		200		{object}	string
+//	@Failure		500		{object}	string
+//	@Router			/api/delete_pool	[delete]
+func (monitor *Monitor) DeletePool() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		enableCors(&w)
+
+		poolID, err := strconv.Atoi(r.FormValue("id"))
+		if err != nil {
+			http.Error(w, "poolID: "+err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+
+		monitor.analyzer.DeletePool(poolID)
+
+		w.Write([]byte("ok"))
 	})
 }
 

@@ -294,8 +294,12 @@ func (stats *Statistics) ParseManager(managerJSON ManagerJSON) {
 	}
 	manager.poolsCounter = managerJSON.PoolsCounter
 	manager.imagesCounter = managerJSON.ImagesCounter
-	manager.loadedKernels = managerJSON.LoadedKernels
-	manager.kernelsNumber = managerJSON.KernelsNumber
+	if managerJSON.LoadedKernels != nil {
+		manager.loadedKernels = managerJSON.LoadedKernels
+	}
+	if managerJSON.KernelsNumber != nil {
+		manager.kernelsNumber = managerJSON.KernelsNumber
+	}
 
 }
 

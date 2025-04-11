@@ -500,6 +500,27 @@ paths:
       summary: Delete experiments
       tags:
       - experiments
+  /api/delete_pool:
+    delete:
+      description: Delete existing pool and all it's data
+      parameters:
+      - description: Existing pool ID
+        in: query
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Delete existing pool
+      tags:
+      - pools
   /api/delete_program:
     delete:
       description: Delete program from program's list

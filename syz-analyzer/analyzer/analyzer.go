@@ -78,6 +78,11 @@ func (analyzer *Analyzer) StopPool(poolID int) {
 	analyzer.manager.stopPool(poolID)
 }
 
+// DeletePool stops and deletes data of all vms of certain pool
+func (analyzer *Analyzer) DeletePool(poolID int) {
+	analyzer.manager.deletePool(poolID)
+}
+
 // CreatePool starts a new pool. It buils a new kernel and runs vms with given config.
 func (analyzer *Analyzer) CreatePool(newPoolInfo *AddPoolInfo) error {
 	log.Logf(0, "Create new pool")

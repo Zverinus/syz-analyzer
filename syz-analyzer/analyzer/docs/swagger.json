@@ -488,6 +488,38 @@
                 }
             }
         },
+        "/api/delete_pool": {
+            "delete": {
+                "description": "Delete existing pool and all it's data",
+                "tags": [
+                    "pools"
+                ],
+                "summary": "Delete existing pool",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Existing pool ID",
+                        "name": "id",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
         "/api/delete_program": {
             "delete": {
                 "description": "Delete program from program's list",

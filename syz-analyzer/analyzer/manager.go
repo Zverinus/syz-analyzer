@@ -157,12 +157,30 @@ func (manager *Manager) runPool(poolID int) {
 
 func (manager *Manager) stopPool(poolID int) {
 	pool := manager.pools[poolID]
-	pool.status = M_STATUS_STOPPED
 
-	count := pool.pool.Count()
-	for range count {
-		pool.vmStopChan <- true
+	if pool.status == M_STATUS_RUNNING {
+		count := pool.pool.Count()
+		for range count {
+			pool.vmStopChan <- true
+		}
 	}
+
+	pool.status = M_STATUS_STOPPED
+}
+
+func (manager *Manager) deletePool(poolID int) {
+	pool := manager.pools[poolID]
+
+	if pool.status == M_STATUS_RUNNING {
+		count := pool.pool.Count()
+		for range count {
+			pool.vmStopChan <- true
+		}
+	}
+
+	delete(manager.pools, poolID)
+
+	pool.status = M_STATUS_STOPPED
 }
 
 // createInstancesFromPool starts vms of the given pool.
