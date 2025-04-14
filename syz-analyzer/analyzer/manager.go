@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
+	"math/rand/v2"
 	"mime/multipart"
 	"os"
 	"os/exec"
@@ -302,6 +304,18 @@ func (manager *Manager) JSON() ManagerJSON {
 	return data
 }
 
+// exists checks wheter folder exists
+func (manager *Manager) exists(path string) bool {
+	stat, err := os.Stat(path)
+	if err == nil {
+		return stat.IsDir()
+	}
+	if errors.Is(err, fs.ErrNotExist) {
+		return false
+	}
+	return false
+}
+
 // cloneKernel clones a new kernel repository via git and gives it folder
 func (manager *Manager) cloneKernel(link string) (string, error) {
 	// get current loaded kernels
@@ -309,6 +323,12 @@ func (manager *Manager) cloneKernel(link string) (string, error) {
 	// if this kernel doesn't exist yet, clone it
 	if !ok {
 		folder = manager.workingDir + "/linux" + strconv.Itoa(len(manager.loadedKernels))
+
+		// find empty folder, if expected folder is already exists
+		for manager.exists(folder) {
+			folder = manager.workingDir + "/linux" + strconv.Itoa(rand.IntN(1e5))
+		}
+
 		cmd := exec.Command("git", "clone", link, folder)
 		cmd.Dir = manager.workingDir
 		err := cmdrunner.RunAndMonitor(cmd)
@@ -332,6 +352,14 @@ func (manager *Manager) makeKernel(folder string, kernelConfig string) (string, 
 	outputDirectory := "kernel" + strconv.Itoa(number)
 
 	kernel := folder + "/" + outputDirectory
+
+	// find empty folder, if expected folder is already exists
+	for manager.exists(kernel) {
+		number++
+		manager.kernelsNumber[folder]++
+		outputDirectory = "kernel" + strconv.Itoa(number)
+		kernel = folder + "/" + outputDirectory
+	}
 
 	shlogger.Logf("Kernel link: %s", kernel)
 
