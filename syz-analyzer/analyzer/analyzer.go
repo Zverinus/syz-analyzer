@@ -123,8 +123,6 @@ func (analyzer *Analyzer) NextProgram(vmID int) (string, string, []byte, error) 
 
 	task, err := queue.getAndPop(vmID)
 
-	// analyzer.Mutate(task.program)
-
 	if err != nil {
 		return "", "", nil, err
 	}

@@ -56,13 +56,6 @@ func (tq *TasksQueue) push(vmID int, task *Task) {
 	}
 }
 
-// pushAll adds task to execution queue of every wm.
-func (tq *TasksQueue) pushAll(task *Task) {
-	for vmID := range tq.queue {
-		tq.push(vmID, task)
-	}
-}
-
 func (tq *TasksQueue) getAllTasks(vmID int) []*Task {
 	if tq.queue[vmID] == nil {
 		tq.queue[vmID] = &VMInfo{
@@ -72,14 +65,6 @@ func (tq *TasksQueue) getAllTasks(vmID int) []*Task {
 	}
 
 	return tq.queue[vmID].tasks
-}
-
-func (tq *TasksQueue) back(vmID int) *Task {
-	len := len(tq.queue[vmID].tasks)
-	if len == 0 {
-		return nil
-	}
-	return tq.queue[vmID].tasks[len-1]
 }
 
 func (tq *TasksQueue) contains(taskID string) bool {

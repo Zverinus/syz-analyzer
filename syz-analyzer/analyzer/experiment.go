@@ -6,10 +6,8 @@ import (
 	"time"
 
 	"github.com/google/syzkaller/pkg/log"
-	// "github.com/google/syzkaller/pkg/report"
 	"github.com/google/syzkaller/syz-analyzer/classfier"
 	"github.com/google/syzkaller/syz-analyzer/rpctypes"
-	// "github.com/google/syzkaller/syz-analyzer/shlogger"
 )
 
 type ProgramRepeat struct {
@@ -83,7 +81,7 @@ func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, p
 		if algorithmFlag&ALGO_BASIC != 0 {
 			task := Task{
 				program:         data.program.prog,
-				id:              name + ":" + data.program.name,
+				id:              name + ":" + ProgramHash(data.program.prog),
 				experimentID:    name,
 				localRepeat:     data.repeat,
 				localRepeatBase: data.repeat,
@@ -96,7 +94,7 @@ func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, p
 			for i := range 10 {
 				task := Task{
 					program:         analyzer.Mutate(data.program).prog,
-					id:              name + ":" + data.program.name + "-mutated-" + fmt.Sprint(i),
+					id:              name + ":" + ProgramHash(data.program.prog) + "-mutated-" + fmt.Sprint(i),
 					experimentID:    name,
 					localRepeat:     data.repeat,
 					localRepeatBase: data.repeat,
@@ -175,90 +173,86 @@ func (experiment *BasicExperiment) Stop() {
 
 func (experiment *BasicExperiment) ProcessResult(result *rpctypes.ProgramArgs) {
 	experiment.statsMu.Lock()
-	
 	defer experiment.statsMu.Unlock()
 
 	experiment.totalRuns++
 
-	programID := result.TaskID
-	experimentID := result.ExperimentID
 	targetErrors := &experiment.targetErrorsMessage
-	log.Logf(0, "NEW RESULT %s of %s", programID, experimentID)
 
-	if result.Error != nil {
-		output := string(result.Error[:])
-		errorID := Hash(output)
-		isTrash := classfier.IsTrashError(output)
-
-		if isTrash {
-			if experiment.trashErrors == nil {
-				experiment.trashErrors = make(map[string]*ErrorInfo)
-			}
-
-			if experiment.trashErrors[errorID] == nil {
-				experiment.trashErrors[errorID] = NewErrorInfo(output)
-			}
-
-			experiment.trashRuns++
-
-			if experiment.trashErrors[errorID].reports[result.Pool] == nil {
-				experiment.trashErrors[errorID].reports[result.Pool] = make([]string, 0)
-			}
-
-			if result.Report != nil {
-				experiment.trashErrors[errorID].reports[result.Pool] = append(experiment.trashErrors[errorID].reports[result.Pool], string(result.Report))
-			}
-			experiment.trashErrors[errorID].pools[result.Pool]++
-			experiment.trashErrors[errorID].count++
-			return
-		}
-		reporter := experiment.analyzer.manager.pools[result.Pool].reporter
-		parsedReport := reporter.Parse([]byte(output))
-		
-		isTarget := classfier.IsTargetError(targetErrors, output, parsedReport.Title)
-		if isTarget {
-			if experiment.targetErrors == nil {
-				experiment.targetErrors = make(map[string]*ErrorInfo)
-			}
-
-			if experiment.targetErrors[errorID] == nil {
-				experiment.targetErrors[errorID] = NewErrorInfo(output)
-			}
-
-			if experiment.targetErrors[errorID].reports[result.Pool] == nil {
-				experiment.targetErrors[errorID].reports[result.Pool] = make([]string, 0)
-			}
-
-			experiment.targetRuns++
-			if result.Report != nil {
-				experiment.targetErrors[errorID].reports[result.Pool] = append(experiment.targetErrors[errorID].reports[result.Pool], string(result.Report))
-			}
-			experiment.targetErrors[errorID].pools[result.Pool]++
-			experiment.targetErrors[errorID].count++
-		} else {
-			if experiment.extraneousErrors == nil {
-				experiment.extraneousErrors = make(map[string]*ErrorInfo)
-			}
-
-			if experiment.extraneousErrors[errorID] == nil {
-				experiment.extraneousErrors[errorID] = NewErrorInfo(output)
-			}
-
-			if experiment.extraneousErrors[errorID].reports[result.Pool] == nil {
-				experiment.extraneousErrors[errorID].reports[result.Pool] = make([]string, 0)
-			}
-
-			experiment.extraneousRuns++
-			if result.Report != nil {
-				experiment.extraneousErrors[errorID].reports[result.Pool] = append(experiment.extraneousErrors[errorID].reports[result.Pool], string(result.Report))
-			}
-			experiment.extraneousErrors[errorID].pools[result.Pool]++
-			experiment.extraneousErrors[errorID].count++
-		}
-	} else {
+	if result.Error == nil {
 		experiment.successfulRuns++
+		return
 	}
 
+	output := string(result.Error[:])
+	errorID := Hash(output)
+	isTrash := classfier.IsTrashError(output)
+
+	if isTrash {
+		if experiment.trashErrors == nil {
+			experiment.trashErrors = make(map[string]*ErrorInfo)
+		}
+
+		if experiment.trashErrors[errorID] == nil {
+			experiment.trashErrors[errorID] = NewErrorInfo(output)
+		}
+
+		experiment.trashRuns++
+
+		if experiment.trashErrors[errorID].reports[result.Pool] == nil {
+			experiment.trashErrors[errorID].reports[result.Pool] = make([]string, 0)
+		}
+
+		if result.Report != nil {
+			experiment.trashErrors[errorID].reports[result.Pool] = append(experiment.trashErrors[errorID].reports[result.Pool], string(result.Report))
+		}
+		experiment.trashErrors[errorID].pools[result.Pool]++
+		experiment.trashErrors[errorID].count++
+		return
+	}
+	reporter := experiment.analyzer.manager.pools[result.Pool].reporter
+	parsedReport := reporter.Parse([]byte(output))
+
+	isTarget := classfier.IsTargetError(targetErrors, output, parsedReport.Title)
+	if isTarget {
+		if experiment.targetErrors == nil {
+			experiment.targetErrors = make(map[string]*ErrorInfo)
+		}
+
+		if experiment.targetErrors[errorID] == nil {
+			experiment.targetErrors[errorID] = NewErrorInfo(output)
+		}
+
+		if experiment.targetErrors[errorID].reports[result.Pool] == nil {
+			experiment.targetErrors[errorID].reports[result.Pool] = make([]string, 0)
+		}
+
+		experiment.targetRuns++
+		if result.Report != nil {
+			experiment.targetErrors[errorID].reports[result.Pool] = append(experiment.targetErrors[errorID].reports[result.Pool], string(result.Report))
+		}
+		experiment.targetErrors[errorID].pools[result.Pool]++
+		experiment.targetErrors[errorID].count++
+	} else {
+		if experiment.extraneousErrors == nil {
+			experiment.extraneousErrors = make(map[string]*ErrorInfo)
+		}
+
+		if experiment.extraneousErrors[errorID] == nil {
+			experiment.extraneousErrors[errorID] = NewErrorInfo(output)
+		}
+
+		if experiment.extraneousErrors[errorID].reports[result.Pool] == nil {
+			experiment.extraneousErrors[errorID].reports[result.Pool] = make([]string, 0)
+		}
+
+		experiment.extraneousRuns++
+		if result.Report != nil {
+			experiment.extraneousErrors[errorID].reports[result.Pool] = append(experiment.extraneousErrors[errorID].reports[result.Pool], string(result.Report))
+		}
+		experiment.extraneousErrors[errorID].pools[result.Pool]++
+		experiment.extraneousErrors[errorID].count++
+	}
 }
 
 type BasicExperimentJSON struct {

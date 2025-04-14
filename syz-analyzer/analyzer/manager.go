@@ -202,7 +202,7 @@ func (manager *Manager) addPool(pool *PoolInfo) int {
 // createInstance starts a vm of the pool.
 func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 	for {
-		shlogger.Logf("Start vm: %d %d", poolID, vmID)
+		shlogger.Logf("Start vm: %s %d", pool.config.Name, vmID)
 
 		instance, err := pool.pool.Create(vmID)
 		if err != nil {
@@ -227,7 +227,7 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 		command := fmt.Sprintf("%s -os=%s -arch=%s -addr=%s -pool=%d -vm=%d", runnerBin, pool.config.TargetOS, pool.config.TargetArch, port, poolID, vmID)
 		outc, errc, err := instance.Run(pool.config.Timeouts.VMRunningTime, pool.vmStopChan, command)
 		if err != nil {
-			shlogger.Logf("vm %d execution: %v", vmKey(poolID, vmID), err)
+			shlogger.Logf("vm %s %d execution: %v", pool.config.Name, vmID, err)
 		}
 
 		rep := instance.MonitorExecution(outc, errc, pool.reporter, vm.ExitTimeout)
@@ -242,12 +242,12 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 			go manager.analyzer.findCrashProgram(poolID, vmID, rep.Title)
 		}
 
-		shlogger.Logf("reboot the VM in pool %d", poolID)
+		shlogger.Logf("reboot the VM in pool %s", pool.config.Name)
 
 		instance.Close()
 
 		if pool.status == M_STATUS_STOPPED {
-			log.Logf(0, "Finish vm: %d %d", poolID, vmID)
+			log.Logf(0, "Finish vm: %s %d", pool.config.Name, vmID)
 			break
 		}
 	}
@@ -302,8 +302,11 @@ func (manager *Manager) JSON() ManagerJSON {
 	return data
 }
 
+// cloneKernel clones a new kernel repository via git and gives it folder
 func (manager *Manager) cloneKernel(link string) (string, error) {
+	// get current loaded kernels
 	folder, ok := manager.loadedKernels[link]
+	// if this kernel doesn't exist yet, clone it
 	if !ok {
 		folder = manager.workingDir + "/linux" + strconv.Itoa(len(manager.loadedKernels))
 		cmd := exec.Command("git", "clone", link, folder)
@@ -317,6 +320,7 @@ func (manager *Manager) cloneKernel(link string) (string, error) {
 	return folder, nil
 }
 
+// makeKernel builds os kernel with given config
 func (manager *Manager) makeKernel(folder string, kernelConfig string) (string, string, error) {
 	number, ok := manager.kernelsNumber[folder]
 	if !ok {
@@ -407,7 +411,7 @@ func (manager *Manager) buildKernel(link string, commit string, kernelConfig str
 
 // createPool creates and starts a new pool. It builds a new kernel image with git repository and config and start vms.
 func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
-	log.Logf(0, "start create pool %s", newPoolInfo.name)
+	log.Logf(0, "start pool creation: %s", newPoolInfo.name)
 	basicPool := *manager.pools[0]
 	pool := NewPoolInfo()
 	poolID := manager.addPool(pool)
@@ -431,6 +435,7 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 
 	var kernel, kernelImg string
 	if newPoolInfo.link != "" && newPoolInfo.commit != "" {
+		// create pool via git
 		kernel, kernelImg, err = manager.buildKernel(newPoolInfo.link, newPoolInfo.commit, newPoolInfo.kernelConfig, pool)
 		if err != nil {
 			pool.status = M_STATUS_ERROR
@@ -438,6 +443,7 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 			return err
 		}
 	} else if newPoolInfo.bzImage != nil && newPoolInfo.vmlinux != nil {
+		// create pool with bzImage and vmlinux files
 		kernel = manager.workingDir + "/bzImages/image" + strconv.Itoa(manager.imagesCounter)
 		manager.imagesCounter++
 		kernelImg = kernel + "/bzImage"
@@ -494,7 +500,7 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 	config.KernelSrc = filepath.Dir(kernel)
 	config.KernelBuildSrc = kernel
 
-	var vmData map[string]interface{}
+	var vmData map[string]any
 	err = json.Unmarshal(config.VM, &vmData)
 	if err != nil {
 		pool.status = M_STATUS_ERROR
@@ -559,7 +565,7 @@ func (manager *Manager) copyPool(newPoolInfo *CopyPoolInfo) error {
 	config.Name = newPoolInfo.name
 	config.Procs = newPoolInfo.procs
 
-	var vmData map[string]interface{}
+	var vmData map[string]any
 	err = json.Unmarshal(config.VM, &vmData)
 	if err != nil {
 		pool.status = M_STATUS_ERROR

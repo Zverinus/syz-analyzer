@@ -97,7 +97,7 @@ func NewBisectExperiment(
 	basicPool := *analyzer.manager.pools[0]
 	pool := NewPoolInfo()
 	poolID := analyzer.manager.addPool(pool)
-	shlogger.Logf("pool %d was added", poolID)
+	shlogger.Logf("pool %s was added", pool.config.Name)
 
 	pool.status = M_STATUS_TEMPORARY
 
@@ -118,7 +118,7 @@ func NewBisectExperiment(
 	config.Name = name
 	config.Procs = procs
 
-	var vmData map[string]interface{}
+	var vmData map[string]any
 	err = json.Unmarshal(config.VM, &vmData)
 	if err != nil {
 		pool.status = M_STATUS_ERROR
@@ -158,7 +158,7 @@ func NewBisectExperiment(
 	for _, data := range programs {
 		task := Task{
 			program:         data.program.prog,
-			id:              name + ":" + data.program.name,
+			id:              name + ":" + ProgramHash(data.program.prog),
 			experimentID:    name,
 			localRepeat:     data.repeat,
 			localRepeatBase: data.repeat,
@@ -208,14 +208,6 @@ func (experiment *BisectExperiment) Run() {
 		return
 	}
 
-	// cmd := exec.Command("chmod", "-R", "777", folder+"/.git")
-	// cmd.Dir = folder
-	// err = cmdrunner.RunAndMonitor(cmd)
-	// if err != nil {
-	// 	shlogger.Logf("%v", err)
-	// 	return
-	// }
-
 	cmd := exec.Command("git", "bisect", "start")
 	cmd.Dir = folder
 	err = cmdrunner.RunAndMonitor(cmd)
@@ -257,7 +249,7 @@ func (experiment *BisectExperiment) Run() {
 		config.KernelSrc = filepath.Dir(kernel)
 		config.KernelBuildSrc = kernel
 
-		var vmData map[string]interface{}
+		var vmData map[string]any
 		err = json.Unmarshal(config.VM, &vmData)
 		if err != nil {
 			pool.status = M_STATUS_ERROR
@@ -388,7 +380,6 @@ func (experiment *BisectExperiment) Run() {
 		})
 		shlogger.Logf("Experiment %s commit %s is %s", experiment.name, commit, status)
 
-		// TODO: Fix error
 		cmd = exec.Command("git", "bisect", status)
 		cmd.Dir = folder
 		result, err = cmdrunner.RunAndGetOutput(cmd)

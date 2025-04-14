@@ -713,12 +713,10 @@ func (monitor *Monitor) AddProgram() http.Handler {
 		r.ParseMultipartForm(10 << 20)
 
 		file, _, err := r.FormFile("reproducer")
-
 		if err != nil {
 			http.Error(w, err.Error(), 500)
 			return
 		}
-
 		defer file.Close()
 
 		name := r.FormValue("name")

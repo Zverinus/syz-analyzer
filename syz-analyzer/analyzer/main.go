@@ -119,9 +119,9 @@ func main() {
 		for id := range pools {
 			poolIDs = append(poolIDs, id)
 		}
-		analyzer.AddPrograms(programs, "basic")
+		analyzer.AddPrograms(programs, EXP_BASIC)
 		analyzer.CreateExperiment(
-			"basic",
+			EXP_BASIC,
 			progs,
 			repeats,
 			poolIDs,
@@ -129,7 +129,7 @@ func main() {
 			*flagRepeats,
 			ALGO_BASIC,
 		)
-		analyzer.RunExperiment("basic")
+		analyzer.RunExperiment(EXP_BASIC)
 	}
 
 	select {}
