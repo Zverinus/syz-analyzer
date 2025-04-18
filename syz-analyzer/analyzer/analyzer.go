@@ -40,7 +40,6 @@ type Analyzer struct {
 
 // initialiseStatistics creates Statistics object.
 func (analyzer *Analyzer) initialiseStatistics(flagData string, update int) {
-	// TODO: Rewrite pools info in statistics
 	analyzer.statistics = NewStatistics(analyzer, flagData, update)
 }
 
@@ -223,7 +222,15 @@ func (analyzer *Analyzer) DeleteProgram(id string) error {
 	}
 }
 
-func (analyzer *Analyzer) CreateExperiment(name string, programs []string, repeats []int, pools []int, targetErrors []string, repeat int, algorithmFlag int) error {
+func (analyzer *Analyzer) CreateExperiment(
+	name string,
+	programs []string,
+	repeats []int,
+	pools []int,
+	targetErrors []string,
+	repeat int,
+	algorithmFlag int,
+) error {
 	progs := make([]*ProgramRepeat, 0)
 	for i, programID := range programs {
 		progs = append(progs, &ProgramRepeat{

@@ -311,7 +311,6 @@ func (experiment *BisectExperiment) Run() {
 		manager.runPool(experiment.poolID)
 		experiment.pool.status = M_STATUS_TEMPORARY
 		shlogger.Logf("Bisect %s: pool has been run", experiment.name)
-		shlogger.Logf("Bisect %s: %++v", experiment.name, tasksQueue.getAllTasks(vmKey(experiment.poolID, 0)))
 
 		// Catch a target error from any vm
 		experiment.wg = sync.WaitGroup{}

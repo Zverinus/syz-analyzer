@@ -5,9 +5,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/syz-analyzer/classfier"
 	"github.com/google/syzkaller/syz-analyzer/rpctypes"
+	"github.com/google/syzkaller/syz-analyzer/shlogger"
 )
 
 type ProgramRepeat struct {
@@ -133,7 +133,8 @@ func (experiment *BasicExperiment) Type() string {
 }
 
 func (experiment *BasicExperiment) Run() {
-	log.Logf(0, "Experiment %s has been started", experiment.name)
+	shlogger.Logf("Experiment %s has been started", experiment.name)
+
 	experiment.isRunning = true
 
 	analyzer := experiment.analyzer
@@ -167,7 +168,7 @@ func (experiment *BasicExperiment) Stop() {
 		}
 	}
 
-	log.Logf(0, "Experiment %s has been stopped", experiment.name)
+	shlogger.Logf("Experiment %s has been stopped", experiment.name)
 	experiment.isRunning = false
 }
 
