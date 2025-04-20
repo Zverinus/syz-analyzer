@@ -46,7 +46,17 @@ func (analyzer *Analyzer) initialiseStatistics(flagData string, update int) {
 // initialiseInstances initialises all virtual machines.
 func (analyzer *Analyzer) initialiseInstances(pools map[int]*PoolInfo) {
 	for _, pool := range pools {
-		analyzer.manager.createInstancesFromPool(pool)
+		// TODO: remake existance check
+		exists := false
+		for _, p := range analyzer.manager.pools {
+			if p.config.Name == pool.config.Name {
+				exists = true
+				break
+			}
+		}
+		if !exists {
+			analyzer.manager.createInstancesFromPool(pool)
+		}
 	}
 }
 

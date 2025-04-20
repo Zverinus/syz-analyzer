@@ -99,9 +99,9 @@ func main() {
 
 	analyzer.manager = NewManager(analyzer, config.Target, "", analyzer.server.port, executorBin, runnerBin, *flagDebug)
 
-	analyzer.initialiseInstances(pools)
-
 	analyzer.initialiseStatistics(*flagData, *flagUpdateData)
+
+	analyzer.initialiseInstances(pools)
 
 	monitor := NewMonitor(analyzer)
 

@@ -475,7 +475,7 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 		kernel = manager.workingDir + "/bzImages/image" + strconv.Itoa(manager.imagesCounter)
 		manager.imagesCounter++
 		kernelImg = kernel + "/bzImage"
-		err := os.MkdirAll(kernel, 0777)
+		err := os.MkdirAll(kernel, 0755)
 		if err != nil {
 			pool.status = MStatusError
 			err = errors.New("error creating kernel folder: " + err.Error())
