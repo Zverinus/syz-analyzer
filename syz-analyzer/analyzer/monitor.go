@@ -169,7 +169,7 @@ func (monitor *Monitor) Stats() http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
 		enableCors(&writer)
 		writer.Header().Set("Content-Type", "application/json")
-		data := monitor.analyzer.Stats(EXP_BASIC)
+		data := monitor.analyzer.Stats(ExpBasic)
 
 		response, err := json.MarshalIndent(
 			data,
@@ -446,7 +446,7 @@ func (monitor *Monitor) BisectStats() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		enableCors(&w)
 
-		results := monitor.analyzer.Stats(EXP_BISECT)
+		results := monitor.analyzer.Stats(ExpBisect)
 
 		data, err := json.Marshal(results)
 		if err != nil {

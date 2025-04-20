@@ -20,8 +20,8 @@ import (
 )
 
 const (
-	BISECT_GOOD = "good"
-	BISECT_BAD  = "bad"
+	BisectGood = "good"
+	BisectBad  = "bad"
 )
 
 type BisectExperiment struct {
@@ -99,17 +99,17 @@ func NewBisectExperiment(
 	poolID := analyzer.manager.addPool(pool)
 	shlogger.Logf("pool %s was added", pool.config.Name)
 
-	pool.status = M_STATUS_TEMPORARY
+	pool.status = MStatusTemporary
 
 	configData, err := json.Marshal(*basicPool.config)
 	if err != nil {
-		pool.status = M_STATUS_ERROR
+		pool.status = MStatusError
 		pool.errorMessage = err.Error()
 		return nil, err
 	}
 	config, err := mgrconfig.LoadData(configData)
 	if err != nil {
-		pool.status = M_STATUS_ERROR
+		pool.status = MStatusError
 		pool.errorMessage = err.Error()
 		return nil, err
 	}
@@ -121,7 +121,7 @@ func NewBisectExperiment(
 	var vmData map[string]any
 	err = json.Unmarshal(config.VM, &vmData)
 	if err != nil {
-		pool.status = M_STATUS_ERROR
+		pool.status = MStatusError
 		err = errors.New("failed to parse vm data: " + err.Error())
 		pool.errorMessage = err.Error()
 		return nil, err
@@ -133,7 +133,7 @@ func NewBisectExperiment(
 
 	vmJson, err := json.Marshal(vmData)
 	if err != nil {
-		pool.status = M_STATUS_ERROR
+		pool.status = MStatusError
 		err = errors.New("failed to marshal vm data: " + err.Error())
 		pool.errorMessage = err.Error()
 		return nil, err
@@ -142,14 +142,14 @@ func NewBisectExperiment(
 
 	pool.pool, err = vm.Create(pool.config, analyzer.manager.debug)
 	if err != nil {
-		pool.status = M_STATUS_ERROR
+		pool.status = MStatusError
 		err = errors.New("failed to create vm for pool: " + err.Error())
 		pool.errorMessage = err.Error()
 		return nil, err
 	}
 	pool.reporter, err = report.NewReporter(pool.config)
 	if err != nil {
-		pool.status = M_STATUS_ERROR
+		pool.status = MStatusError
 		err = errors.New("failed to create reporter for pool: " + err.Error())
 		pool.errorMessage = err.Error()
 		return nil, err
@@ -171,7 +171,7 @@ func NewBisectExperiment(
 	return &BisectExperiment{
 		analyzer:     analyzer,
 		name:         name,
-		category:     EXP_BISECT,
+		category:     ExpBisect,
 		kernelConfig: kernelConfig,
 		tasks:        tasks,
 		programs:     programs,
@@ -216,7 +216,7 @@ func (experiment *BisectExperiment) Run() {
 		return
 	}
 
-	cmd = exec.Command("git", "bisect", BISECT_BAD, experiment.badCommit)
+	cmd = exec.Command("git", "bisect", BisectBad, experiment.badCommit)
 	cmd.Dir = folder
 	err = cmdrunner.RunAndMonitor(cmd)
 	if err != nil {
@@ -224,7 +224,7 @@ func (experiment *BisectExperiment) Run() {
 		return
 	}
 
-	cmd = exec.Command("git", "bisect", BISECT_GOOD, experiment.goodCommit)
+	cmd = exec.Command("git", "bisect", BisectGood, experiment.goodCommit)
 	cmd.Dir = folder
 	result, err := cmdrunner.RunAndGetOutput(cmd)
 	if err != nil {
@@ -252,7 +252,7 @@ func (experiment *BisectExperiment) Run() {
 		var vmData map[string]any
 		err = json.Unmarshal(config.VM, &vmData)
 		if err != nil {
-			pool.status = M_STATUS_ERROR
+			pool.status = MStatusError
 			err = errors.New("failed to parse vm data: " + err.Error())
 			pool.errorMessage = err.Error()
 			shlogger.Logf("%v", err)
@@ -264,7 +264,7 @@ func (experiment *BisectExperiment) Run() {
 
 		vmJson, err := json.Marshal(vmData)
 		if err != nil {
-			pool.status = M_STATUS_ERROR
+			pool.status = MStatusError
 			err = errors.New("failed to marshal vm data: " + err.Error())
 			pool.errorMessage = err.Error()
 			shlogger.Logf("%v", err)
@@ -276,7 +276,7 @@ func (experiment *BisectExperiment) Run() {
 
 		pool.pool, err = vm.Create(pool.config, manager.debug)
 		if err != nil {
-			pool.status = M_STATUS_ERROR
+			pool.status = MStatusError
 			err = errors.New("failed to create vm for pool: " + err.Error())
 			pool.errorMessage = err.Error()
 			shlogger.Logf("%v", err)
@@ -286,7 +286,7 @@ func (experiment *BisectExperiment) Run() {
 		}
 		pool.reporter, err = report.NewReporter(pool.config)
 		if err != nil {
-			pool.status = M_STATUS_ERROR
+			pool.status = MStatusError
 			err = errors.New("failed to create reporter for pool: " + err.Error())
 			pool.errorMessage = err.Error()
 			shlogger.Logf("%v", err)
@@ -309,7 +309,7 @@ func (experiment *BisectExperiment) Run() {
 		analyzer.tasksQueueMu.Unlock()
 
 		manager.runPool(experiment.poolID)
-		experiment.pool.status = M_STATUS_TEMPORARY
+		experiment.pool.status = MStatusTemporary
 		shlogger.Logf("Bisect %s: pool has been run", experiment.name)
 
 		// Catch a target error from any vm
@@ -358,9 +358,9 @@ func (experiment *BisectExperiment) Run() {
 		manager.stopPool(experiment.poolID)
 		shlogger.Logf("Bisect %s: pool has been stopped", experiment.name)
 
-		status := BISECT_GOOD
+		status := BisectGood
 		if experiment.isFound {
-			status = BISECT_BAD
+			status = BisectBad
 		}
 
 		// Get current commit

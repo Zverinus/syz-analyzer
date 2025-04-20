@@ -24,13 +24,13 @@ import (
 )
 
 const (
-	M_STATUS_CREATED   = "created"   // when a pool was just added
-	M_STATUS_RUNNING   = "running"   // while pool is runnig
-	M_STATUS_STOPPED   = "stopped"   // when working pool was stopped
-	M_STATUS_CLONING   = "cloning"   // while kernel git repository is being clonned
-	M_STATUS_BUILDING  = "building"  // while kernel image is being built
-	M_STATUS_ERROR     = "error"     // when some error occured whle creating a new pool
-	M_STATUS_TEMPORARY = "temporary" // when create a pool for bisect experiment
+	MStatusCreated   = "created"   // when a pool was just added
+	MStatusRunning   = "running"   // while pool is runnig
+	MStatusStopped   = "stopped"   // when working pool was stopped
+	MStatusCloning   = "cloning"   // while kernel git repository is being clonned
+	MStatusBuilding  = "building"  // while kernel image is being built
+	MStatusError     = "error"     // when some error occured whle creating a new pool
+	MStatusTemporary = "temporary" // when create a pool for bisect experiment
 )
 
 type AddPoolInfo struct {
@@ -118,7 +118,7 @@ func NewPoolInfo() *PoolInfo {
 	return &PoolInfo{
 		vmStopChan:       make(chan bool),
 		crashChan:        make(chan *report.Report),
-		status:           M_STATUS_CREATED,
+		status:           MStatusCreated,
 		errorMessage:     "",
 		isWaitingCrashes: false,
 	}
@@ -149,7 +149,7 @@ func (pool *PoolInfo) Copy() *PoolInfo {
 
 func (manager *Manager) runPool(poolID int) {
 	pool := manager.pools[poolID]
-	pool.status = M_STATUS_RUNNING
+	pool.status = MStatusRunning
 
 	vmsCount := pool.pool.Count()
 	for vmID := range vmsCount {
@@ -160,20 +160,20 @@ func (manager *Manager) runPool(poolID int) {
 func (manager *Manager) stopPool(poolID int) {
 	pool := manager.pools[poolID]
 
-	if pool.status == M_STATUS_RUNNING {
+	if pool.status == MStatusRunning {
 		count := pool.pool.Count()
 		for range count {
 			pool.vmStopChan <- true
 		}
 	}
 
-	pool.status = M_STATUS_STOPPED
+	pool.status = MStatusStopped
 }
 
 func (manager *Manager) deletePool(poolID int) {
 	pool := manager.pools[poolID]
 
-	if pool.status == M_STATUS_RUNNING {
+	if pool.status == MStatusRunning {
 		count := pool.pool.Count()
 		for range count {
 			pool.vmStopChan <- true
@@ -182,7 +182,7 @@ func (manager *Manager) deletePool(poolID int) {
 
 	delete(manager.pools, poolID)
 
-	pool.status = M_STATUS_STOPPED
+	pool.status = MStatusStopped
 }
 
 // createInstancesFromPool starts vms of the given pool.
@@ -193,7 +193,7 @@ func (manager *Manager) createInstancesFromPool(pool *PoolInfo) {
 }
 
 func (manager *Manager) addPool(pool *PoolInfo) int {
-	pool.status = M_STATUS_CREATED
+	pool.status = MStatusCreated
 	poolID := manager.poolsCounter
 	manager.poolsCounter++
 
@@ -248,7 +248,7 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 
 		instance.Close()
 
-		if pool.status != M_STATUS_RUNNING {
+		if pool.status != MStatusRunning {
 			log.Logf(0, "Finish vm: %s %d", pool.config.Name, vmID)
 			break
 		}
@@ -420,13 +420,13 @@ func (manager *Manager) makeKernel(folder string, kernelConfig string) (string, 
 
 // buildKernel clones kernel git repository and builds it's commit with certain config.
 func (manager *Manager) buildKernel(link string, commit string, kernelConfig string, pool *PoolInfo) (string, string, error) {
-	pool.status = M_STATUS_CLONING
+	pool.status = MStatusCloning
 	folder, err := manager.cloneKernel(link)
 	if err != nil {
 		return "", "", errors.New("error with cloning repository: " + err.Error())
 	}
 
-	pool.status = M_STATUS_BUILDING
+	pool.status = MStatusBuilding
 	cmd := exec.Command("git", "checkout", commit)
 	cmd.Dir = folder
 	err = cmdrunner.RunAndMonitor(cmd)
@@ -446,13 +446,13 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 
 	configData, err := json.Marshal(*basicPool.config)
 	if err != nil {
-		pool.status = M_STATUS_ERROR
+		pool.status = MStatusError
 		pool.errorMessage = err.Error()
 		return err
 	}
 	config, err := mgrconfig.LoadData(configData)
 	if err != nil {
-		pool.status = M_STATUS_ERROR
+		pool.status = MStatusError
 		pool.errorMessage = err.Error()
 		return err
 	}
@@ -466,7 +466,7 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 		// create pool via git
 		kernel, kernelImg, err = manager.buildKernel(newPoolInfo.link, newPoolInfo.commit, newPoolInfo.kernelConfig, pool)
 		if err != nil {
-			pool.status = M_STATUS_ERROR
+			pool.status = MStatusError
 			pool.errorMessage = err.Error()
 			return err
 		}
@@ -477,7 +477,7 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 		kernelImg = kernel + "/bzImage"
 		err := os.MkdirAll(kernel, 0777)
 		if err != nil {
-			pool.status = M_STATUS_ERROR
+			pool.status = MStatusError
 			err = errors.New("error creating kernel folder: " + err.Error())
 			pool.errorMessage = err.Error()
 			return err
@@ -485,7 +485,7 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 
 		f, err := os.OpenFile(kernelImg, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0664)
 		if err != nil {
-			pool.status = M_STATUS_ERROR
+			pool.status = MStatusError
 			err = errors.New("error creating bzImage: " + err.Error())
 			pool.errorMessage = err.Error()
 			return err
@@ -494,7 +494,7 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 
 		_, err = io.Copy(f, *newPoolInfo.bzImage)
 		if err != nil {
-			pool.status = M_STATUS_ERROR
+			pool.status = MStatusError
 			err = errors.New("error creating bzImage: " + err.Error())
 			pool.errorMessage = err.Error()
 			return err
@@ -502,7 +502,7 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 
 		fVm, err := os.OpenFile(kernel+"/vmlinux", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0664)
 		if err != nil {
-			pool.status = M_STATUS_ERROR
+			pool.status = MStatusError
 			err = errors.New("error creating bzImage: " + err.Error())
 			pool.errorMessage = err.Error()
 			return err
@@ -511,13 +511,13 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 
 		_, err = io.Copy(fVm, *newPoolInfo.vmlinux)
 		if err != nil {
-			pool.status = M_STATUS_ERROR
+			pool.status = MStatusError
 			err = errors.New("error creating bzImage: " + err.Error())
 			pool.errorMessage = err.Error()
 			return err
 		}
 	} else {
-		pool.status = M_STATUS_ERROR
+		pool.status = MStatusError
 		err = errors.New("not enough data for creating pool")
 		pool.errorMessage = err.Error()
 		return err
@@ -530,7 +530,7 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 	var vmData map[string]any
 	err = json.Unmarshal(config.VM, &vmData)
 	if err != nil {
-		pool.status = M_STATUS_ERROR
+		pool.status = MStatusError
 		err = errors.New("failed to parse vm data: " + err.Error())
 		pool.errorMessage = err.Error()
 		return err
@@ -543,7 +543,7 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 
 	vmJson, err := json.Marshal(vmData)
 	if err != nil {
-		pool.status = M_STATUS_ERROR
+		pool.status = MStatusError
 		err = errors.New("failed to marshal vm data: " + err.Error())
 		pool.errorMessage = err.Error()
 		return err
@@ -552,14 +552,14 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 
 	pool.pool, err = vm.Create(pool.config, manager.debug)
 	if err != nil {
-		pool.status = M_STATUS_ERROR
+		pool.status = MStatusError
 		err = errors.New("failed to create vm for pool: " + err.Error())
 		pool.errorMessage = err.Error()
 		return err
 	}
 	pool.reporter, err = report.NewReporter(pool.config)
 	if err != nil {
-		pool.status = M_STATUS_ERROR
+		pool.status = MStatusError
 		err = errors.New("failed to create reporter for pool: " + err.Error())
 		pool.errorMessage = err.Error()
 		return err
@@ -577,13 +577,13 @@ func (manager *Manager) copyPool(newPoolInfo *CopyPoolInfo) error {
 
 	configData, err := json.Marshal(*copyingPool.config)
 	if err != nil {
-		pool.status = M_STATUS_ERROR
+		pool.status = MStatusError
 		pool.errorMessage = err.Error()
 		return err
 	}
 	config, err := mgrconfig.LoadData(configData)
 	if err != nil {
-		pool.status = M_STATUS_ERROR
+		pool.status = MStatusError
 		pool.errorMessage = err.Error()
 		return err
 	}
@@ -595,7 +595,7 @@ func (manager *Manager) copyPool(newPoolInfo *CopyPoolInfo) error {
 	var vmData map[string]any
 	err = json.Unmarshal(config.VM, &vmData)
 	if err != nil {
-		pool.status = M_STATUS_ERROR
+		pool.status = MStatusError
 		err = errors.New("failed to parse vm data: " + err.Error())
 		pool.errorMessage = err.Error()
 		return err
@@ -607,7 +607,7 @@ func (manager *Manager) copyPool(newPoolInfo *CopyPoolInfo) error {
 
 	vmJson, err := json.Marshal(vmData)
 	if err != nil {
-		pool.status = M_STATUS_ERROR
+		pool.status = MStatusError
 		err = errors.New("failed to marshal vm data: " + err.Error())
 		pool.errorMessage = err.Error()
 		return err
@@ -616,14 +616,14 @@ func (manager *Manager) copyPool(newPoolInfo *CopyPoolInfo) error {
 
 	pool.pool, err = vm.Create(pool.config, manager.debug)
 	if err != nil {
-		pool.status = M_STATUS_ERROR
+		pool.status = MStatusError
 		err = errors.New("failed to create vm for pool: " + err.Error())
 		pool.errorMessage = err.Error()
 		return err
 	}
 	pool.reporter, err = report.NewReporter(pool.config)
 	if err != nil {
-		pool.status = M_STATUS_ERROR
+		pool.status = MStatusError
 		err = errors.New("failed to create reporter for pool: " + err.Error())
 		pool.errorMessage = err.Error()
 		return err

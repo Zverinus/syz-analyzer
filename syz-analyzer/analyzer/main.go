@@ -105,8 +105,6 @@ func main() {
 
 	monitor := NewMonitor(analyzer)
 
-	go monitor.listenAndServe(*flagAddress)
-
 	if len(flag.Args()) > 0 {
 		programs := loadPrograms(config.Target, flag.Args())
 		progs := make([]string, 0)
@@ -119,20 +117,20 @@ func main() {
 		for id := range pools {
 			poolIDs = append(poolIDs, id)
 		}
-		analyzer.AddPrograms(programs, EXP_BASIC)
+		analyzer.AddPrograms(programs, ExpBasic)
 		analyzer.CreateExperiment(
-			EXP_BASIC,
+			ExpBasic,
 			progs,
 			repeats,
 			poolIDs,
 			[]string{},
 			*flagRepeats,
-			ALGO_BASIC,
+			AlgoBasic,
 		)
-		analyzer.RunExperiment(EXP_BASIC)
+		analyzer.RunExperiment(ExpBasic)
 	}
 
-	select {}
+	monitor.listenAndServe(*flagAddress)
 }
 
 // loadPrograms loads syz-lang programs from list of files.

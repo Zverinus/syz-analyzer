@@ -136,7 +136,7 @@ func (stats *Statistics) ParseStats(jsonStats StatisticsJSON) {
 		}
 		category := jsonMap["category"].(string)
 
-		if category == EXP_BASIC {
+		if category == ExpBasic {
 			var data BasicExperimentJSON
 			err = json.Unmarshal(exprJson, &data)
 			if err != nil {
@@ -195,7 +195,7 @@ func (stats *Statistics) ParseStats(jsonStats StatisticsJSON) {
 			if experiment.isRunning {
 				experiment.Run()
 			}
-		} else if category == EXP_BISECT {
+		} else if category == ExpBisect {
 			var data BisectExperimentJSON
 			err = json.Unmarshal(exprJson, &data)
 			if err != nil {
@@ -288,7 +288,7 @@ func (stats *Statistics) ParseManager(managerJSON ManagerJSON) {
 		manager.pools[id] = newPool
 		newPool.status = pool.Status
 		newPool.errorMessage = pool.ErrorMessage
-		if newPool.status == M_STATUS_RUNNING {
+		if newPool.status == MStatusRunning {
 			manager.runPool(id)
 		}
 	}

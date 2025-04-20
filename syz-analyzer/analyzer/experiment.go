@@ -25,14 +25,14 @@ type Experiment interface {
 }
 
 const (
-	ALGO_BASIC  int = 0x1
-	ALGO_MUTATE int = 0x2
-	ALGO_ALL    int = 0x3
+	AlgoBasic  int = 0x1
+	AlgoMutate int = 0x2
+	AlgoAll    int = 0x3
 )
 
 const (
-	EXP_BASIC  string = "basic"
-	EXP_BISECT string = "bisect"
+	ExpBasic  string = "basic"
+	ExpBisect string = "bisect"
 )
 
 type BasicExperiment struct {
@@ -78,7 +78,7 @@ func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, p
 	tasks := make([]Task, 0)
 
 	for _, data := range programs {
-		if algorithmFlag&ALGO_BASIC != 0 {
+		if algorithmFlag&AlgoBasic != 0 {
 			task := Task{
 				program:         data.program.prog,
 				id:              name + ":" + ProgramHash(data.program.prog),
@@ -90,7 +90,7 @@ func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, p
 			}
 			tasks = append(tasks, task)
 		}
-		if algorithmFlag&ALGO_MUTATE != 0 {
+		if algorithmFlag&AlgoMutate != 0 {
 			for i := range 10 {
 				task := Task{
 					program:         analyzer.Mutate(data.program).prog,
@@ -109,7 +109,7 @@ func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, p
 	return &BasicExperiment{
 		analyzer:            analyzer,
 		name:                name,
-		category:            EXP_BASIC,
+		category:            ExpBasic,
 		tasks:               tasks,
 		pools:               pools,
 		targetErrorsMessage: targetErrors,
