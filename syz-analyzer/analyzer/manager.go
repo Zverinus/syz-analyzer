@@ -248,7 +248,7 @@ func (manager *Manager) createInstance(pool *PoolInfo, poolID, vmID int) {
 
 		instance.Close()
 
-		if pool.status == M_STATUS_STOPPED {
+		if pool.status != M_STATUS_RUNNING {
 			log.Logf(0, "Finish vm: %s %d", pool.config.Name, vmID)
 			break
 		}
@@ -475,8 +475,7 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 		kernel = manager.workingDir + "/bzImages/image" + strconv.Itoa(manager.imagesCounter)
 		manager.imagesCounter++
 		kernelImg = kernel + "/bzImage"
-		cmd := exec.Command("mkdir", "-p", kernel)
-		err := cmdrunner.RunAndMonitor(cmd)
+		err := os.MkdirAll(kernel, 0777)
 		if err != nil {
 			pool.status = M_STATUS_ERROR
 			err = errors.New("error creating kernel folder: " + err.Error())

@@ -846,7 +846,6 @@ func (monitor *Monitor) CreatePool() http.Handler {
 		var bzImage multipart.File
 		var vmlinux multipart.File
 		if link == "" && commit == "" {
-
 			bzImage, _, err = request.FormFile("bzImage")
 			if err != nil {
 				http.Error(writer, err.Error(), 500)
@@ -859,7 +858,6 @@ func (monitor *Monitor) CreatePool() http.Handler {
 				return
 			}
 		}
-
 		newPoolInfo := &AddPoolInfo{
 			name:         name,
 			link:         link,
