@@ -161,35 +161,36 @@ func (stats *Statistics) ParseStats(jsonStats StatisticsJSON) {
 			experiment.successfulRuns = data.SuccessfulRuns
 			experiment.targetRuns = data.TargetRuns
 			experiment.targetErrors = make(map[string]*ErrorInfo)
-			for errorID, errorInfo := range experiment.targetErrors {
+			for errorID, errorInfo := range data.TargetErrors {
 				experiment.targetErrors[errorID] = &ErrorInfo{
-					error:   errorInfo.error,
-					reports: errorInfo.reports,
-					pools:   errorInfo.pools,
-					count:   errorInfo.count,
+					error:   errorInfo.Error,
+					reports: errorInfo.Reports,
+					pools:   errorInfo.Pools,
+					count:   errorInfo.Count,
 				}
 			}
 			experiment.extraneousRuns = data.ExtraneousRuns
 			experiment.extraneousErrors = make(map[string]*ErrorInfo)
-			for errorID, errorInfo := range experiment.extraneousErrors {
+			for errorID, errorInfo := range data.ExtraneousErrors {
 				experiment.extraneousErrors[errorID] = &ErrorInfo{
-					error:   errorInfo.error,
-					reports: errorInfo.reports,
-					pools:   errorInfo.pools,
-					count:   errorInfo.count,
+					error:   errorInfo.Error,
+					reports: errorInfo.Reports,
+					pools:   errorInfo.Pools,
+					count:   errorInfo.Count,
 				}
 			}
 			experiment.trashRuns = data.TrashRuns
 			experiment.trashErrors = make(map[string]*ErrorInfo)
-			for errorID, errorInfo := range experiment.trashErrors {
+			for errorID, errorInfo := range data.TrashErrors {
 				experiment.trashErrors[errorID] = &ErrorInfo{
-					error:   errorInfo.error,
-					reports: errorInfo.reports,
-					pools:   errorInfo.pools,
-					count:   errorInfo.count,
+					error:   errorInfo.Error,
+					reports: errorInfo.Reports,
+					pools:   errorInfo.Pools,
+					count:   errorInfo.Count,
 				}
 			}
 			experiment.dateAdded = data.DateAdded
+			experiment.isRunning = data.IsRunning
 
 			stats.analyzer.experiments[experimentID] = experiment
 			if experiment.isRunning {
@@ -240,6 +241,7 @@ func (stats *Statistics) ParseStats(jsonStats StatisticsJSON) {
 				)
 			}
 			experiment.status = data.Status
+			experiment.isRunning = data.IsRunning
 
 			stats.analyzer.experiments[experimentID] = experiment
 			if experiment.isRunning {
