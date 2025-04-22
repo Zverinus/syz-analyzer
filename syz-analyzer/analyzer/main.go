@@ -105,21 +105,21 @@ func main() {
 
 	monitor := NewMonitor(analyzer)
 
-	if len(flag.Args()) > 0 {
+	if len(flag.Args()) > 0 && analyzer.experiments["initial"] == nil {
 		programs := loadPrograms(config.Target, flag.Args())
 		progs := make([]string, 0)
 		repeats := make([]int, 0)
 		for _, prog := range programs {
 			progs = append(progs, ProgramHash(prog))
-			repeats = append(repeats, 100)
+			repeats = append(repeats, 1)
 		}
 		poolIDs := make([]int, 0, len(pools))
 		for id := range pools {
 			poolIDs = append(poolIDs, id)
 		}
-		analyzer.AddPrograms(programs, ExpBasic)
+		analyzer.AddPrograms(programs, "initial")
 		analyzer.CreateExperiment(
-			ExpBasic,
+			"initial",
 			progs,
 			repeats,
 			poolIDs,
@@ -127,7 +127,7 @@ func main() {
 			*flagRepeats,
 			AlgoBasic,
 		)
-		analyzer.RunExperiment(ExpBasic)
+		analyzer.RunExperiment("initial")
 	}
 
 	monitor.listenAndServe(*flagAddress)
