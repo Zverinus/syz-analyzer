@@ -705,6 +705,21 @@ paths:
       summary: Run pool
       tags:
       - pools
+  /api/save:
+    post:
+      description: Save current data to the file, if it was defined
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Save current data
+      tags:
+      - statistics
   /api/stats.json:
     get:
       description: Get experiments execution statistics

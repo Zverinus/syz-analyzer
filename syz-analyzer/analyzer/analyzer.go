@@ -353,6 +353,17 @@ func (analyzer *Analyzer) DeleteExperiment(id string) error {
 	return nil
 }
 
+// Save saves current data to file, if defined
+func (analyzer *Analyzer) Save() error {
+	if analyzer.statistics.dataPath == "" {
+		return errors.New("data file wasn't declared. Can't save statistics")
+	}
+
+	analyzer.statistics.Save()
+
+	return nil
+}
+
 func (analyzer *Analyzer) Mutate(program *Program) Program {
 	newProgram := *program
 	// TODO: make it normal distributed

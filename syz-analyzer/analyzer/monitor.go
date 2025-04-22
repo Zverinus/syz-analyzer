@@ -71,6 +71,7 @@ func (monitor *Monitor) initHandling() {
 	http.Handle("/api/delete_program", monitor.DeleteProgram())
 	http.Handle("/api/delete_programs", monitor.DeletePrograms())
 	http.Handle("/api/terminal", monitor.getTerminal())
+	http.Handle("/api/save", monitor.Save())
 
 	http.HandleFunc("/", func(writer http.ResponseWriter, _ *http.Request) {
 		writer.Write([]byte(baseStr))
@@ -863,6 +864,28 @@ func (monitor *Monitor) DeletePool() http.Handler {
 		}
 
 		monitor.analyzer.DeletePool(poolID)
+
+		w.Write([]byte("ok"))
+	})
+}
+
+// Save godoc
+//
+// @Summary		Save current data
+// @Description	Save current data to the file, if it was defined
+// @Tags		statistics
+// @Success		200			{object}	string
+// @Failure		500			{object}	string
+// @Router		/api/save	[post]
+func (monitor *Monitor) Save() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		enableCors(&w)
+
+		err := monitor.analyzer.Save()
+		if err != nil {
+			http.Error(w, err.Error(), 500)
+			return
+		}
 
 		w.Write([]byte("ok"))
 	})

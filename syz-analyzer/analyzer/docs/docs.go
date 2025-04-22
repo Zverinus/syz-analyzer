@@ -808,6 +808,29 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/save": {
+            "post": {
+                "description": "Save current data to the file, if it was defined",
+                "tags": [
+                    "statistics"
+                ],
+                "summary": "Save current data",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
         "/api/stats.json": {
             "get": {
                 "description": "Get experiments execution statistics",
