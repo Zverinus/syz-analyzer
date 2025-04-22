@@ -9,29 +9,30 @@ import (
 	"github.com/google/syzkaller/syz-analyzer/shlogger"
 )
 
-type ProgramRepeat struct {
-	program *Program
-	repeat  int
-}
-
 type Experiment interface {
-	Name() string
+	// Return experiment's type (e.g. basic or bisect).
 	Type() string
+	// Starts experiment execution.
 	Run()
+	// Interrupts experiment execution.
+	// After Stop() experiment should be started from the very beginning.
 	Stop()
+	// Catches vm's execution result and proccess it (e.g. target error was found).
 	ProcessResult(*rpctypes.ProgramArgs)
+	// Cast experimen't data to json format.
 	JSON() any
 }
+
+// Constants for experiment types
+const (
+	ExpBasic  string = "basic"
+	ExpBisect string = "bisect"
+)
 
 const (
 	AlgoBasic  int = 0x1
 	AlgoMutate int = 0x2
 	AlgoAll    int = 0x3
-)
-
-const (
-	ExpBasic  string = "basic"
-	ExpBisect string = "bisect"
 )
 
 type BasicExperiment struct {
@@ -55,6 +56,11 @@ type BasicExperiment struct {
 	trashErrors         map[string]*ErrorInfo
 	dateAdded           string
 	statsMu             sync.Mutex
+}
+
+type ProgramRepeat struct {
+	program *Program
+	repeat  int
 }
 
 type ErrorInfo struct {
@@ -123,16 +129,12 @@ func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, p
 	}
 }
 
-func (experiment *BasicExperiment) Name() string {
-	return experiment.name
-}
-
 func (experiment *BasicExperiment) Type() string {
 	return experiment.category
 }
 
 func (experiment *BasicExperiment) Run() {
-	shlogger.Logf("Experiment %s has been started", experiment.name)
+	shlogger.Logf("Experiment <%s> has been started", experiment.name)
 
 	experiment.isRunning = true
 
@@ -167,7 +169,7 @@ func (experiment *BasicExperiment) Stop() {
 		}
 	}
 
-	shlogger.Logf("Experiment %s has been stopped", experiment.name)
+	shlogger.Logf("Experiment <%s> has been stopped", experiment.name)
 	experiment.isRunning = false
 }
 

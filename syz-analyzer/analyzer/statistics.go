@@ -293,6 +293,13 @@ func (stats *Statistics) ParseManager(managerJSON ManagerJSON) {
 		if newPool.status == MStatusRunning {
 			manager.runPool(id)
 		}
+
+		if newPool.status == MStatusCreated ||
+			newPool.status == MStatusCloning ||
+			newPool.status == MStatusBuilding {
+			newPool.status = MStatusError
+			newPool.errorMessage = "Pool creation was interrupted"
+		}
 	}
 	manager.poolsCounter = managerJSON.PoolsCounter
 	manager.imagesCounter = managerJSON.ImagesCounter

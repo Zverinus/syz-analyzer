@@ -97,7 +97,7 @@ func NewBisectExperiment(
 	basicPool := *analyzer.manager.pools[0]
 	pool := NewPoolInfo()
 	poolID := analyzer.manager.addPool(pool)
-	shlogger.Logf("pool %s was added", pool.config.Name)
+	shlogger.Logf("pool <%s> was added", pool.config.Name)
 
 	pool.status = MStatusTemporary
 
@@ -190,21 +190,21 @@ func NewBisectExperiment(
 	}, nil
 }
 
-func (experiment *BisectExperiment) Name() string {
-	return experiment.name
-}
-
 func (experiment *BisectExperiment) Type() string {
 	return experiment.category
 }
 
 func (experiment *BisectExperiment) Run() {
+	shlogger.Logf("Bisect experiment <%s> has been started", experiment.name)
+
 	analyzer := experiment.analyzer
 	manager := analyzer.manager
 
 	folder, err := manager.cloneKernel(experiment.link)
 	if err != nil {
 		shlogger.Logf("%v", err)
+		experiment.status = err.Error()
+		experiment.isRunning = false
 		return
 	}
 
@@ -213,6 +213,8 @@ func (experiment *BisectExperiment) Run() {
 	err = cmdrunner.RunAndMonitor(cmd)
 	if err != nil {
 		shlogger.Logf("%v", err)
+		experiment.status = err.Error()
+		experiment.isRunning = false
 		return
 	}
 
@@ -221,6 +223,8 @@ func (experiment *BisectExperiment) Run() {
 	err = cmdrunner.RunAndMonitor(cmd)
 	if err != nil {
 		shlogger.Logf("%v", err)
+		experiment.status = err.Error()
+		experiment.isRunning = false
 		return
 	}
 
@@ -229,6 +233,8 @@ func (experiment *BisectExperiment) Run() {
 	result, err := cmdrunner.RunAndGetOutput(cmd)
 	if err != nil {
 		shlogger.Logf("%v", err)
+		experiment.status = err.Error()
+		experiment.isRunning = false
 		return
 	}
 
@@ -377,7 +383,7 @@ func (experiment *BisectExperiment) Run() {
 			status:  status,
 			message: result,
 		})
-		shlogger.Logf("Experiment %s commit %s is %s", experiment.name, commit, status)
+		shlogger.Logf("Experiment <%s> commit %s is %s", experiment.name, commit, status)
 
 		cmd = exec.Command("git", "bisect", status)
 		cmd.Dir = folder
@@ -395,7 +401,7 @@ func (experiment *BisectExperiment) Run() {
 				status:  "bad",
 				message: result,
 			})
-			shlogger.Logf("Experiment %s result: %s", experiment.name, result)
+			shlogger.Logf("Experiment %s, result: %s", experiment.name, result)
 			break
 		}
 	}
@@ -423,7 +429,7 @@ func (experiment *BisectExperiment) Stop() {
 		}
 	}
 
-	log.Logf(0, "Experiment %s has been stopped", experiment.name)
+	log.Logf(0, "Experiment <%s> has been stopped", experiment.name)
 	experiment.isRunning = false
 }
 
