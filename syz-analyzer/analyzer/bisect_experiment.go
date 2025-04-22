@@ -186,7 +186,7 @@ func NewBisectExperiment(
 		results:      make([]*BisectResult, 0),
 		status:       "Created",
 		isWaiting:    false,
-		dateAdded:    time.Now().Format("15:04 02-01-2006"),
+		dateAdded:    currentTime(),
 	}, nil
 }
 
@@ -458,9 +458,10 @@ func (experiment *BisectExperiment) JSON() any {
 	for _, prog := range experiment.programs {
 		programs = append(programs, &ProgramRepeatJSON{
 			Program: &ProgramJSON{
-				ID:   prog.program.id,
-				Name: prog.program.name,
-				Prog: string(prog.program.prog.Serialize()),
+				ID:        prog.program.id,
+				Name:      prog.program.name,
+				Prog:      string(prog.program.prog.Serialize()),
+				DateAdded: prog.program.dateAdded,
 			},
 			Repeat: prog.repeat,
 		})

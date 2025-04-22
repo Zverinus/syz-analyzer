@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"sync"
-	"time"
 
 	"github.com/google/syzkaller/syz-analyzer/classfier"
 	"github.com/google/syzkaller/syz-analyzer/rpctypes"
@@ -120,7 +119,7 @@ func NewExperiment(analyzer *Analyzer, name string, programs []*ProgramRepeat, p
 		targetErrors:        map[string]*ErrorInfo{},
 		extraneousErrors:    map[string]*ErrorInfo{},
 		trashErrors:         map[string]*ErrorInfo{},
-		dateAdded:           time.Now().Format("15:04 02-01-2006"),
+		dateAdded:           currentTime(),
 	}
 }
 
@@ -307,9 +306,10 @@ func (experiment *BasicExperiment) JSON() any {
 	for _, prog := range experiment.programs {
 		programRepeats = append(programRepeats, &ProgramRepeatJSON{
 			Program: &ProgramJSON{
-				ID:   prog.program.id,
-				Name: prog.program.name,
-				Prog: string(prog.program.prog.Serialize()),
+				ID:        prog.program.id,
+				Name:      prog.program.name,
+				Prog:      string(prog.program.prog.Serialize()),
+				DateAdded: prog.program.dateAdded,
 			},
 			Repeat: prog.repeat,
 		})

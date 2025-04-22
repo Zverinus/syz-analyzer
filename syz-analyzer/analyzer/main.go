@@ -7,6 +7,7 @@ import (
 	_ "net/http/pprof"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/pkg/mgrconfig"
@@ -177,4 +178,9 @@ func ProgramHash(program *prog.Prog) string {
 // vmKey converts poolId and vmId to virtual machine key.
 func vmKey(poolId, vmId int) int {
 	return poolId*1000 + vmId
+}
+
+// currentTime returns formated current date & time
+func currentTime() string {
+	return time.Now().Format("15:04:05 02-01-2006")
 }

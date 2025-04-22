@@ -8,9 +8,10 @@ func TestParsePrograms(t *testing.T) {
 	data := make([]ProgramJSON, 0)
 	program := getTestProgram(t)
 	want := Program{
-		id:   ProgramHash(program),
-		name: "test",
-		prog: program,
+		id:        ProgramHash(program),
+		name:      "test",
+		prog:      program,
+		dateAdded: currentTime(),
 	}
 	data = append(data, ProgramJSON{
 		ID:   ProgramHash(program),

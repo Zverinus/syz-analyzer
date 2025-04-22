@@ -113,9 +113,10 @@ func (stats *Statistics) ParseData(jsonFile string) {
 func (stats *Statistics) fromJSON(prog *ProgramRepeatJSON) *ProgramRepeat {
 	return &ProgramRepeat{
 		program: &Program{
-			id:   prog.Program.ID,
-			name: prog.Program.Name,
-			prog: loadProgramFromString(stats.analyzer.target, prog.Program.Prog)[0],
+			id:        prog.Program.ID,
+			name:      prog.Program.Name,
+			prog:      loadProgramFromString(stats.analyzer.target, prog.Program.Prog)[0],
+			dateAdded: prog.Program.DateAdded,
 		},
 		repeat: prog.Repeat,
 	}
@@ -256,8 +257,7 @@ func (stats *Statistics) ParseStats(jsonStats StatisticsJSON) {
 func (stats *Statistics) ParsePrograms(programs []ProgramJSON) {
 	analyzer := stats.analyzer
 	for _, program := range programs {
-		progs := loadProgramFromString(analyzer.target, program.Prog)
-		analyzer.AddPrograms(progs, program.Name)
+		analyzer.PutProgram(&program)
 	}
 }
 
@@ -311,9 +311,10 @@ func (stats *Statistics) Save() {
 	programs := make([]ProgramJSON, 0)
 	for _, prog := range stats.analyzer.programs {
 		programs = append(programs, ProgramJSON{
-			ID:   prog.id,
-			Name: prog.name,
-			Prog: string(prog.prog.Serialize()),
+			ID:        prog.id,
+			Name:      prog.name,
+			Prog:      string(prog.prog.Serialize()),
+			DateAdded: prog.dateAdded,
 		})
 	}
 	manager := stats.analyzer.manager.JSON()

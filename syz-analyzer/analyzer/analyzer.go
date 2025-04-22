@@ -13,15 +13,17 @@ import (
 )
 
 type Program struct {
-	id   string
-	name string
-	prog *prog.Prog
+	id        string
+	name      string
+	dateAdded string
+	prog      *prog.Prog
 }
 
 type ProgramJSON struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-	Prog string `json:"prog"`
+	ID        string `json:"id"`
+	Name      string `json:"name"`
+	Prog      string `json:"prog"`
+	DateAdded string `json:"dateAdded"`
 }
 
 type Analyzer struct {
@@ -203,22 +205,33 @@ func (analyzer *Analyzer) GetPrograms() map[string]ProgramJSON {
 
 	for hash, program := range programs {
 		answer[hash] = ProgramJSON{
-			ID:   program.id,
-			Name: program.name,
-			Prog: string(program.prog.Serialize()),
+			ID:        program.id,
+			Name:      program.name,
+			Prog:      string(program.prog.Serialize()),
+			DateAdded: program.dateAdded,
 		}
 	}
 
 	return answer
 }
 
+func (analyzer *Analyzer) PutProgram(program *ProgramJSON) {
+	analyzer.programs[program.ID] = &Program{
+		id:        program.ID,
+		prog:      loadProgramFromString(analyzer.target, program.Prog)[0],
+		name:      program.Name,
+		dateAdded: program.DateAdded,
+	}
+}
+
 func (analyzer *Analyzer) AddPrograms(programs []*prog.Prog, name string) {
 	for _, program := range programs {
 		programID := ProgramHash(program)
 		analyzer.programs[programID] = &Program{
-			id:   programID,
-			prog: program,
-			name: name,
+			id:        programID,
+			prog:      program,
+			name:      name,
+			dateAdded: currentTime(),
 		}
 	}
 }
@@ -245,9 +258,10 @@ func (analyzer *Analyzer) CreateExperiment(
 	for i, programID := range programs {
 		progs = append(progs, &ProgramRepeat{
 			program: &Program{
-				id:   programID,
-				prog: analyzer.programs[programID].prog,
-				name: analyzer.programs[programID].name,
+				id:        programID,
+				prog:      analyzer.programs[programID].prog,
+				name:      analyzer.programs[programID].name,
+				dateAdded: analyzer.programs[programID].dateAdded,
 			},
 			repeat: repeats[i],
 		})
@@ -279,9 +293,10 @@ func (analyzer *Analyzer) CreateBisectExperiment(
 	for i, programID := range programs {
 		progs = append(progs, &ProgramRepeat{
 			program: &Program{
-				id:   programID,
-				prog: analyzer.programs[programID].prog,
-				name: analyzer.programs[programID].name,
+				id:        programID,
+				prog:      analyzer.programs[programID].prog,
+				name:      analyzer.programs[programID].name,
+				dateAdded: analyzer.programs[programID].dateAdded,
 			},
 			repeat: repeats[i],
 		})
