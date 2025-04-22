@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strconv"
+	"time"
 
 	"github.com/google/syzkaller/pkg/log"
 	"github.com/google/syzkaller/pkg/mgrconfig"
@@ -64,6 +65,7 @@ type PoolInfo struct {
 	crashChan        chan *report.Report
 	status           string
 	errorMessage     string
+	lastRunTime      int64
 }
 
 type Manager struct {
@@ -155,6 +157,34 @@ func (manager *Manager) runPool(poolID int) {
 	for vmID := range vmsCount {
 		go manager.createInstance(pool, poolID, vmID)
 	}
+
+	go func() {
+		pool.lastRunTime = time.Now().Unix()
+
+		for {
+			hasExperiments := false
+			vmsCount := pool.pool.Count()
+
+			manager.analyzer.tasksQueueMu.Lock()
+			for vmID := range vmsCount {
+				if !manager.analyzer.tasksQueue.isEmpty(vmKey(poolID, vmID)) {
+					hasExperiments = true
+					break
+				}
+			}
+			manager.analyzer.tasksQueueMu.Unlock()
+
+			if hasExperiments {
+				pool.lastRunTime = time.Now().Unix()
+			} else if (time.Now().Unix() - pool.lastRunTime) > 60 {
+				break
+			}
+
+			time.Sleep(30 * time.Second)
+		}
+
+		manager.stopPool(poolID)
+	}()
 }
 
 func (manager *Manager) stopPool(poolID int) {
@@ -168,6 +198,30 @@ func (manager *Manager) stopPool(poolID int) {
 	}
 
 	pool.status = MStatusStopped
+
+	go func() {
+		for {
+			hasExperiments := false
+			vmsCount := pool.pool.Count()
+
+			manager.analyzer.tasksQueueMu.Lock()
+			for vmID := range vmsCount {
+				if !manager.analyzer.tasksQueue.isEmpty(vmKey(poolID, vmID)) {
+					hasExperiments = true
+					break
+				}
+			}
+			manager.analyzer.tasksQueueMu.Unlock()
+
+			if hasExperiments {
+				break
+			}
+
+			time.Sleep(10 * time.Second)
+		}
+
+		manager.runPool(poolID)
+	}()
 }
 
 func (manager *Manager) deletePool(poolID int) {
