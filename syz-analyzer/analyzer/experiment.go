@@ -146,6 +146,10 @@ func (experiment *BasicExperiment) Run() {
 
 	for _, poolID := range experiment.pools {
 		pool := pools[poolID]
+		if pool.status == MStatusStopped {
+			analyzer.manager.runPool(poolID)
+		}
+
 		vmCount := pool.pool.Count()
 		for vmID := range vmCount {
 			tasks := make([]Task, len(experiment.tasks))
