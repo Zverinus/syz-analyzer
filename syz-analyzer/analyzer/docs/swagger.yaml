@@ -457,6 +457,27 @@ paths:
       summary: Create pool
       tags:
       - pools
+  /api/delete_error_pool:
+    delete:
+      description: Delete broken pool and all it's data
+      parameters:
+      - description: Existing pool ID
+        in: query
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Delete broken pool
+      tags:
+      - pools
   /api/delete_experiment:
     delete:
       description: Delete experiment from statistics and execution queues

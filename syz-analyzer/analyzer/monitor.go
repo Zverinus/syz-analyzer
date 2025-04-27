@@ -66,6 +66,7 @@ func (monitor *Monitor) initHandling() {
 	http.Handle("/api/stop_experiment", monitor.StopExperiment())
 	http.Handle("/api/delete_experiment", monitor.DeleteExperiment())
 	http.Handle("/api/delete_experiments", monitor.DeleteExperiments())
+	http.Handle("/api/delete_error_pool", monitor.DeleteErrorPool())
 	http.Handle("/api/get_programs", monitor.GetPrograms())
 	http.Handle("/api/add_program", monitor.AddProgram())
 	http.Handle("/api/delete_program", monitor.DeleteProgram())
@@ -861,6 +862,36 @@ func (monitor *Monitor) DeletePool() http.Handler {
 		if err != nil {
 			http.Error(w, "poolID: "+err.Error(), http.StatusUnprocessableEntity)
 			return
+		}
+
+		monitor.analyzer.DeletePool(poolID)
+
+		w.Write([]byte("ok"))
+	})
+}
+
+// DeletePool godoc
+//
+//	@Summary		Delete broken pool
+//	@Description	Delete broken pool and all it's data
+//	@Tags			pools
+//	@Param			id					query		integer	true	"Existing pool ID"
+//	@Success		200		{object}	string
+//	@Failure		500		{object}	string
+//	@Router			/api/delete_error_pool	[delete]
+func (monitor *Monitor) DeleteErrorPool() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		enableCors(&w)
+
+		poolID, err := strconv.Atoi(r.FormValue("id"))
+		if err != nil {
+			http.Error(w, "poolID: "+err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+
+		pool := monitor.analyzer.manager.pools[poolID]
+		if pool.status != MStatusError {
+			http.Error(w, pool.config.Name+": is not error pool", http.StatusUnprocessableEntity)
 		}
 
 		monitor.analyzer.DeletePool(poolID)
