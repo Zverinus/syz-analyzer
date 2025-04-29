@@ -56,6 +56,12 @@ type CopyPoolInfo struct {
 	id     int
 }
 
+const (
+	poolGit    = "git"
+	poolFile   = "file"
+	poolBisect = "bisect"
+)
+
 type PoolInfo struct {
 	config           *mgrconfig.Config
 	reporter         *report.Reporter
@@ -66,6 +72,10 @@ type PoolInfo struct {
 	status           string
 	errorMessage     string
 	lastRunTime      int64
+	dateAdded        string
+	category         string // git, bisect, file
+	link             string
+	commit           string
 }
 
 type Manager struct {
@@ -123,6 +133,7 @@ func NewPoolInfo() *PoolInfo {
 		status:           MStatusCreated,
 		errorMessage:     "",
 		isWaitingCrashes: false,
+		dateAdded:        currentTime(),
 	}
 }
 
@@ -325,6 +336,10 @@ type PoolInfoJSON struct {
 	Name         string           `json:"name"`
 	ErrorMessage string           `json:"errorMessage"`
 	Config       mgrconfig.Config `json:"config" swaggerignore:"true"`
+	DateAdded    string           `json:"dateAdded"`
+	Category     string           `json:"сategory"`
+	Link         string           `json:"link"`
+	Commit       string           `json:"commit"`
 }
 
 func (manager *Manager) JSON() ManagerJSON {
@@ -337,25 +352,34 @@ func (manager *Manager) JSON() ManagerJSON {
 	}
 
 	for id, pool := range manager.pools {
-		var count int
-		if pool.pool != nil {
-			count = pool.pool.Count()
-		} else {
-			count = 0
-		}
-		poolJSON := &PoolInfoJSON{
-			Status:       pool.status,
-			Procs:        pool.config.Procs,
-			Type:         pool.config.Type,
-			Count:        count,
-			Name:         pool.config.Name,
-			ErrorMessage: pool.errorMessage,
-			Config:       *pool.config,
-		}
+		poolJSON := pool.JSON()
 		data.Pools[id] = poolJSON
 	}
 
 	return data
+}
+
+func (pool *PoolInfo) JSON() *PoolInfoJSON {
+	var count int
+	if pool.pool != nil {
+		count = pool.pool.Count()
+	} else {
+		count = 0
+	}
+
+	return &PoolInfoJSON{
+		Status:       pool.status,
+		Procs:        pool.config.Procs,
+		Type:         pool.config.Type,
+		Count:        count,
+		Name:         pool.config.Name,
+		ErrorMessage: pool.errorMessage,
+		Config:       *pool.config,
+		DateAdded:    pool.dateAdded,
+		Category:     pool.category,
+		Link:         pool.link,
+		Commit:       pool.commit,
+	}
 }
 
 // exists checks wheter folder exists
@@ -518,6 +542,9 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 	var kernel, kernelImg string
 	if newPoolInfo.link != "" && newPoolInfo.commit != "" {
 		// create pool via git
+		pool.category = poolGit
+		pool.link = newPoolInfo.link
+		pool.commit = newPoolInfo.commit
 		kernel, kernelImg, err = manager.buildKernel(newPoolInfo.link, newPoolInfo.commit, newPoolInfo.kernelConfig, pool)
 		if err != nil {
 			pool.status = MStatusError
@@ -526,6 +553,7 @@ func (manager *Manager) createPool(newPoolInfo *AddPoolInfo) error {
 		}
 	} else if newPoolInfo.bzImage != nil && newPoolInfo.vmlinux != nil {
 		// create pool with bzImage and vmlinux files
+		pool.category = poolFile
 		kernel = manager.workingDir + "/bzImages/image" + strconv.Itoa(manager.imagesCounter)
 		manager.imagesCounter++
 		kernelImg = kernel + "/bzImage"
@@ -685,4 +713,19 @@ func (manager *Manager) copyPool(newPoolInfo *CopyPoolInfo) error {
 	manager.runPool(poolID)
 
 	return nil
+}
+
+func (manager *Manager) getPool(poolID int) (*PoolInfoJSON, error) {
+	if pool, ok := manager.pools[poolID]; ok {
+		return pool.JSON(), nil
+	}
+	return nil, errors.New("pool with given id (" + strconv.Itoa(poolID) + ") doesn't exist")
+}
+
+func (manager *Manager) getBzImage(poolID int) (*os.File, error) {
+	if _, ok := manager.pools[poolID]; ok {
+		// path := pool.config.VM.Ma
+		// file, err := os.Open()
+	}
+	return nil, errors.New("pool with given id (" + strconv.Itoa(poolID) + ") doesn't exist")
 }

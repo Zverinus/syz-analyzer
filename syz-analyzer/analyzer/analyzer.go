@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"math/rand"
+	"os"
 	"sync"
 
 	"github.com/google/syzkaller/pkg/log"
@@ -77,6 +78,16 @@ func (analyzer *Analyzer) IsRunning(taskID string) bool {
 // Pools return json file of current manager state.
 func (analyzer *Analyzer) Pools() ManagerJSON {
 	return analyzer.manager.JSON()
+}
+
+// GetPool returns full info of certain pool.
+func (analyzer *Analyzer) GetPool(id int) (*PoolInfoJSON, error) {
+	return analyzer.manager.getPool(id)
+}
+
+// DownloadBz returns bzImage file of certain pool.
+func (analyzer *Analyzer) DownloadBz(id int) (*os.File, error) {
+	return analyzer.manager.getBzImage(id)
 }
 
 // RunPool starts all vms of certain pool.

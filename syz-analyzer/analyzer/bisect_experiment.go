@@ -99,6 +99,7 @@ func NewBisectExperiment(
 	poolID := analyzer.manager.addPool(pool)
 	shlogger.Logf("pool <%s> was added", pool.config.Name)
 
+	pool.category = poolBisect
 	pool.status = MStatusTemporary
 
 	configData, err := json.Marshal(*basicPool.config)

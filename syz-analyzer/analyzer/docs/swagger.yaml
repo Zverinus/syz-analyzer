@@ -138,9 +138,15 @@ definitions:
     type: object
   main.PoolInfoJSON:
     properties:
+      commit:
+        type: string
       count:
         type: integer
+      dateAdded:
+        type: string
       errorMessage:
+        type: string
+      link:
         type: string
       name:
         type: string
@@ -149,6 +155,8 @@ definitions:
       status:
         type: string
       type:
+        type: string
+      сategory:
         type: string
     type: object
   main.ProgramJSON:
@@ -658,6 +666,33 @@ paths:
       summary: Experiment statistics
       tags:
       - statistics
+  /api/get_pool:
+    get:
+      description: get full info about certain pool
+      parameters:
+      - description: Pool ID
+        in: query
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.PoolInfoJSON'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Full pool info
+      tags:
+      - pools
   /api/get_pools:
     get:
       description: get current pools information

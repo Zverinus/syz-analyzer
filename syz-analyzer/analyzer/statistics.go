@@ -287,6 +287,11 @@ func (stats *Statistics) ParseManager(managerJSON ManagerJSON) {
 			log.Fatalf("failed to create reporter for pool %d: %v", id, err)
 		}
 
+		newPool.dateAdded = pool.DateAdded
+		newPool.category = pool.Category
+		newPool.link = pool.Link
+		newPool.commit = pool.Commit
+
 		manager.pools[id] = newPool
 		newPool.status = pool.Status
 		newPool.errorMessage = pool.ErrorMessage

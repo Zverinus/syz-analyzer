@@ -51,6 +51,8 @@ func (monitor *Monitor) listenAndServe(addr string) error {
 // initHandling registers handles for the monitoring.
 func (monitor *Monitor) initHandling() {
 	http.Handle("/api/get_pools", monitor.Pools())
+	http.Handle("/api/get_pool", monitor.GetPool())
+	http.Handle("/api/download/bz", monitor.DownloadBz())
 	http.Handle("/api/create_pool", monitor.CreatePool())
 	http.Handle("/api/run_pool", monitor.RunPool())
 	http.Handle("/api/stop_pool", monitor.StopPool())
@@ -105,6 +107,65 @@ func (monitor *Monitor) Pools() http.Handler {
 		}
 
 		writer.Write(response)
+	})
+}
+
+// GetPool godoc
+//
+// @Summary		Pool info
+// @Description	get full info about certain pool
+// @Tags		pools
+// @Produce		json
+// @Param		id		query		integer		true	"Pool ID"
+// @Success		200		{object}	main.PoolInfoJSON
+// @Failure		422		{object}	string
+// @Failure		500		{object}	string
+// @Router		/api/get_pool		[get]
+func (monitor *Monitor) GetPool() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		enableCors(&w)
+
+		id, err := strconv.Atoi(r.FormValue("id"))
+		if err != nil {
+			http.Error(w, "Wrong id format. Number should be given.", http.StatusUnprocessableEntity)
+			return
+		}
+
+		data, err := monitor.analyzer.GetPool(id)
+		if err != nil {
+			http.Error(w, err.Error(), 500)
+			return
+		}
+
+		response, err := json.MarshalIndent(
+			data,
+			"",
+			"\t",
+		)
+
+		w.Write(response)
+	})
+}
+
+// DownloadBz godoc
+//
+// @Summary		download bzImage file
+// @Description	get bzImage file of certain pool
+// @Tags		pools
+// @Param		id		query		integer		true	"Pool ID"
+// @Success		200		{object}	file
+// @Failure		422		{object}	string
+// @Failure		500		{object}	string
+// @Router		/api/download/bz	[get]
+func (monitor *Monitor) DownloadBz() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		enableCors(&w)
+
+		_, err := strconv.Atoi(r.FormValue("id"))
+		if err != nil {
+			http.Error(w, "Wrong id format. Number should be given.", http.StatusUnprocessableEntity)
+			return
+		}
 	})
 }
 

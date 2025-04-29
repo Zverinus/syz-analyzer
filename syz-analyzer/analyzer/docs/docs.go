@@ -733,6 +733,47 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/get_pool": {
+            "get": {
+                "description": "get full info about certain pool",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "pools"
+                ],
+                "summary": "Full pool info",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Pool ID",
+                        "name": "id",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/main.PoolInfoJSON"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
         "/api/get_pools": {
             "get": {
                 "description": "get current pools information",
@@ -1168,10 +1209,19 @@ const docTemplate = `{
         "main.PoolInfoJSON": {
             "type": "object",
             "properties": {
+                "commit": {
+                    "type": "string"
+                },
                 "count": {
                     "type": "integer"
                 },
+                "dateAdded": {
+                    "type": "string"
+                },
                 "errorMessage": {
+                    "type": "string"
+                },
+                "link": {
                     "type": "string"
                 },
                 "name": {
@@ -1184,6 +1234,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "type": {
+                    "type": "string"
+                },
+                "сategory": {
                     "type": "string"
                 }
             }
