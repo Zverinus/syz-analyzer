@@ -94,10 +94,17 @@ func NewBisectExperiment(
 	memory int,
 ) (*BisectExperiment, error) {
 	tasks := make([]Task, 0)
-	basicPool := *analyzer.manager.pools[0]
+	var basicPool *PoolInfo
+	for _, pool := range analyzer.manager.pools {
+		basicPool = pool
+		break
+	}
+	if basicPool == nil {
+		return nil, errors.New("Pools list is empty. Any pool config should be given in program starting.")
+	}
 	pool := NewPoolInfo()
 	poolID := analyzer.manager.addPool(pool)
-	shlogger.Logf("pool <%s> was added", pool.config.Name)
+	shlogger.Logf("pool <%s> was added", name)
 
 	pool.category = poolBisect
 	pool.status = MStatusTemporary

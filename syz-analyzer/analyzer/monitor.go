@@ -153,7 +153,7 @@ func (monitor *Monitor) GetPool() http.Handler {
 // @Description	get bzImage file of certain pool
 // @Tags		pools
 // @Param		id		query		integer		true	"Pool ID"
-// @Success		200		{object}	file
+// @Success		200		{object}	string
 // @Failure		422		{object}	string
 // @Failure		500		{object}	string
 // @Router		/api/download/bz	[get]

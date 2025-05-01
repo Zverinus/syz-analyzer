@@ -353,6 +353,7 @@ func (manager *Manager) JSON() ManagerJSON {
 
 	for id, pool := range manager.pools {
 		poolJSON := pool.JSON()
+
 		data.Pools[id] = poolJSON
 	}
 

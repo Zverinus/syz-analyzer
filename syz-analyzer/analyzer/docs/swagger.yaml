@@ -597,6 +597,31 @@ paths:
       summary: Delete programs
       tags:
       - programs
+  /api/download/bz:
+    get:
+      description: get bzImage file of certain pool
+      parameters:
+      - description: Pool ID
+        in: query
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "422":
+          description: Unprocessable Entity
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: download bzImage file
+      tags:
+      - pools
   /api/get_bisect_experiment:
     get:
       description: Get bisect experiment data
@@ -690,7 +715,7 @@ paths:
           description: Internal Server Error
           schema:
             type: string
-      summary: Full pool info
+      summary: Pool info
       tags:
       - pools
   /api/get_pools:

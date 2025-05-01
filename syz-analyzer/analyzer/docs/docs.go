@@ -628,6 +628,44 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/download/bz": {
+            "get": {
+                "description": "get bzImage file of certain pool",
+                "tags": [
+                    "pools"
+                ],
+                "summary": "download bzImage file",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Pool ID",
+                        "name": "id",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
         "/api/get_bisect_experiment": {
             "get": {
                 "description": "Get bisect experiment data",
@@ -742,7 +780,7 @@ const docTemplate = `{
                 "tags": [
                     "pools"
                 ],
-                "summary": "Full pool info",
+                "summary": "Pool info",
                 "parameters": [
                     {
                         "type": "integer",
