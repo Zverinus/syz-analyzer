@@ -1,5 +1,4 @@
 # syz-analyzer - analyzing tool for syzkaller
-sudo ./syz-analyze -address=10.10.2.95:8000 -configs=my2.cfg -data=data8,json
 [![CI Status](https://gitlab.ispras.ru/p.nikulshin/syz-analyzer//badges/master/pipeline.svg)](https://gitlab.ispras.ru/p.nikulshin/syz-analyzer//badges/master/pipeline.svg)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
@@ -121,10 +120,3 @@ Example of working script that we are currently using:
 `syz-analyzer` gives an api for runtime interaction. Http server can be touched with `http://address` address.
 
 Basically, we recommend to use this tool with [web representation](https://gitlab.ispras.ru/p.nikulshin/syz-analyzer-web) for higher efficiency and easier interaction.
-
-### Known issues
-There are some issues that we have found, but haven't fixed yet:
-- [ ] VM's configs which were added during runtime won't be saved after tool stop/restart.
-- [ ] You have added some configs during runtime. If you restart the tool and try to add them again, you will get an exception because kernel directory from previous run won't be deleted. Fix: delete all kernel's directories in working directory.
-- [ ] If you try to add a new config while the previous one hasn't been built, you will get an exception. We need some time (approximately 20 minutes) to build and run a new kernel image. Fix: wait until previous config has been built.
-- [ ] Terminal is cleared every time page is updated.
