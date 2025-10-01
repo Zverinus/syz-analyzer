@@ -1,8 +1,6 @@
 module github.com/google/syzkaller
 
-go 1.23.0
-
-toolchain go1.23.1
+go 1.24.0
 
 require (
 	cloud.google.com/go/logging v1.8.1
@@ -23,7 +21,7 @@ require (
 	golang.org/x/net v0.37.0
 	golang.org/x/oauth2 v0.15.0
 	golang.org/x/perf v0.0.0-20230221235046-aebcfb61e84c
-	golang.org/x/sync v0.12.0
+	golang.org/x/sync v0.17.0
 	golang.org/x/sys v0.31.0
 	golang.org/x/tools v0.31.0
 	google.golang.org/api v0.153.0
